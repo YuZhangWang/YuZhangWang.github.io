@@ -1,0 +1,48 @@
+.ac-chip[data-aircon-site-removed],
+.ac-panel__row[data-aircon-site-removed],
+.ac-remote-dock[data-aircon-site-removed] {
+  display: none !important;
+}
+
+.ac-actions__caption[data-aircon-cooling-status="active"] {
+  order: 20;
+  flex-basis: 100%;
+}
+
+.ac-stage__flat > .acw-unit {
+  margin-inline: auto;
+}
+
+.ac-filter-dialog {
+  width: min(720px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  padding: clamp(14px, 6vw, 52px);
+  border-radius: 32px;
+  background: rgba(15, 23, 42, 0.28);
+  overflow: visible;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.ac-filter-dialog::backdrop {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: transparent;
+}
+
+.ac-filter-dialog .ac-filter-modal {
+  width: min(440px, 100%);
+  max-height: calc(100vh - clamp(28px, 12vw, 104px));
+  margin: 0 auto;
+  overflow-y: auto;
+}
+
+@media (max-width: 520px) {
+  .ac-filter-dialog {
+    padding: 14px;
+    border-radius: 24px;
+  }
+}
+
+.ac-manual {
+  display: none !important;
+}

@@ -15,8 +15,94 @@
   background: transparent;
 }
 
+.aircon-credit {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 20px;
+  max-width: 760px;
+  margin: 32px auto 28px;
+  padding: 24px;
+  border: 1px solid var(--light-grey);
+  border-radius: 22px;
+  background: var(--card-bg);
+  text-align: left;
+  box-shadow: 0 12px 34px rgba(36, 93, 133, 0.06);
+}
+
+.aircon-credit > img {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  object-fit: cover;
+}
+
+.aircon-credit__eyebrow {
+  margin: 1px 0 5px;
+  color: #49b1f5;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.aircon-credit h2 {
+  margin: 0 0 10px;
+  padding: 0;
+  border: 0;
+  color: var(--text-highlight-color);
+  font-size: 1.25rem;
+  cursor: default;
+  transition: none;
+}
+
+.aircon-credit__body > p {
+  margin: 0;
+  color: var(--font-color);
+  font-size: 0.86rem;
+  line-height: 1.8;
+}
+
+.aircon-credit a {
+  color: #49b1f5;
+  font-weight: 600;
+}
+
+.aircon-friend-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 7px 12px;
+  border: 1px solid rgba(73, 177, 245, 0.24);
+  border-radius: 999px;
+  background: rgba(73, 177, 245, 0.08);
+  text-decoration: none;
+}
+
+.aircon-friend-link:hover {
+  border-color: #49b1f5;
+  background: rgba(73, 177, 245, 0.14);
+}
+
+.page.type-air-conditioner #article-container .aircon-friend-link,
+.page.type-air-conditioner #article-container .aircon-friend-link:hover {
+  text-decoration: none !important;
+}
+
 @media (max-width: 768px) {
   #air-conditioner-frame {
     min-height: 1000px;
+  }
+
+  .aircon-credit {
+    grid-template-columns: 54px minmax(0, 1fr);
+    gap: 14px;
+    padding: 18px;
+    border-radius: 18px;
+  }
+
+  .aircon-credit > img {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
   }
 }

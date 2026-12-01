@@ -144,6 +144,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 22px;
   padding: 4px 11px;
   border: 0;
   border-radius: 999px;
@@ -152,9 +153,28 @@ body {
   cursor: pointer;
   font-size: 0.82em;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1;
   white-space: nowrap;
   transition: color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.page.type-resume #article-container .cv-lang-btn > i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25em;
+  height: 1em;
+  margin: 0;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.page.type-resume #article-container .cv-lang-btn > span {
+  display: inline-flex;
+  align-items: center;
+  height: 1em;
+  line-height: 1;
+  vertical-align: middle;
 }
 
 .page.type-resume #article-container .cv-lang-btn:hover {
