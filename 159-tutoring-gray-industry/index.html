@@ -7,7 +7,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20260831075518-tutoring-gray-industry.png">
 <meta property="article:published_time" content="2026-08-30T23:18:47.000Z">
-<meta property="article:modified_time" content="2026-08-31T03:30:15.977Z">
+<meta property="article:modified_time" content="2026-08-30T23:18:47.000Z">
 <meta property="article:author" content="YuZhangWang">
 <meta property="article:tag" content="教培行业">
 <meta property="article:tag" content="教育监管">
@@ -19,7 +19,7 @@
   "url": "https://yuzhang.wang/159-tutoring-gray-industry/",
   "image": "https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20260831075518-tutoring-gray-industry.png",
   "datePublished": "2026-08-30T23:18:47.000Z",
-  "dateModified": "2026-08-31T03:30:15.977Z",
+  "dateModified": "2026-08-30T23:18:47.000Z",
   "author": [
     {
       "@type": "Person",
@@ -27,51 +27,96 @@
       "url": "https://yuzhang.wang"
     }
   ]
-}</script><link rel="shortcut icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202210171416164.png"><link rel="canonical" href="https://yuzhang.wang/159-tutoring-gray-industry/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//hm.baidu.com"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.1.1/css/all.min.css"><script>
+}</script><link rel="shortcut icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202210171416164.png"><link rel="canonical" href="https://yuzhang.wang/159-tutoring-gray-industry/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.1.1/css/all.min.css"><script>
     (() => {
       
     const saveToLocal = {
       set: (key, value, ttl) => {
-        if (!ttl) return
-        const expiry = Date.now() + ttl * 86400000
-        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
       },
       get: key => {
         const itemStr = localStorage.getItem(key)
-        if (!itemStr) return undefined
-        const { value, expiry } = JSON.parse(itemStr)
-        if (Date.now() > expiry) {
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
           localStorage.removeItem(key)
-          return undefined
         }
-        return value
       }
     }
 
+    const scriptCache = new Map()
+    const cssCache = new Map()
     window.btf = {
       saveToLocal,
-      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
-        const script = document.createElement('script')
-        script.src = url
-        script.async = true
-        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
-        script.onload = script.onreadystatechange = () => {
-          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
         }
-        script.onerror = reject
-        document.head.appendChild(script)
-      }),
-      getCSS: (url, id) => new Promise((resolve, reject) => {
-        const link = document.createElement('link')
-        link.rel = 'stylesheet'
-        link.href = url
-        if (id) link.id = id
-        link.onload = link.onreadystatechange = () => {
-          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
         }
-        link.onerror = reject
-        document.head.appendChild(link)
-      }),
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
       addGlobalFn: (key, fn, name = false, parent = window) => {
         if (!false && key.startsWith('pjax')) return
         const globalFn = parent.globalFn || {}
@@ -82,16 +127,17 @@
     }
   
       
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
       const activateDarkMode = () => {
-        document.documentElement.setAttribute('data-theme', 'dark')
-        if (document.querySelector('meta[name="theme-color"]') !== null) {
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
         }
       }
       const activateLightMode = () => {
-        document.documentElement.setAttribute('data-theme', 'light')
-        if (document.querySelector('meta[name="theme-color"]') !== null) {
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
         }
       }
 
@@ -108,10 +154,15 @@
             else if (mediaQueryDark.matches) activateDarkMode()
             else {
               const hour = new Date().getHours()
-              const isNight = hour <= 6 || hour >= 18
+              const start = 6
+              const end = 18
+              const isNight =
+                start < end
+                    ? hour < start || hour >= end
+                    : hour >= start || hour < end
               isNight ? activateDarkMode() : activateLightMode()
             }
-            mediaQueryDark.addEventListener('change', () => {
+            mediaQueryDark.addEventListener('change', e => {
               if (saveToLocal.get('theme') === undefined) {
                 e.matches ? activateDarkMode() : activateLightMode()
               }
@@ -135,17 +186,7 @@
     detectApple()
   
     })()
-  </script><script>var _hmt = _hmt || [];
-(function() {
-  var hm = document.createElement("script");
-  hm.src = "https://hm.baidu.com/hm.js?2ed9ec904657094072d5645542b35a76";
-  var s = document.getElementsByTagName("script")[0];
-  s.parentNode.insertBefore(hm, s);
-})();
-btf.addGlobalFn('pjaxComplete', () => {
-  _hmt.push(['_trackPageview',window.location.pathname])
-}, 'baidu_analytics')
-</script><script>const GLOBAL_CONFIG = {
+  </script><script>const GLOBAL_CONFIG = {
   root: '/',
   algolia: undefined,
   localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
@@ -172,8 +213,9 @@ btf.addGlobalFn('pjaxComplete', () => {
   lightbox: 'null',
   Snackbar: undefined,
   infinitegrid: {
-    js: 'https://gcore.jsdelivr.net/npm/@egjs/infinitegrid@4.12.0/dist/infinitegrid.min.js',
-    buttonText: '加载更多'
+    js: 'https://gcore.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
   },
   isPhotoFigcaption: false,
   islazyloadPlugin: false,
@@ -188,8 +230,8 @@ btf.addGlobalFn('pjaxComplete', () => {
   isHighlightShrink: false,
   isToc: true,
   pageType: 'post'
-}</script><link rel="stylesheet" href="/css/critical-mobile-nav.css?v=2"><link rel="stylesheet" href="/css/custom.css?v=20260912b"><link rel="stylesheet" href="/css/font.css"><!-- hexo injector head_end start --><link rel="stylesheet" href="/css/swiper-bundle.min.css"><link rel="stylesheet" href="/css/history-calendar.css"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 6.3.0"><link rel="alternate" href="/rss2.xml" title="YuZhangWang的领域" type="application/rss+xml">
-</head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202210171416164.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/ loading='lazy'></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">169</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">324</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202210171416164.png" alt="Logo" loading='lazy'><span class="site-name">YuZhangWang的领域</span></a><a class="nav-page-title" href="/"><span class="site-name">教培行业为何走向灰色：预收费、税务与组织失范的结构性分析</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">教培行业为何走向灰色：预收费、税务与组织失范的结构性分析</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="fa-fw post-meta-icon fas fa-history"></i><span class="post-meta-label">更新于</span><time datetime="2026-08-31T03:30:15.977Z" title="更新于 2026-08-31 11:30:15">2026-08-31</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">2.1w</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>59分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:365,&quot;messagePrev&quot;:&quot;距离上次更新已经过去&quot;,&quot;messageNext&quot;:&quot;天,文章内容可能与实际操作有一定出入&quot;,&quot;postUpdate&quot;:&quot;2026-08-31 11:30:15&quot;}" hidden></div><blockquote>
+}</script><link rel="stylesheet" href="/css/critical-mobile-nav.css?v=2"><link rel="stylesheet" href="/css/custom.css?v=20261201"><link rel="stylesheet" href="/css/font.css"><!-- hexo injector head_end start --><link rel="stylesheet" href="/css/swiper-bundle.min.css"><link rel="stylesheet" href="/css/history-calendar.css"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/rss2.xml" title="YuZhangWang的领域" type="application/rss+xml">
+</head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202210171416164.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar" loading='lazy'/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">169</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">324</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202210171416164.png" alt="Logo" loading='lazy'><span class="site-name">YuZhangWang的领域</span></a><a class="nav-page-title" href="/"><span class="site-name">教培行业为何走向灰色：预收费、税务与组织失范的结构性分析</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">教培行业为何走向灰色：预收费、税务与组织失范的结构性分析</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="fa-fw post-meta-icon fas fa-history"></i><span class="post-meta-label">更新于</span><time datetime="2026-08-30T23:18:47.000Z" title="更新于 2026-08-31 07:18:47">2026-08-31</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">2.3w</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>83 分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:365,&quot;messagePrev&quot;:&quot;距离上次更新已经过去&quot;,&quot;messageNext&quot;:&quot;天,文章内容可能与实际操作有一定出入&quot;,&quot;postUpdate&quot;:&quot;2026-08-31 07:18:47&quot;}" hidden></div><blockquote>
 <p>本文讨论的“灰色”，不指向对全部从业者的道德指控，而是描述一类运营路径在信息、财务与组织治理三方面的系统性失范。所有强结论都应标注成立边界；本文刻意回避“必然如此”“所有人都会跑路”这类不可证伪的全称判断。</p>
 </blockquote>
 <h2 id="摘要"><a href="#摘要" class="headerlink" title="摘要"></a>摘要</h2><p>教培行业长期给人一种“暴利”的印象：家长支付大额学费，机构迅速获得大量现金，校区扩张、销售团队、续费话术都看起来运转高效。然而，把“现金到账”当作“利润实现”，把“续费”当作“教学质量”，把“服从”当作“组织能力”，往往会掩盖三个基本事实：预收款在财务上不是收入而是履约负债；教学交付的质量决定续费，而续费决定现金流；组织内部的忠诚与权力结构如果不能服务于可验证的教学效果，就会把经营风险推向家长、教师与公共信任。</p>
@@ -202,14 +244,14 @@ btf.addGlobalFn('pjaxComplete', () => {
 <p>这种视角有一个额外的好处：它避免了用“坏人”“骗子”来解释系统性现象。有些经营者最开始并没有卷款跑路的意图，他们在学生数量增长、现金流充沛时甚至会认为自己正在做一件有价值的事。可是，一旦续费率下降，固定成本不变，退费请求上升，管理层就会面临一个非常现实的决策：追加资本，收缩规模，或者把已经收到的钱用于其他用途。此时，个人意愿只是一个变量，制度缺口才是决定行为路径的主要因素。</p>
 <h2 id="预收款不是利润：现金流与履约义务的时间差"><a href="#预收款不是利润：现金流与履约义务的时间差" class="headerlink" title="预收款不是利润：现金流与履约义务的时间差"></a>预收款不是利润：现金流与履约义务的时间差</h2><p>校外培训收费最重要的特点，不是“贵”，而是“早”。家长通常在经济单元尚未确认服务完成之前就支付了较大金额，机构拿到现金后，需要在未来数月甚至数年逐步履行教学义务。从会计学角度看，这笔钱在交付完成前应当计入合同负债或预收款项，而不是当期收入。现金流入改变的是资产负债表中的“现金”与“负债”，并不直接等于利润表中的“收入”。</p>
 <p>用简化模型表示，第 k 次课程对应的履约收入可以用下面的式子表达：</p>
-<script type="math/tex; mode=display">
-\text{Revenue}(t) = \sum_{k=1}^{n} p(k) \cdot I(t \geq k)</script><p>其中 $p(k)$ 是第 k 次课程应确认的收入，$I(t \geq k)$ 表示课程是否已经完成。机构在收费时获得的现金流可以记为：</p>
-<script type="math/tex; mode=display">
-\text{Cash}(0) = \sum_{i=1}^{N} \text{prepay}(i)</script><p>这里 $N$ 是签约学生数，$\text{prepay}(i)$ 是第 i 个学生预付的金额。家长看到的是机构账户里的钱变多了，机构管理层看到的是扩张空间变大了，但真正的财务状况取决于：这些钱在未来是否会变成实际教学成本，以及如果教学效果不达标，家长是否会要求退款。</p>
+<p>$$<br>\text{Revenue}(t) &#x3D; \sum_{k&#x3D;1}^{n} p(k) \cdot I(t \geq k)<br>$$</p>
+<p>其中 $p(k)$ 是第 k 次课程应确认的收入，$I(t \geq k)$ 表示课程是否已经完成。机构在收费时获得的现金流可以记为：</p>
+<p>$$<br>\text{Cash}(0) &#x3D; \sum_{i&#x3D;1}^{N} \text{prepay}(i)<br>$$</p>
+<p>这里 $N$ 是签约学生数，$\text{prepay}(i)$ 是第 i 个学生预付的金额。家长看到的是机构账户里的钱变多了，机构管理层看到的是扩张空间变大了，但真正的财务状况取决于：这些钱在未来是否会变成实际教学成本，以及如果教学效果不达标，家长是否会要求退款。</p>
 <p>如果机构把预收款当成可以立即分配的利润，就会出现三种常见后果：第一，把未来的教师工资、场地租金、教学研发费用都当成已经赚到的钱，从而轻易扩大招生规模或给股东分红；第二，将新家长的钱用于支付老家长的教学成本，形成“借新还旧”式现金流；第三，在退费潮到来时发现现金储备不足以覆盖剩余履约义务，只能通过停课、改制、失联或转移资产来应对。</p>
 <p>为了说明这种时间错配，可以采用一个简化模型。假设某区域机构有 200 名学生，人均预付费为 10 万元，那么机构在签约阶段可以获得约 2000 万元现金流。这个数字很容易被写进招生战报，也很容易成为销售团队的信心来源。问题是，接下来需要支付教师工资、班主任工资、咨询人员成本、场地租金、营销推广、教学材料和行政运营成本。若年刚性支出为 614 万元，月均刚性支出约为：</p>
-<script type="math/tex; mode=display">
-\bar{c} = \frac{614}{12} \approx 51.17 \ \text{万元}</script><p>假设退费率只有 20%，对应的学生不再继续使用课程，机构就需要退出现金约 400 万元。表面上看，2000 万元流水减去 400 万元退费仍然很充裕，但剩余的钱并不是“利润”，而是未来几个月甚至几年的教学服务义务。只要续费率下降一点，教师流失一批，课程交付滞后一周，现金流表就会从“充裕”变为“紧张”。</p>
+<p>$$<br>\bar{c} &#x3D; \frac{614}{12} \approx 51.17 \ \text{万元}<br>$$</p>
+<p>假设退费率只有 20%，对应的学生不再继续使用课程，机构就需要退出现金约 400 万元。表面上看，2000 万元流水减去 400 万元退费仍然很充裕，但剩余的钱并不是“利润”，而是未来几个月甚至几年的教学服务义务。只要续费率下降一点，教师流失一批，课程交付滞后一周，现金流表就会从“充裕”变为“紧张”。</p>
 <p>这里需要特别说明：上述数字是分析模型的参数，不是对任何真实机构的审计结论。模型的用途是揭示一个结构，而不是证明一个事实。只要改变预收比例、退费率、教师成本或交付周期，结论就会变化。正因为如此，我们在讨论灰色路径时，要始终区分“在给定条件下成立”和“在现实中必然发生”。</p>
 <h2 id="行业为什么赚钱：需求刚性、信息不对称与家长焦虑"><a href="#行业为什么赚钱：需求刚性、信息不对称与家长焦虑" class="headerlink" title="行业为什么赚钱：需求刚性、信息不对称与家长焦虑"></a>行业为什么赚钱：需求刚性、信息不对称与家长焦虑</h2><p>教培行业能够赚钱，首先是因为市场需求是真实的。升学竞争、考试选拔、知识缺口、家庭时间约束、区域教育资源不均衡，都是长期存在的社会结构。只要考试仍然是评价学生的重要方式，只要家长仍然需要在有限时间内提高孩子的成绩，只要优质教师与优质课程仍然稀缺，校外培训就存在真实的价值。这部分需求不是被某一个机构创造出来的，也不会因为行业整顿而彻底消失。</p>
 <p>但是，需求存在并不等于所有机构都能通过交付质量赚钱。教培行业的高毛利“印象”还来自第二个因素：信息不对称。家长在购买课程前，很难准确判断教师的教学水平、课程体系的合理性、教学方法是否适合孩子，也很难核实机构内部的管理质量。他们能看到的往往只是宣传页、成功案例、试听课、销售话术和“别人家孩子”的家长口碑。这些信息大多是事后被筛选过的，缺少可验证的基线数据。</p>
@@ -227,15 +269,15 @@ btf.addGlobalFn('pjaxComplete', () => {
 <p>一个合理的解释是，教培行业呈现出“高预收、多账户、多主体”的结构，天然增加了税务合规难度。家长可能通过现金、微信、支付宝、个人账户、关联公司账户或不同校区账户付款；课程可能由总部、分校、加盟商或合作教师分别完成；合同可能由不同主体签订；收入确认节点可能因课时制度而变得复杂。这种结构如果缺乏统一的票据管理、财务系统和内控流程，就很容易出现“账面收入与实际收入不一致”的情况。</p>
 <p>税务风险的具体路径可以归纳为四类。第一类是隐匿收入：使用个人账户收取培训费，不将全部资金纳入对公账户与申报体系。第二类是收入确认不当：长期将已收取的学费挂在预收或往来科目，推迟纳税义务发生时间，或在会计期末人为调整收入。第三类是费用与成本不实：虚增费用、混淆个人消费与经营支出、通过关联交易转移利润。第四类是政策滥用：为了享受小微企业优惠或留抵退税，人为拆分主体、调节利润、虚构业务。</p>
 <p>从会计角度看，可以把灰色利润写成：</p>
-<script type="math/tex; mode=display">
-\pi_{\text{gray}} = p \cdot N - C_{\text{service}} - \tau_{\text{true}} + h</script><p>其中 $p$ 表示人均收费，$N$ 表示学生数，$C$ 表示真实教学成本，$\tau$ 表示应缴税款，$h$ 表示未申报或被隐藏的部分。$h$ 越大，短期账面利润越高，但被稽查时的补税、滞纳金、罚款和信用损失也越大。这里需要特别指出：$h$ 不是一种可持续的“利润来源”，而是一种风险负债，只是风险在财务报告中被延后了。</p>
+<p>$$<br>\pi_{\text{gray}} &#x3D; p \cdot N - C_{\text{service}} - \tau_{\text{true}} + h<br>$$</p>
+<p>其中 $p$ 表示人均收费，$N$ 表示学生数，$C$ 表示真实教学成本，$\tau$ 表示应缴税款，$h$ 表示未申报或被隐藏的部分。$h$ 越大，短期账面利润越高，但被稽查时的补税、滞纳金、罚款和信用损失也越大。这里需要特别指出：$h$ 不是一种可持续的“利润来源”，而是一种风险负债，只是风险在财务报告中被延后了。</p>
 <p>从法律后果看，偷逃税款不仅是民事或行政责任，还可能涉及刑事责任。税务部门在查处时依据的是《中华人民共和国税收征收管理法》等法律法规，重点不是机构规模大小，而是其是否真实、完整、准确地申报收入。如果机构通过虚假申报、隐匿收入、骗取税收优惠等方式少缴税款，且数额达到法定标准，就可能面临税务处理、行政处罚甚至刑事追究。</p>
 <p>因此，合理的结论不是“教培行业会逃税”，而是“教培行业的高预收、多主体结构容易使税务风险被延后，而税务风险延后的时间越长，机构暴雷时的损失越集中”。一个机构如果既没有统一财务系统，也没有专业税务顾问，也没有独立的票据审核，就相当于在一条没有红绿灯的道路上高速行驶。</p>
 <h2 id="师资水平：低质量不是个人标签，而是激励结果"><a href="#师资水平：低质量不是个人标签，而是激励结果" class="headerlink" title="师资水平：低质量不是个人标签，而是激励结果"></a>师资水平：低质量不是个人标签，而是激励结果</h2><p>“教培人员水平低下”是另一个容易引起争议的判断。如果要把它做成可检验的学术命题，就必须区分两个问题：第一，机构是否真正筛选并培养合格的教师；第二，机构是否把教师的专业能力当作经营的核心指标。</p>
 <p>如果把问题理解成“有些机构没有教师资格、没有教研体系、没有培训机制”，这是可以验证的。教育部、人力资源社会保障部联合发布的《校外培训机构从业人员管理办法（试行）》明确要求：从事学科类培训的教学、教研人员应具备相应的教师资格证书，从事非学科类培训应具备相应的职业或专业能力证明；教学、教研人员的信息应在机构培训场所及全国统一监管平台公示；专职教学、教研人员原则上不低于机构从业人员总数的 50%。这些要求说明，从业人员资质不是行业内部的“选配项”，而是监管底线。</p>
 <p>如果把问题理解成“教培行业整体都缺乏专业人才”，则犯了以偏概全的错误。任何一个行业都存在能力分布：</p>
-<script type="math/tex; mode=display">
-\theta_{i} \sim F(\mu, \sigma^2)</script><p>其中 $\theta$ 表示教师专业能力，$\mu$ 表示机构筛选与培养投入决定的均值，$\sigma$ 的平方表示教师之间能力差异的程度。机构的制度选择不会直接改变每个个体的天花板，但会改变机构能够吸引、保留和培养什么样的教师。</p>
+<p>$$<br>\theta_{i} \sim F(\mu, \sigma^2)<br>$$</p>
+<p>其中 $\theta$ 表示教师专业能力，$\mu$ 表示机构筛选与培养投入决定的均值，$\sigma$ 的平方表示教师之间能力差异的程度。机构的制度选择不会直接改变每个个体的天花板，但会改变机构能够吸引、保留和培养什么样的教师。</p>
 <p>当机构把教师招聘成本压到最低，把课时费与续费率直接挂钩，把“会开单”置于“会教学”之上，把教师例会变成销售动员会，教师的能力提升就会面临系统性障碍。一个老师如果花大量时间研究学生问题，可能会减少销售时间；一个老师如果认真设计作业，可能会被要求先完成招生任务；一个老师如果主动反馈课程问题，可能会被认为“事多”。在这种激励结构下，真正优秀的教师要么离开，要么被迫改变自己的工作方式。</p>
 <p>这并不意味着机构里的教师“道德水平低”。更准确的说法是：机构的考核体系把低质量教学变成了一个理性选择。教师不是没有能力，而是没有获得足够的时间、资源和正向反馈去使用自己的能力。对于那些处于职业早期的教师来说，他们更需要的是教学示范、教研支持和成长路径，而不是把续费率作为唯一生存指标。</p>
 <p>因此，治理师资问题不能只停留在“批评教师不专业”的层面。需要改变的是机构对教师的筛选标准、培训投入、课时安排、教研频率、教学质量评估和独立反馈机制。只有让教师的能力提升直接带来回报，机构才能从“销售公司”变成“教育公司”。</p>
@@ -243,7 +285,6 @@ btf.addGlobalFn('pjaxComplete', () => {
 <p>可以从经济学和组织行为学两个角度解释。从经济学角度看，机构与教师之间是委托代理关系。机构作为委托人，希望教师投入教学、提高学生成绩、维护品牌声誉；教师作为代理人，希望在有限时间内获得收入、减少压力、获得认可。如果机构无法观测教师的教学过程，也无法低成本测量教学结果，就只能用续费率、课时量、家长满意度问卷等代理指标进行考核。代理指标越粗糙，教师越有可能把精力放在“让指标好看”而不是“让学生变好”。</p>
 <p>从组织行为学角度看，“山头”的形成源于资源、信息和权力的集中。当决策权集中在少数人手中，且缺乏制度化的反馈机制时，组织就会形成非正式权力结构。非正式权力结构有时候可以提高执行效率，但更多时候会降低信息质量：下层不敢报告真实问题，中层只汇报领导想听的内容，上层误以为自己已经掌握全局。这种情况越严重，机构越容易在风险信号出现时反应迟缓。</p>
 <p>可以把这种组织失范分为四个层面：</p>
-<div class="table-container">
 <table>
 <thead>
 <tr>
@@ -252,8 +293,7 @@ btf.addGlobalFn('pjaxComplete', () => {
 <th>对经营的长期影响</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>决策结构</td>
 <td>高层个人决定教学、薪酬、资源分配</td>
 <td>知识难以沉淀，专业意见被边缘化</td>
@@ -273,9 +313,7 @@ btf.addGlobalFn('pjaxComplete', () => {
 <td>出现问题先找“自己人”而非制度原因</td>
 <td>责任模糊，改进无法持续，优秀人才流失</td>
 </tr>
-</tbody>
-</table>
-</div>
+</tbody></table>
 <p>这四层结构叠加后，机构可能会对外表现出“团结”和“执行力”，对内却不断积累错误决策。一个典型场景是：某教师发现问题并向上反馈，但反馈被中层以“家长情绪”为由压住，等到问题扩大，机构才发现已经错过了整改窗口。另一个典型场景是：高层认为某个校区业绩不佳是教师不努力，于是加强考核，但真正原因是招生与课程不匹配，结果考核越严，教师越焦虑，教学越应付，业绩反而继续下滑。</p>
 <p>在公开讨论中，有人把这种现象描述为“形成自己的势力，甚至与国家机器对抗”。从证据标准看，这种表述过于宏大，也缺乏可验证的机制。更准确、也更有解释力的替代框架是：<strong>机构内部出现了严重的委托代理失灵、内部控制失效和信息不对称，而外部监管的介入只是把这种内部失灵暴露出来。</strong> 机构并不需要真的“对抗国家”才会出问题；只要内部监督缺失、资金使用不透明、教师无法独立发声，机构自己就会在风险积累后暴露。</p>
 <h2 id="政策演进：从压减到全流程监管"><a href="#政策演进：从压减到全流程监管" class="headerlink" title="政策演进：从压减到全流程监管"></a>政策演进：从压减到全流程监管</h2><p>理解教培行业，不能脱离政策环境。2021 年 7 月，中共中央办公厅、国务院办公厅印发《关于进一步减轻义务教育阶段学生作业负担和校外培训负担的意见》，明确提出不再审批新的面向义务教育阶段学生的学科类校外培训机构，现有学科类机构统一登记为非营利性机构，线上学科类机构改为审批制，学科类机构不得上市融资，严禁资本化运作。这份文件重塑了学科类培训的准入与运营边界，也标志着校外培训治理从行业自律转向公共政策。</p>
@@ -327,7 +365,7 @@ btf.addGlobalFn('pjaxComplete', () => {
 <p>声誉也是机构的无形资产。一个已经建立的品牌，如果因为退费纠纷、教师质量、虚假宣传或监管处罚而受损，恢复可能需要数年。声誉风险不像财务风险那样容易量化，但在实践中，它对招生、续费、教师招聘和融资的影响都非常大。因此，机构在做决策时，不能只计算短期收益，还要计算如果问题被公开，品牌会损失多少潜在学生、多少家长信任和多少优秀教师。</p>
 <p>可以把家校沟通与声誉机制理解成一种持续博弈：家长观察机构的实际行为，机构观察家长的支付意愿；如果机构试图通过信息不对称赚取短期收益，家长会在风险发生后用退费、投诉、曝光和停止续费进行回应；如果机构长期提供真实价值，家长会用续费、转介和公共推荐给予回报。在这个博弈中，信誉不是装饰，而是机构能够长期获得的“低成本融资”。</p>
 <p>为了帮助理解反馈机制的运作，下面用一段流程说明机构内部如何处理家长反馈：</p>
-<div class="mermaid-wrap"><pre class="mermaid-src" hidden>
+<div class="mermaid-wrap"><pre class="mermaid-src" data-config="{}" hidden>
     sequenceDiagram
     participant Parent as 家长
     participant Teacher as 教师
@@ -341,6 +379,7 @@ btf.addGlobalFn('pjaxComplete', () => {
     Manager--&gt;&gt;Teacher: 给出改进方案与追踪节点
     Teacher--&gt;&gt;Parent: 反馈处理结果
   </pre></div>
+
 <p>这个流程看起来简单，但大多数机构并没有真正执行。原因不是技术困难，而是制度成本：让教师承认问题，可能会影响考核；让管理者承认问题，可能会影响晋升；让财务部门介入问题，可能会暴露财务漏洞。只要组织内部存在“报忧不报喜”的文化，反馈机制就会变成形式，声誉风险就会在信息黑箱中不断累积。</p>
 <h2 id="内部审计与制度建设：让风险可见、让责任可追"><a href="#内部审计与制度建设：让风险可见、让责任可追" class="headerlink" title="内部审计与制度建设：让风险可见、让责任可追"></a>内部审计与制度建设：让风险可见、让责任可追</h2><p>谈到审计，很多人会想到会计师事务所、财务报表和监管检查，但实际上，内部审计首先是一种组织自我纠错机制。机构的规模越大，管理层能够亲自检查的细节就越少，越需要依靠制度化的流程发现异常。如果没有内部审计，管理者就只能依赖下属报告，而下属报告往往经过筛选、修饰和滞后。</p>
 <p>内部审计的核心不是惩罚人，而是确认“事实是否与说法一致”。例如，招生部门说这个月新签 100 人，财务部门需要确认这 100 人的合同、缴费、课时和教师排课是否都能对应；教师说课程已经按时完成，教务部门需要确认课时记录、学生签到和课后反馈是否完整；客服部门说投诉已经处理，管理者需要抽查处理记录、家长二次反馈和跟进结果。这些确认动作看起来琐碎，却是防止信息失真的基本手段。</p>
@@ -353,13 +392,12 @@ btf.addGlobalFn('pjaxComplete', () => {
 <p>最后，内部审计不能变成“秋后算账”。如果审计只是为了寻找错误、处罚员工，组织就会形成“遇到问题先掩盖、先推责、先找关系”的文化。审计的目的应当是让问题暴露得足够早，让机构有机会改进。只有同时建立“发现问题”“分析原因”“改进流程”“验证效果”的循环，内部审计才能真正降低经营风险。</p>
 <h2 id="预警指标：从“流水”走向“安全边际”"><a href="#预警指标：从“流水”走向“安全边际”" class="headerlink" title="预警指标：从“流水”走向“安全边际”"></a>预警指标：从“流水”走向“安全边际”</h2><p>对机构管理者来说，只看招生流水和续费金额是不够的。流水是过去的结果，安全边际才是未来的可能性。一个有效的风险预警体系，应当同时观察收入、现金、负债、交付、退费、教师和口碑等维度。</p>
 <p>可以把每个月可支配现金流写成：</p>
-<script type="math/tex; mode=display">
-\text{CF}(t) = R_{\text{new}}(t) + R_{\text{renew}}(t) - C_{\text{operation}}(t) - \text{Refund}(t) - \text{Tax}(t)</script><p>其中 $R$ 表示当期收入，$C$ 表示运营成本，$Refund$ 表示退费支出，$Tax$ 表示当期税费。如果可支配现金流连续为负，机构应当立即调整招生节奏、收缩规模或寻求资本补充，而不是继续扩大预收。负现金流本身不是罪，无视负现金流才危险。</p>
+<p>$$<br>\text{CF}(t) &#x3D; R_{\text{new}}(t) + R_{\text{renew}}(t) - C_{\text{operation}}(t) - \text{Refund}(t) - \text{Tax}(t)<br>$$</p>
+<p>其中 $R$ 表示当期收入，$C$ 表示运营成本，$Refund$ 表示退费支出，$Tax$ 表示当期税费。如果可支配现金流连续为负，机构应当立即调整招生节奏、收缩规模或寻求资本补充，而不是继续扩大预收。负现金流本身不是罪，无视负现金流才危险。</p>
 <p>另一个重要指标是预收款覆盖倍数：</p>
-<script type="math/tex; mode=display">
-\text{Safety} = \frac{\text{PrepaidBalance}}{\text{MonthlyCost}}</script><p>如果预收款余额不足以覆盖未来数月教学成本，机构实际上已经处于“用未来收入补过去欠账”的状态。这个倍数越低，机构受到退费潮冲击时越脆弱。</p>
+<p>$$<br>\text{Safety} &#x3D; \frac{\text{PrepaidBalance}}{\text{MonthlyCost}}<br>$$</p>
+<p>如果预收款余额不足以覆盖未来数月教学成本，机构实际上已经处于“用未来收入补过去欠账”的状态。这个倍数越低，机构受到退费潮冲击时越脆弱。</p>
 <p>此外，还可以观测以下指标：</p>
-<div class="table-container">
 <table>
 <thead>
 <tr>
@@ -368,8 +406,7 @@ btf.addGlobalFn('pjaxComplete', () => {
 <th>说明</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>续费率</td>
 <td>稳定或上升</td>
 <td>说明学生对课程价值有持续认可</td>
@@ -409,25 +446,24 @@ btf.addGlobalFn('pjaxComplete', () => {
 <td>接近百分百</td>
 <td>反映财务透明度</td>
 </tr>
-</tbody>
-</table>
-</div>
+</tbody></table>
 <p>一个简单可落地的巡检逻辑可以写为：</p>
 <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">check_financial_health</span>(<span class="params">prepaid_balance, monthly_cost, refund_rate, completion_rate</span>):</span><br><span class="line">    safety_ratio = prepaid_balance / monthly_cost</span><br><span class="line">    <span class="keyword">if</span> safety_ratio &lt; <span class="number">3</span>:</span><br><span class="line">        <span class="keyword">return</span> <span class="string">&quot;高风险：预收款可能无法覆盖未来交付&quot;</span></span><br><span class="line">    <span class="keyword">if</span> refund_rate &gt; <span class="number">0.20</span>:</span><br><span class="line">        <span class="keyword">return</span> <span class="string">&quot;预警：退费率异常，需要核验教学效果与投诉来源&quot;</span></span><br><span class="line">    <span class="keyword">if</span> completion_rate &lt; <span class="number">0.90</span>:</span><br><span class="line">        <span class="keyword">return</span> <span class="string">&quot;预警：课时完成率偏低，交付进度可能存在缺口&quot;</span></span><br><span class="line">    <span class="keyword">return</span> <span class="string">&quot;基本健康：继续按课时确认收入并定期复核&quot;</span></span><br></pre></td></tr></table></figure>
+
 <p>预警体系的价值不在于让管理者得到一个“健康”或“不安全”的标签，而在于把模糊的直觉变成可以讨论的数据。当指标发出警告时，管理者需要追问的是：退费来自哪个校区？来自哪个课程？来自哪个教师？家长在投诉中重复出现的关键词是什么？不问这些问题，任何预警都只是数字游戏。</p>
 <h2 id="教学质量：提分是核心交付，但不是全部价值"><a href="#教学质量：提分是核心交付，但不是全部价值" class="headerlink" title="教学质量：提分是核心交付，但不是全部价值"></a>教学质量：提分是核心交付，但不是全部价值</h2><p>很多关于教培行业的争论，最后都会落到一个问题上：教培机构到底有没有用？学生成绩有没有提高？如果把问题简化成“提分有没有效果”，答案必须依靠证据，而不是口号。同样，如果把问题简化成“只要提分就可以”，又会忽略学习的长期性、学生的个体差异和教育的多样价值。</p>
 <p>在商业语境中，提分确实是机构最容易被验证的核心交付。家长购买课程时最直观的期待，是孩子在考试中取得更高分数。机构如果没有能力提供可验证的进步证据，就只能依靠“名师”“经验”“内部方法”等不可验证的承诺维持销售。因此，提分不是一种“额外卖点”，而是机构证明自身价值、降低信息不对称、建立长期口碑的基础。</p>
 <p>但是，提分必须被标准化地测量。原始分数的变化容易受到试卷难度、班级起点、评分标准、学生状态和偶然事件的影响。如果只看一次考试成绩从 80 分涨到 90 分，并不能判断教学是否有效，因为这次考试的难度可能比上次低，或者学生恰好复习到了类似题目。更稳健的做法是通过入学测、阶段测、期末测和标准化进步量来观察变化。</p>
 <p>设学生在入学时的标准化分数为 $z$，阶段结束时为 $z’$，可以计算：</p>
-<script type="math/tex; mode=display">
-\Delta z = z_{\text{post}} - z_{\text{pre}}</script><p>如果机构只能追踪原始分数，就应至少记录同一年级、同一试卷、同一评分标准下的平行班数据，并在分析时排除“因试卷难度变化产生的整体上升”。如果机构有能力做更深入的评估，还需要观察知识点的掌握率、错误类型的变化、学习策略的改变、作业完成质量、课堂参与度、教师反馈记录和学生自我效能感。这些指标不能替代分数，但可以帮助解释分数变化的原因。</p>
+<p>$$<br>\Delta z &#x3D; z_{\text{post}} - z_{\text{pre}}<br>$$</p>
+<p>如果机构只能追踪原始分数，就应至少记录同一年级、同一试卷、同一评分标准下的平行班数据，并在分析时排除“因试卷难度变化产生的整体上升”。如果机构有能力做更深入的评估，还需要观察知识点的掌握率、错误类型的变化、学习策略的改变、作业完成质量、课堂参与度、教师反馈记录和学生自我效能感。这些指标不能替代分数，但可以帮助解释分数变化的原因。</p>
 <p>教学质量评价也不应是“教师自己给自己打分”。更合理的方式是构建多源证据：学生过程性表现、家长匿名问卷、教师教研记录、课堂观察、作业分析、阶段性测评、学生访谈。多源证据背后是一个简单逻辑：任何单一证据都可能被污染，多源证据交叉验证才能降低偏差。</p>
 <p>需要特别强调的是，提分与真正的教育价值并不矛盾。一个学生如果通过训练提高了审题能力、运算能力、表达能力、知识整理能力和自我监控能力，那么分数的上升往往是这些能力提高的结果。反之，如果只是通过刷题、背模板、押题来提高一次考试分数，而没有改变学生对知识的理解和迁移能力，那么分数上升的可持续性就存疑。因此，机构的核心竞争力不应该是“让人在短时间看到分数”，而是“让人在长期内拥有更好的学习能力”。</p>
 <p>从公共政策角度看，片面强调提分也可能带来新的问题。如果市场只奖励“短期分数提升”，机构就会倾向于采用高强度、高压力、高重复的训练方式，忽视学生的兴趣、身心健康和长期学习动机。这正是为什么监管者要求培训内容具备“思想性、科学性和适宜性”，也是为什么政策不断提醒机构要回归育人本质。</p>
 <h2 id="长期主义：续费率、口碑与商业寿命"><a href="#长期主义：续费率、口碑与商业寿命" class="headerlink" title="长期主义：续费率、口碑与商业寿命"></a>长期主义：续费率、口碑与商业寿命</h2><p>如果一个机构的商业模型只依赖新客获取，它必须不断支付获客成本，不断面对信息不对称，不断向新家长解释自己的价值。这种模式的单位经济模型通常是脆弱的：获客成本高、转化率波动大、退款率高、口碑传播慢。相反，如果一个机构能够通过真实教学效果形成口碑，它就可以用较低的获客成本获得更高的续费率和更长的客户生命周期。</p>
 <p>可以用客户生命周期价值公式描述：</p>
-<script type="math/tex; mode=display">
-\text{LTV} = \text{ARPU} \times \text{Margin} \times \frac{\text{Retention}}{1 + r - \text{Retention}}</script><p>其中 $\text{ARPU}$ 是每位学生的平均收入，$\text{Margin}$ 是单位利润率，$\text{Retention}$ 是续费率，$r$ 是折现率。这个公式告诉我们：续费率对长期价值的影响不是线性的，而是放大的。一个续费率从 50% 提升到 70% 的机构，其客户生命周期价值可能远不止增加 20%，因为高续费率同时意味着学生更愿意继续购买、家长更愿意转介、教师更愿意长期投入、企业能够把获客预算转向教学研发。</p>
+<p>$$<br>\text{LTV} &#x3D; \text{ARPU} \times \text{Margin} \times \frac{\text{Retention}}{1 + r - \text{Retention}}<br>$$</p>
+<p>其中 $\text{ARPU}$ 是每位学生的平均收入，$\text{Margin}$ 是单位利润率，$\text{Retention}$ 是续费率，$r$ 是折现率。这个公式告诉我们：续费率对长期价值的影响不是线性的，而是放大的。一个续费率从 50% 提升到 70% 的机构，其客户生命周期价值可能远不止增加 20%，因为高续费率同时意味着学生更愿意继续购买、家长更愿意转介、教师更愿意长期投入、企业能够把获客预算转向教学研发。</p>
 <p>长期主义还体现在教师身上。很多教培机构的教师流动率很高，原因包括工作强度大、社会地位不稳定、收入依赖课时和续费、缺乏教研支持、晋升通道不透明。教师流动率高，学生体验就会不稳定；学生体验不稳定，续费率就会下降；续费率下降，机构又会用更激进的销售策略补足收入；销售策略更激进，教师压力更大，优秀教师更可能离开。这是一个典型的负反馈循环。</p>
 <p>要打破负反馈循环，机构需要把教师看成核心资产，而不是可替换零件。具体措施包括：</p>
 <ol>
@@ -457,18 +493,18 @@ btf.addGlobalFn('pjaxComplete', () => {
 <p>对于家长和监管者来说，判断一家机构是否值得信任，也不应只看它是否装修豪华、教师是否头衔众多、销售是否热情。更值得观察的是：学费是否进入监管专用账户？课程合同是否明确退费规则？教师资质是否可查？课程内容是否有科学依据？教学进步是否有数据支撑？投诉是否有明确的响应机制？如果这些问题都含糊其辞，那这家机构的“实力”很可能只是信息不对称的产物。</p>
 <p>最终，教育服务的价值不应被简化为“让家长付钱”，也不应被简化为“让孩子提分”。它应当被理解为：在不伤害学生长期学习动机的前提下，帮助他们获得真正的认知改善、能力提升和自我成长。能做到这一点的机构，即使增长速度不快，也会因口碑而获得更低的获客成本、更高的续费率和更长的商业寿命；做不到这一点的机构，无论今天获得多少现金流，都只是在等待一个风险暴露的时点。</p>
 <h2 id="落地清单"><a href="#落地清单" class="headerlink" title="落地清单"></a>落地清单</h2><ul>
-<li>[ ] 检查是否有营业执照、办学许可证或对应资质；</li>
-<li>[ ] 检查学费是否进入监管专用账户；</li>
-<li>[ ] 检查是否如实开具发票；</li>
-<li>[ ] 检查预收费是否超过 3 个月或 60 课时；</li>
-<li>[ ] 检查教师是否具备相应资格并公示；</li>
-<li>[ ] 检查课程是否备案，材料是否经过科学审核；</li>
-<li>[ ] 建立入学测、阶段测和期末测数据档案；</li>
-<li>[ ] 建立匿名家长反馈和教师反馈渠道；</li>
-<li>[ ] 建立退费流程与投诉响应时间表；</li>
-<li>[ ] 建立预收款覆盖倍数、课时完成率、续费率、退费率等风险指标；</li>
-<li>[ ] 在连续负现金流出现时及时披露、调整或清算；</li>
-<li>[ ] 让“进步证据”而不是“销售话术”成为下一次招生的核心资产。</li>
+<li><input disabled="" type="checkbox"> 检查是否有营业执照、办学许可证或对应资质；</li>
+<li><input disabled="" type="checkbox"> 检查学费是否进入监管专用账户；</li>
+<li><input disabled="" type="checkbox"> 检查是否如实开具发票；</li>
+<li><input disabled="" type="checkbox"> 检查预收费是否超过 3 个月或 60 课时；</li>
+<li><input disabled="" type="checkbox"> 检查教师是否具备相应资格并公示；</li>
+<li><input disabled="" type="checkbox"> 检查课程是否备案，材料是否经过科学审核；</li>
+<li><input disabled="" type="checkbox"> 建立入学测、阶段测和期末测数据档案；</li>
+<li><input disabled="" type="checkbox"> 建立匿名家长反馈和教师反馈渠道；</li>
+<li><input disabled="" type="checkbox"> 建立退费流程与投诉响应时间表；</li>
+<li><input disabled="" type="checkbox"> 建立预收款覆盖倍数、课时完成率、续费率、退费率等风险指标；</li>
+<li><input disabled="" type="checkbox"> 在连续负现金流出现时及时披露、调整或清算；</li>
+<li><input disabled="" type="checkbox"> 让“进步证据”而不是“销售话术”成为下一次招生的核心资产。</li>
 </ul>
 <h2 id="Reference"><a href="#Reference" class="headerlink" title="Reference"></a>Reference</h2><ol>
 <li><a target="_blank" rel="noopener" href="http://www.moe.gov.cn/jyb_xwfb/gzdt_gzdt/s5987/202107/t20210724_546566.html">中共中央办公厅、国务院办公厅《关于进一步减轻义务教育阶段学生作业负担和校外培训负担的意见》</a></li>
@@ -479,8 +515,23 @@ btf.addGlobalFn('pjaxComplete', () => {
 <li><a target="_blank" rel="noopener" href="https://hainan.chinatax.gov.cn/ssxc_1_2/09164534.html">国家税务总局海南省税务局：税务部门曝光4起社会教育培训行业偷税案件</a></li>
 <li><a target="_blank" rel="noopener" href="https://www.zhonglou.gov.cn/html/czzl/2025/MLHMPQAJ_0506/376889.html">最高人民法院《关于审理预付式消费民事纠纷案件适用法律若干问题的解释》（法释〔2025〕4号）</a></li>
 </ol>
-</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://yuzhang.wang">YuZhangWang</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://yuzhang.wang/159-tutoring-gray-industry/">https://yuzhang.wang/159-tutoring-gray-industry/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://yuzhang.wang" target="_blank">YuZhangWang的领域</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E6%95%99%E5%9F%B9%E8%A1%8C%E4%B8%9A/">教培行业</a><a class="post-meta__tags" href="/tags/%E6%95%99%E8%82%B2%E7%9B%91%E7%AE%A1/">教育监管</a></div><div class="post-share"><div class="social-share" data-image="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20260831075518-tutoring-gray-industry.png" data-sites="wechat,qq,weibo"></div><link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195242695.jpg" target="_blank"><img class="post-qr-code-img" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195242695.jpg" alt="支付宝"/ loading='lazy'></a><div class="post-qr-code-desc">支付宝</div></li><li class="reward-item"><a href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195556282.png" target="_blank"><img class="post-qr-code-img" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195556282.png" alt="微信"/ loading='lazy'></a><div class="post-qr-code-desc">微信</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/160-gender-ideology-workplace/" title="性别话语的武器化：组织权力、沟通边界与群体认知的机制分析"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20260831115500-gender-ideology-workplace.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post" loading='lazy'><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">性别话语的武器化：组织权力、沟通边界与群体认知的机制分析</div></div><div class="info-2"><div class="info-item-1"> 本文讨论的是组织情境中可能出现的性别话语武器化现象，不把任何性别群体视为天然的加害者或受害者。文中的“极端”不是对某种性别立场本身的评价，而是指一种持续贬低、排斥对方，并将该行为合理化的组织实践。相关心理机制只能用于解释行为，不能替代精神科诊断。  摘要性别平等本应意味着权利、责任与机会的对称，但在真实组织中，任何关于性别的口号都可以被重新编码为权力工具。本文要处理的问题不是“女权主义是否有害”，而是：当一种性别叙事被用于解释能力、定义忠诚、分配资源和惩罚异议时，它会如何降低组织的信息质量、破坏沟通边界，并让一部分成员在“道德正确”的掩护下获得不对等的控制权。 本文把用户观察到的现象拆成四层。第一层是话语层，表现为用“普信男”这类高度概括的标签替代具体行为评价；第二层是关系层，表现为情绪依赖、任务转嫁、社会孤立与“不能反驳”的沉默结构；第三层是结构层，表现为以性别认同作为晋升、排班、客户分配和小组边界的筛选标准；第四层是认知层，表现为把群体身份与个人道德混同，通过道德优越感屏蔽反证。 这四层机制并不专属于任何一种性别。相似的行为模式在男性主导、女性主导或混合团队中都可能被观察到...</div></div></div></a><a class="pagination-related" href="/158-education-laws-regulations/" title="教资复习-教育法律法规笔记"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202511281644173.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post" loading='lazy'><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">教资复习-教育法律法规笔记</div></div><div class="info-2"><div class="info-item-1"> 这里将罗列一些教资复习过程中，教育法律法规这一部分错过的题目笔记。``  教师权力与义务教师的权力2017教师资格证模考大赛（中学）第二季第18题《中华人民共和国教师法》第三十九条规定：若教师认为学校侵犯其合法权益的，或者对学校做出的处理不服的，可以向教育行政部门提出申诉，教育行政部门应在接到申诉的三十日内，作出处理。 根据《中华人民共和国教师法》第八条第（二）项规定，教师应“贯彻国家的教育方针，遵守规章制度，执行学校的教学计划，履行教师聘约，完成教育教学工作任务” 教师资格证考试《综合素质》（中学）教育法规模拟题第126题指导学生的学习和发展，评定学生的品行和学业成绩 对学校教育教学、管理工作和教育行政部门的工作提出意见和建议，通过教职工代表大会或者其他形式，参与学校的民主管理 2017教师资格证模考大赛（中学）第二季第35题教师享有“进行教育教学活动，开展教育教学改革和实验”的权利，任何个人或部门都无权干涉 科学研究权是教师作为教育教学专业人员所享有的一项基本权利。根据《中华人民共和国教师法》第七条第（二）项规定，教师享有“从事科学研究、学术交流，参加专业的学术团体，在学术...</div></div></div></a></nav><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="giscus-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202210171416164.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/ loading='lazy'></div><div class="author-info-name">YuZhangWang</div><div class="author-info-description">PLUSULTRA!</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">169</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">324</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://yuzhang-wang.translate.goog/?_x_tr_sl=zh-CN&amp;_x_tr_tl=en&amp;_x_tr_hl=zh-CN&amp;_x_tr_pto=wapp"><i class="fa-solid fa-earth-americas"></i><span>English Version Blog</span></a><div class="card-info-social-icons"><a class="social-icon" href="mailto:YuZhangWang233@163.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a><a class="social-icon" href="https://github.com/YuZhangWang" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="https://space.bilibili.com/19474542" target="_blank" title="bilibili"><i class="fab fa-bilibili" style="color: #FB7299;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/mmqrcode1615295634051.png" target="_blank" title="WeChat"><i class="fab fa-weixin" style="color: #199D18;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/qrcode_1615295622746.jpg" target="_blank" title="QQ"><i class="fab fa-qq" style="color: #4AABE7;"></i></a><a class="social-icon" href="https://yuzhang.wang/rss2.xml" target="_blank" title="RSS"><i class="fa-solid fa-rss" style="color: #F99C36;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">1.视频发布于B站，文章发布于博客</br> 2.待修复bug:无</br> 3.待优化地方:无</br></div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%91%98%E8%A6%81"><span class="toc-number">1.</span> <span class="toc-text">摘要</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%97%AE%E9%A2%98%E8%AE%BE%E5%AE%9A%EF%BC%9A%E7%81%B0%E8%89%B2%E4%B8%8D%E6%98%AF%E9%81%93%E5%BE%B7%E6%A0%87%E7%AD%BE%EF%BC%8C%E8%80%8C%E6%98%AF%E6%9C%BA%E5%88%B6%E6%8F%8F%E8%BF%B0"><span class="toc-number">2.</span> <span class="toc-text">问题设定：灰色不是道德标签，而是机制描述</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%A2%84%E6%94%B6%E6%AC%BE%E4%B8%8D%E6%98%AF%E5%88%A9%E6%B6%A6%EF%BC%9A%E7%8E%B0%E9%87%91%E6%B5%81%E4%B8%8E%E5%B1%A5%E7%BA%A6%E4%B9%89%E5%8A%A1%E7%9A%84%E6%97%B6%E9%97%B4%E5%B7%AE"><span class="toc-number">3.</span> <span class="toc-text">预收款不是利润：现金流与履约义务的时间差</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A1%8C%E4%B8%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E8%B5%9A%E9%92%B1%EF%BC%9A%E9%9C%80%E6%B1%82%E5%88%9A%E6%80%A7%E3%80%81%E4%BF%A1%E6%81%AF%E4%B8%8D%E5%AF%B9%E7%A7%B0%E4%B8%8E%E5%AE%B6%E9%95%BF%E7%84%A6%E8%99%91"><span class="toc-number">4.</span> <span class="toc-text">行业为什么赚钱：需求刚性、信息不对称与家长焦虑</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%BA%E6%9E%84%E5%88%86%E5%B1%82%EF%BC%9A%E4%B8%8D%E5%90%8C%E6%9C%BA%E6%9E%84%E7%9A%84%E7%BB%8F%E8%90%A5%E7%BB%93%E6%9E%84%E5%B7%AE%E5%BC%82%E6%98%BE%E8%91%97"><span class="toc-number">5.</span> <span class="toc-text">机构分层：不同机构的经营结构差异显著</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%A8%8E%E5%8A%A1%E9%A3%8E%E9%99%A9%E7%9A%84%E6%9C%BA%E5%88%B6%EF%BC%9A%E9%80%83%E7%A8%8E%E4%B8%8D%E6%98%AF%E8%A1%8C%E4%B8%9A%E5%9F%BA%E5%9B%A0"><span class="toc-number">6.</span> <span class="toc-text">税务风险的机制：逃税不是行业基因</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%88%E8%B5%84%E6%B0%B4%E5%B9%B3%EF%BC%9A%E4%BD%8E%E8%B4%A8%E9%87%8F%E4%B8%8D%E6%98%AF%E4%B8%AA%E4%BA%BA%E6%A0%87%E7%AD%BE%EF%BC%8C%E8%80%8C%E6%98%AF%E6%BF%80%E5%8A%B1%E7%BB%93%E6%9E%9C"><span class="toc-number">7.</span> <span class="toc-text">师资水平：低质量不是个人标签，而是激励结果</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%84%E7%BB%87%E5%A4%B1%E8%8C%83%EF%BC%9A%E5%B1%B1%E5%A4%B4%E3%80%81%E5%BF%A0%E8%AF%9A%E3%80%81%E4%BF%A1%E6%81%AF%E9%BB%91%E7%AE%B1%E4%B8%8E%E5%A7%94%E6%89%98%E4%BB%A3%E7%90%86%E5%A4%B1%E7%81%B5"><span class="toc-number">8.</span> <span class="toc-text">组织失范：山头、忠诚、信息黑箱与委托代理失灵</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%94%BF%E7%AD%96%E6%BC%94%E8%BF%9B%EF%BC%9A%E4%BB%8E%E5%8E%8B%E5%87%8F%E5%88%B0%E5%85%A8%E6%B5%81%E7%A8%8B%E7%9B%91%E7%AE%A1"><span class="toc-number">9.</span> <span class="toc-text">政策演进：从压减到全流程监管</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%88%E5%90%8C%E3%80%81%E9%A2%84%E6%94%B6%E4%B8%8E%E5%AE%B6%E9%95%BF%E6%9D%83%E7%9B%8A%E7%9A%84%E8%BE%B9%E7%95%8C"><span class="toc-number">10.</span> <span class="toc-text">合同、预收与家长权益的边界</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B4%A2%E5%8A%A1%E8%B4%A6%E6%88%B7%E4%B8%8E%E7%8E%B0%E9%87%91%E7%AE%A1%E7%90%86%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E2%80%9C%E8%B4%A6%E4%B8%8A%E6%9C%89%E9%92%B1%E2%80%9D%E4%B8%8D%E7%AD%89%E4%BA%8E%E2%80%9C%E7%BB%8F%E8%90%A5%E5%AE%89%E5%85%A8%E2%80%9D"><span class="toc-number">11.</span> <span class="toc-text">财务账户与现金管理：为什么“账上有钱”不等于“经营安全”</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%99%E5%B8%88%E6%BF%80%E5%8A%B1%E4%B8%8E%E6%95%99%E5%AD%A6%E6%A0%87%E5%87%86%E5%8C%96%EF%BC%9A%E7%BB%84%E7%BB%87%E8%83%BD%E5%8A%9B%E7%9A%84%E5%BA%95%E5%B1%82"><span class="toc-number">12.</span> <span class="toc-text">教师激励与教学标准化：组织能力的底层</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B5%84%E6%9C%AC%E5%8C%96%E3%80%81%E5%8A%A0%E7%9B%9F%E4%B8%8E%E6%89%A9%E5%BC%A0%EF%BC%9A%E8%A7%84%E6%A8%A1%E8%B7%91%E4%B8%8D%E8%BF%87%E8%B4%A8%E9%87%8F"><span class="toc-number">13.</span> <span class="toc-text">资本化、加盟与扩张：规模跑不过质量</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9C%A8%E7%BA%BF%E6%95%99%E8%82%B2%E3%80%81%E5%8C%BA%E5%9F%9F%E5%B7%AE%E5%BC%82%E4%B8%8E%E5%B8%82%E5%9C%BA%E5%88%86%E5%B1%82"><span class="toc-number">14.</span> <span class="toc-text">在线教育、区域差异与市场分层</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%B6%E6%A0%A1%E6%B2%9F%E9%80%9A%E3%80%81%E7%9C%9F%E5%AE%9E%E8%AF%84%E4%BB%B7%E4%B8%8E%E5%A3%B0%E8%AA%89%E6%9C%BA%E5%88%B6"><span class="toc-number">15.</span> <span class="toc-text">家校沟通、真实评价与声誉机制</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%86%85%E9%83%A8%E5%AE%A1%E8%AE%A1%E4%B8%8E%E5%88%B6%E5%BA%A6%E5%BB%BA%E8%AE%BE%EF%BC%9A%E8%AE%A9%E9%A3%8E%E9%99%A9%E5%8F%AF%E8%A7%81%E3%80%81%E8%AE%A9%E8%B4%A3%E4%BB%BB%E5%8F%AF%E8%BF%BD"><span class="toc-number">16.</span> <span class="toc-text">内部审计与制度建设：让风险可见、让责任可追</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%A2%84%E8%AD%A6%E6%8C%87%E6%A0%87%EF%BC%9A%E4%BB%8E%E2%80%9C%E6%B5%81%E6%B0%B4%E2%80%9D%E8%B5%B0%E5%90%91%E2%80%9C%E5%AE%89%E5%85%A8%E8%BE%B9%E9%99%85%E2%80%9D"><span class="toc-number">17.</span> <span class="toc-text">预警指标：从“流水”走向“安全边际”</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%99%E5%AD%A6%E8%B4%A8%E9%87%8F%EF%BC%9A%E6%8F%90%E5%88%86%E6%98%AF%E6%A0%B8%E5%BF%83%E4%BA%A4%E4%BB%98%EF%BC%8C%E4%BD%86%E4%B8%8D%E6%98%AF%E5%85%A8%E9%83%A8%E4%BB%B7%E5%80%BC"><span class="toc-number">18.</span> <span class="toc-text">教学质量：提分是核心交付，但不是全部价值</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%95%BF%E6%9C%9F%E4%B8%BB%E4%B9%89%EF%BC%9A%E7%BB%AD%E8%B4%B9%E7%8E%87%E3%80%81%E5%8F%A3%E7%A2%91%E4%B8%8E%E5%95%86%E4%B8%9A%E5%AF%BF%E5%91%BD"><span class="toc-number">19.</span> <span class="toc-text">长期主义：续费率、口碑与商业寿命</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%8D%E4%BE%8B%E4%B8%8E%E8%AF%81%E4%BC%AA%E6%9D%A1%E4%BB%B6"><span class="toc-number">20.</span> <span class="toc-text">反例与证伪条件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AC%E5%85%B1%E6%94%BF%E7%AD%96%E3%80%81%E8%A1%8C%E4%B8%9A%E8%87%AA%E5%BE%8B%E4%B8%8E%E4%BF%A1%E4%BB%BB%E9%87%8D%E5%BB%BA"><span class="toc-number">21.</span> <span class="toc-text">公共政策、行业自律与信任重建</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E8%AE%BA"><span class="toc-number">22.</span> <span class="toc-text">结论</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%90%BD%E5%9C%B0%E6%B8%85%E5%8D%95"><span class="toc-number">23.</span> <span class="toc-text">落地清单</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Reference"><span class="toc-number">24.</span> <span class="toc-text">Reference</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/169-need-for-order/" title="一个总想把一切理顺的人"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202611262333-need-for-order.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="一个总想把一切理顺的人"/ loading='lazy'></a><div class="content"><a class="title" href="/169-need-for-order/" title="一个总想把一切理顺的人">一个总想把一切理顺的人</a><time datetime="2026-11-26T15:43:27.427Z" title="更新于 2026-11-26 23:43:27">2026-11-26</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/168-systems-and-judgment/" title="把重复交给系统，把判断留给自己"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202611262333-systems-and-judgment.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="把重复交给系统，把判断留给自己"/ loading='lazy'></a><div class="content"><a class="title" href="/168-systems-and-judgment/" title="把重复交给系统，把判断留给自己">把重复交给系统，把判断留给自己</a><time datetime="2026-11-26T15:43:27.425Z" title="更新于 2026-11-26 23:43:27">2026-11-26</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/167-asperger-autism-spectrum/" title="阿斯伯格之后：自闭症谱系与被误读的“高功能”"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202611231625-asperger-autism-spectrum.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="阿斯伯格之后：自闭症谱系与被误读的“高功能”"/ loading='lazy'></a><div class="content"><a class="title" href="/167-asperger-autism-spectrum/" title="阿斯伯格之后：自闭症谱系与被误读的“高功能”">阿斯伯格之后：自闭症谱系与被误读的“高功能”</a><time datetime="2026-11-23T08:30:16.689Z" title="更新于 2026-11-23 16:30:16">2026-11-23</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/166-riemann-ai-proof-crisis/" title="黎曼猜想“被证明”之后：AI、人工手稿与数学验证危机"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202611230410-riemann-ai-proof-crisis.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="黎曼猜想“被证明”之后：AI、人工手稿与数学验证危机"/ loading='lazy'></a><div class="content"><a class="title" href="/166-riemann-ai-proof-crisis/" title="黎曼猜想“被证明”之后：AI、人工手稿与数学验证危机">黎曼猜想“被证明”之后：AI、人工手稿与数学验证危机</a><time datetime="2026-11-22T20:08:14.821Z" title="更新于 2026-11-23 04:08:14">2026-11-23</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/165-ds41-vs-glm53f/" title="DeepSeek-V4.1-Flash 与 GLM-5.3-Flash 的代码级对照"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202609101844-ds41-vs-glm53f.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="DeepSeek-V4.1-Flash 与 GLM-5.3-Flash 的代码级对照"/ loading='lazy'></a><div class="content"><a class="title" href="/165-ds41-vs-glm53f/" title="DeepSeek-V4.1-Flash 与 GLM-5.3-Flash 的代码级对照">DeepSeek-V4.1-Flash 与 GLM-5.3-Flash 的代码级对照</a><time datetime="2026-09-10T10:47:55.887Z" title="更新于 2026-09-10 18:47:55">2026-09-10</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/164-500k-two-months/" title="如果两个月赚到五十万，我接下来会怎么活"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202609090010-500k-two-months.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="如果两个月赚到五十万，我接下来会怎么活"/ loading='lazy'></a><div class="content"><a class="title" href="/164-500k-two-months/" title="如果两个月赚到五十万，我接下来会怎么活">如果两个月赚到五十万，我接下来会怎么活</a><time datetime="2026-09-08T16:35:01.726Z" title="更新于 2026-09-09 00:35:01">2026-09-09</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"></div><div class="footer_custom_text"><div class="footer_custom_text"><div class="coin-title"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" alt="Moe" style="height:1.3em" data-ll-status="loaded" class="entered loaded" loading='lazy'>&nbsp;萌ICP备<a href="https://icp.gov.moe/?keyword=20238869" target="_blank">20238869</a>号&nbsp;<i class="fa-fw fas fa-duotone fa-cat"></i>&nbsp;<a href="https://github.com/YuZhangWang" target="_blank">YuZhangWang</a>&nbsp;©2019-Present</div><div class="coin-title">Powered By&nbsp;<a href="https://hexo.io/zh-cn/index.html" target="_blank">Hexo</a>&nbsp;|&nbsp;Theme By&nbsp;<a href="https://github.com/jerryc127/hexo-theme-butterfly" target="_blank">Butterfly</a></div><div class="coin-title"><a target="_blank" rel="noopener" href="https://www.cloudflare.com"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202509140110525.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures01@main/img/20210826081712.svg" alt="Cloudflare" style="height:1.3em" data-ll-status="loaded" class="entered loaded" loading='lazy'></a>&nbsp;<a target="_blank" rel="noopener" href="https://www.jsdelivr.com"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" alt="Jsdelivr" style="height:1.3em" data-ll-status="loaded" class="entered loaded" loading='lazy'></a>&nbsp;<a target="_blank" rel="noopener" href="https://blogwe.com/"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" alt="博客大全" style="height:1.3em" data-ll-status="loaded" class="entered loaded" loading='lazy'></a>&nbsp;<a target="_blank" rel="noopener" href="https://vim-adventures.com/"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" alt="vim-adventures" style="height:1.3em" data-ll-status="loaded" class="entered loaded" loading='lazy'></a>&nbsp;<a href="https://qwerty.kaiyi.cool/" target="_blank" alt="qwerty-learner" rel="nofollow"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" alt="qwerty-learner" style="height:1.3em" data-ll-status="loaded" class="entered loaded" loading='lazy'></a></div></div></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><div class="js-pjax"><script>(() => {
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://yuzhang.wang">YuZhangWang</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://yuzhang.wang/159-tutoring-gray-industry/">https://yuzhang.wang/159-tutoring-gray-industry/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://yuzhang.wang" target="_blank">YuZhangWang的领域</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E6%95%99%E5%9F%B9%E8%A1%8C%E4%B8%9A/">教培行业</a><a class="post-meta__tags" href="/tags/%E6%95%99%E8%82%B2%E7%9B%91%E7%AE%A1/">教育监管</a></div><div class="post-share"><div class="social-share" data-image="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20260831075518-tutoring-gray-industry.png" data-sites="wechat,qq,weibo"></div><link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195242695.jpg" target="_blank"><img class="post-qr-code-img" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195242695.jpg" alt="支付宝" loading='lazy'/></a><div class="post-qr-code-desc">支付宝</div></li><li class="reward-item"><a href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195556282.png" target="_blank"><img class="post-qr-code-img" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195556282.png" alt="微信" loading='lazy'/></a><div class="post-qr-code-desc">微信</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/160-gender-ideology-workplace/" title="性别话语的武器化：组织权力、沟通边界与群体认知的机制分析"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20260831115500-gender-ideology-workplace.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post" loading='lazy'><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">性别话语的武器化：组织权力、沟通边界与群体认知的机制分析</div></div><div class="info-2"><div class="info-item-1"> 本文讨论的是组织情境中可能出现的性别话语武器化现象，不把任何性别群体视为天然的加害者或受害者。文中的“极端”不是对某种性别立场本身的评价，而是指一种持续贬低、排斥对方，并将该行为合理化的组织实践。相关心理机制只能用于解释行为，不能替代精神科诊断。  摘要性别平等本应意味着权利、责任与机会的对称，但在真实组织中，任何关于性别的口号都可以被重新编码为权力工具。本文要处理的问题不是“女权主义是否有害”，而是：当一种性别叙事被用于解释能力、定义忠诚、分配资源和惩罚异议时，它会如何降低组织的信息质量、破坏沟通边界，并让一部分成员在“道德正确”的掩护下获得不对等的控制权。 本文把用户观察到的现象拆成四层。第一层是话语层，表现为用“普信男”这类高度概括的标签替代具体行为评价；第二层是关系层，表现为情绪依赖、任务转嫁、社会孤立与“不能反驳”的沉默结构；第三层是结构层，表现为以性别认同作为晋升、排班、客户分配和小组边界的筛选标准；第四层是认知层，表现为把群体身份与个人道德混同，通过道德优越感屏蔽反证。 这四层机制并不专属于任何一种性别。相似的行为模式在男性主导、女性主导或混合团队中都可能被观察到...</div></div></div></a><a class="pagination-related" href="/158-education-laws-regulations/" title="教资复习-教育法律法规笔记"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202511281644173.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post" loading='lazy'><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">教资复习-教育法律法规笔记</div></div><div class="info-2"><div class="info-item-1"> 这里将罗列一些教资复习过程中，教育法律法规这一部分错过的题目笔记。&#96;&#96;  教师权力与义务教师的权力2017教师资格证模考大赛（中学）第二季第18题《中华人民共和国教师法》第三十九条规定：若教师认为学校侵犯其合法权益的，或者对学校做出的处理不服的，可以向教育行政部门提出申诉，教育行政部门应在接到申诉的三十日内，作出处理。 根据《中华人民共和国教师法》第八条第（二）项规定，教师应“贯彻国家的教育方针，遵守规章制度，执行学校的教学计划，履行教师聘约，完成教育教学工作任务” 教师资格证考试《综合素质》（中学）教育法规模拟题第126题指导学生的学习和发展，评定学生的品行和学业成绩 对学校教育教学、管理工作和教育行政部门的工作提出意见和建议，通过教职工代表大会或者其他形式，参与学校的民主管理 2017教师资格证模考大赛（中学）第二季第35题教师享有“进行教育教学活动，开展教育教学改革和实验”的权利，任何个人或部门都无权干涉 科学研究权是教师作为教育教学专业人员所享有的一项基本权利。根据《中华人民共和国教师法》第七条第（二）项规定，教师享有“从事科学研究、学术交流，参加专业的...</div></div></div></a></nav><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="giscus-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202210171416164.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar" loading='lazy'/></div><div class="author-info-name">YuZhangWang</div><div class="author-info-description">PLUSULTRA!</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">169</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">324</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://yuzhang-wang.translate.goog/?_x_tr_sl=zh-CN&amp;_x_tr_tl=en&amp;_x_tr_hl=zh-CN&amp;_x_tr_pto=wapp"><i class="fa-solid fa-earth-americas"></i><span>English Version Blog</span></a><div class="card-info-social-icons"><a class="social-icon" href="mailto:YuZhangWang233@163.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a><a class="social-icon" href="https://github.com/YuZhangWang" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="https://space.bilibili.com/19474542" target="_blank" title="bilibili"><i class="fab fa-bilibili" style="color: #FB7299;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/mmqrcode1615295634051.png" target="_blank" title="WeChat"><i class="fab fa-weixin" style="color: #199D18;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/qrcode_1615295622746.jpg" target="_blank" title="QQ"><i class="fab fa-qq" style="color: #4AABE7;"></i></a><a class="social-icon" href="https://yuzhang.wang/rss2.xml" target="_blank" title="RSS"><i class="fa-solid fa-rss" style="color: #F99C36;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">1.视频发布于B站，文章发布于博客</br> 2.待修复bug:无</br> 3.待优化地方:无</br></div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%91%98%E8%A6%81"><span class="toc-number">1.</span> <span class="toc-text">摘要</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%97%AE%E9%A2%98%E8%AE%BE%E5%AE%9A%EF%BC%9A%E7%81%B0%E8%89%B2%E4%B8%8D%E6%98%AF%E9%81%93%E5%BE%B7%E6%A0%87%E7%AD%BE%EF%BC%8C%E8%80%8C%E6%98%AF%E6%9C%BA%E5%88%B6%E6%8F%8F%E8%BF%B0"><span class="toc-number">2.</span> <span class="toc-text">问题设定：灰色不是道德标签，而是机制描述</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%A2%84%E6%94%B6%E6%AC%BE%E4%B8%8D%E6%98%AF%E5%88%A9%E6%B6%A6%EF%BC%9A%E7%8E%B0%E9%87%91%E6%B5%81%E4%B8%8E%E5%B1%A5%E7%BA%A6%E4%B9%89%E5%8A%A1%E7%9A%84%E6%97%B6%E9%97%B4%E5%B7%AE"><span class="toc-number">3.</span> <span class="toc-text">预收款不是利润：现金流与履约义务的时间差</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A1%8C%E4%B8%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E8%B5%9A%E9%92%B1%EF%BC%9A%E9%9C%80%E6%B1%82%E5%88%9A%E6%80%A7%E3%80%81%E4%BF%A1%E6%81%AF%E4%B8%8D%E5%AF%B9%E7%A7%B0%E4%B8%8E%E5%AE%B6%E9%95%BF%E7%84%A6%E8%99%91"><span class="toc-number">4.</span> <span class="toc-text">行业为什么赚钱：需求刚性、信息不对称与家长焦虑</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%BA%E6%9E%84%E5%88%86%E5%B1%82%EF%BC%9A%E4%B8%8D%E5%90%8C%E6%9C%BA%E6%9E%84%E7%9A%84%E7%BB%8F%E8%90%A5%E7%BB%93%E6%9E%84%E5%B7%AE%E5%BC%82%E6%98%BE%E8%91%97"><span class="toc-number">5.</span> <span class="toc-text">机构分层：不同机构的经营结构差异显著</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%A8%8E%E5%8A%A1%E9%A3%8E%E9%99%A9%E7%9A%84%E6%9C%BA%E5%88%B6%EF%BC%9A%E9%80%83%E7%A8%8E%E4%B8%8D%E6%98%AF%E8%A1%8C%E4%B8%9A%E5%9F%BA%E5%9B%A0"><span class="toc-number">6.</span> <span class="toc-text">税务风险的机制：逃税不是行业基因</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%88%E8%B5%84%E6%B0%B4%E5%B9%B3%EF%BC%9A%E4%BD%8E%E8%B4%A8%E9%87%8F%E4%B8%8D%E6%98%AF%E4%B8%AA%E4%BA%BA%E6%A0%87%E7%AD%BE%EF%BC%8C%E8%80%8C%E6%98%AF%E6%BF%80%E5%8A%B1%E7%BB%93%E6%9E%9C"><span class="toc-number">7.</span> <span class="toc-text">师资水平：低质量不是个人标签，而是激励结果</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%84%E7%BB%87%E5%A4%B1%E8%8C%83%EF%BC%9A%E5%B1%B1%E5%A4%B4%E3%80%81%E5%BF%A0%E8%AF%9A%E3%80%81%E4%BF%A1%E6%81%AF%E9%BB%91%E7%AE%B1%E4%B8%8E%E5%A7%94%E6%89%98%E4%BB%A3%E7%90%86%E5%A4%B1%E7%81%B5"><span class="toc-number">8.</span> <span class="toc-text">组织失范：山头、忠诚、信息黑箱与委托代理失灵</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%94%BF%E7%AD%96%E6%BC%94%E8%BF%9B%EF%BC%9A%E4%BB%8E%E5%8E%8B%E5%87%8F%E5%88%B0%E5%85%A8%E6%B5%81%E7%A8%8B%E7%9B%91%E7%AE%A1"><span class="toc-number">9.</span> <span class="toc-text">政策演进：从压减到全流程监管</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%88%E5%90%8C%E3%80%81%E9%A2%84%E6%94%B6%E4%B8%8E%E5%AE%B6%E9%95%BF%E6%9D%83%E7%9B%8A%E7%9A%84%E8%BE%B9%E7%95%8C"><span class="toc-number">10.</span> <span class="toc-text">合同、预收与家长权益的边界</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B4%A2%E5%8A%A1%E8%B4%A6%E6%88%B7%E4%B8%8E%E7%8E%B0%E9%87%91%E7%AE%A1%E7%90%86%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E2%80%9C%E8%B4%A6%E4%B8%8A%E6%9C%89%E9%92%B1%E2%80%9D%E4%B8%8D%E7%AD%89%E4%BA%8E%E2%80%9C%E7%BB%8F%E8%90%A5%E5%AE%89%E5%85%A8%E2%80%9D"><span class="toc-number">11.</span> <span class="toc-text">财务账户与现金管理：为什么“账上有钱”不等于“经营安全”</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%99%E5%B8%88%E6%BF%80%E5%8A%B1%E4%B8%8E%E6%95%99%E5%AD%A6%E6%A0%87%E5%87%86%E5%8C%96%EF%BC%9A%E7%BB%84%E7%BB%87%E8%83%BD%E5%8A%9B%E7%9A%84%E5%BA%95%E5%B1%82"><span class="toc-number">12.</span> <span class="toc-text">教师激励与教学标准化：组织能力的底层</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B5%84%E6%9C%AC%E5%8C%96%E3%80%81%E5%8A%A0%E7%9B%9F%E4%B8%8E%E6%89%A9%E5%BC%A0%EF%BC%9A%E8%A7%84%E6%A8%A1%E8%B7%91%E4%B8%8D%E8%BF%87%E8%B4%A8%E9%87%8F"><span class="toc-number">13.</span> <span class="toc-text">资本化、加盟与扩张：规模跑不过质量</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9C%A8%E7%BA%BF%E6%95%99%E8%82%B2%E3%80%81%E5%8C%BA%E5%9F%9F%E5%B7%AE%E5%BC%82%E4%B8%8E%E5%B8%82%E5%9C%BA%E5%88%86%E5%B1%82"><span class="toc-number">14.</span> <span class="toc-text">在线教育、区域差异与市场分层</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%B6%E6%A0%A1%E6%B2%9F%E9%80%9A%E3%80%81%E7%9C%9F%E5%AE%9E%E8%AF%84%E4%BB%B7%E4%B8%8E%E5%A3%B0%E8%AA%89%E6%9C%BA%E5%88%B6"><span class="toc-number">15.</span> <span class="toc-text">家校沟通、真实评价与声誉机制</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%86%85%E9%83%A8%E5%AE%A1%E8%AE%A1%E4%B8%8E%E5%88%B6%E5%BA%A6%E5%BB%BA%E8%AE%BE%EF%BC%9A%E8%AE%A9%E9%A3%8E%E9%99%A9%E5%8F%AF%E8%A7%81%E3%80%81%E8%AE%A9%E8%B4%A3%E4%BB%BB%E5%8F%AF%E8%BF%BD"><span class="toc-number">16.</span> <span class="toc-text">内部审计与制度建设：让风险可见、让责任可追</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%A2%84%E8%AD%A6%E6%8C%87%E6%A0%87%EF%BC%9A%E4%BB%8E%E2%80%9C%E6%B5%81%E6%B0%B4%E2%80%9D%E8%B5%B0%E5%90%91%E2%80%9C%E5%AE%89%E5%85%A8%E8%BE%B9%E9%99%85%E2%80%9D"><span class="toc-number">17.</span> <span class="toc-text">预警指标：从“流水”走向“安全边际”</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%99%E5%AD%A6%E8%B4%A8%E9%87%8F%EF%BC%9A%E6%8F%90%E5%88%86%E6%98%AF%E6%A0%B8%E5%BF%83%E4%BA%A4%E4%BB%98%EF%BC%8C%E4%BD%86%E4%B8%8D%E6%98%AF%E5%85%A8%E9%83%A8%E4%BB%B7%E5%80%BC"><span class="toc-number">18.</span> <span class="toc-text">教学质量：提分是核心交付，但不是全部价值</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%95%BF%E6%9C%9F%E4%B8%BB%E4%B9%89%EF%BC%9A%E7%BB%AD%E8%B4%B9%E7%8E%87%E3%80%81%E5%8F%A3%E7%A2%91%E4%B8%8E%E5%95%86%E4%B8%9A%E5%AF%BF%E5%91%BD"><span class="toc-number">19.</span> <span class="toc-text">长期主义：续费率、口碑与商业寿命</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%8D%E4%BE%8B%E4%B8%8E%E8%AF%81%E4%BC%AA%E6%9D%A1%E4%BB%B6"><span class="toc-number">20.</span> <span class="toc-text">反例与证伪条件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AC%E5%85%B1%E6%94%BF%E7%AD%96%E3%80%81%E8%A1%8C%E4%B8%9A%E8%87%AA%E5%BE%8B%E4%B8%8E%E4%BF%A1%E4%BB%BB%E9%87%8D%E5%BB%BA"><span class="toc-number">21.</span> <span class="toc-text">公共政策、行业自律与信任重建</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E8%AE%BA"><span class="toc-number">22.</span> <span class="toc-text">结论</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%90%BD%E5%9C%B0%E6%B8%85%E5%8D%95"><span class="toc-number">23.</span> <span class="toc-text">落地清单</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Reference"><span class="toc-number">24.</span> <span class="toc-text">Reference</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/169-need-for-order/" title="一个总想把一切理顺的人"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202611262333-need-for-order.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="一个总想把一切理顺的人" loading='lazy'/></a><div class="content"><a class="title" href="/169-need-for-order/" title="一个总想把一切理顺的人">一个总想把一切理顺的人</a><time datetime="2026-11-26T15:52:00.000Z" title="更新于 2026-11-26 23:52:00">2026-11-26</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/168-systems-and-judgment/" title="把重复交给系统，把判断留给自己"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202611262333-systems-and-judgment.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="把重复交给系统，把判断留给自己" loading='lazy'/></a><div class="content"><a class="title" href="/168-systems-and-judgment/" title="把重复交给系统，把判断留给自己">把重复交给系统，把判断留给自己</a><time datetime="2026-11-26T15:45:00.000Z" title="更新于 2026-11-26 23:45:00">2026-11-26</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/167-asperger-autism-spectrum/" title="阿斯伯格之后：自闭症谱系与被误读的“高功能”"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202611231625-asperger-autism-spectrum.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="阿斯伯格之后：自闭症谱系与被误读的“高功能”" loading='lazy'/></a><div class="content"><a class="title" href="/167-asperger-autism-spectrum/" title="阿斯伯格之后：自闭症谱系与被误读的“高功能”">阿斯伯格之后：自闭症谱系与被误读的“高功能”</a><time datetime="2026-11-23T08:30:00.000Z" title="更新于 2026-11-23 16:30:00">2026-11-23</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/166-riemann-ai-proof-crisis/" title="黎曼猜想“被证明”之后：AI、人工手稿与数学验证危机"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202611230410-riemann-ai-proof-crisis.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="黎曼猜想“被证明”之后：AI、人工手稿与数学验证危机" loading='lazy'/></a><div class="content"><a class="title" href="/166-riemann-ai-proof-crisis/" title="黎曼猜想“被证明”之后：AI、人工手稿与数学验证危机">黎曼猜想“被证明”之后：AI、人工手稿与数学验证危机</a><time datetime="2026-11-22T20:20:00.000Z" title="更新于 2026-11-23 04:20:00">2026-11-23</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/165-ds41-vs-glm53f/" title="DeepSeek-V4.1-Flash 与 GLM-5.3-Flash 的代码级对照"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202609101844-ds41-vs-glm53f.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="DeepSeek-V4.1-Flash 与 GLM-5.3-Flash 的代码级对照" loading='lazy'/></a><div class="content"><a class="title" href="/165-ds41-vs-glm53f/" title="DeepSeek-V4.1-Flash 与 GLM-5.3-Flash 的代码级对照">DeepSeek-V4.1-Flash 与 GLM-5.3-Flash 的代码级对照</a><time datetime="2026-09-10T11:05:00.000Z" title="更新于 2026-09-10 19:05:00">2026-09-10</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/164-500k-two-months/" title="如果两个月赚到五十万，我接下来会怎么活"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202609090010-500k-two-months.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="如果两个月赚到五十万，我接下来会怎么活" loading='lazy'/></a><div class="content"><a class="title" href="/164-500k-two-months/" title="如果两个月赚到五十万，我接下来会怎么活">如果两个月赚到五十万，我接下来会怎么活</a><time datetime="2026-09-08T16:10:31.000Z" title="更新于 2026-09-09 00:10:31">2026-09-09</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"></div><div class="footer_custom_text"><div class="coin-title"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" alt="Moe" style="height:1.3em" loading='lazy'/>&nbsp;萌ICP备<a href="https://icp.gov.moe/?keyword=20238869" target="_blank" rel="noopener noreferrer">20238869</a>号&nbsp;<i class="fa-fw fas fa-duotone fa-cat"></i>&nbsp;<a href="https://github.com/YuZhangWang" target="_blank" rel="noopener noreferrer">YuZhangWang</a>&nbsp;©2019-Present</div><div class="coin-title">Powered By&nbsp;<a href="https://hexo.io/zh-cn/index.html" target="_blank" rel="noopener noreferrer">Hexo</a>&nbsp;|&nbsp;Theme By&nbsp;<a href="https://github.com/jerryc127/hexo-theme-butterfly" target="_blank" rel="noopener noreferrer">Butterfly</a></div><div class="coin-title"><a href="https://www.cloudflare.com" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202509140110525.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures01@main/img/20210826081712.svg" alt="Cloudflare" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://www.jsdelivr.com" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" alt="Jsdelivr" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://blogwe.com/" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" alt="博客大全" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://vim-adventures.com/" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" alt="vim-adventures" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://qwerty.kaiyi.cool/" target="_blank" rel="nofollow noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" alt="qwerty-learner" style="height:1.3em" loading='lazy'/></a></div></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><div class="js-pjax"><script>(() => {
+  const changeScriptToMath = article => {
+    article.querySelectorAll('script[type^="math/tex"]').forEach(el => {
+      const display = /mode=display/.test(el.type)
+      const node = document.createElement(display ? 'div' : 'span')
+      node.textContent = display
+        ? `$$${el.textContent}$$`
+        : `$${el.textContent}$`
+      el.parentNode.replaceChild(node, el)
+    })
+  }
+
   const loadMathjax = () => {
+    const article = document.getElementById('article-container')
+    if (!article || article.querySelector('.hbe-container')) return
+    changeScriptToMath(article)
+
     if (!window.MathJax) {
       window.MathJax = {
         loader: {
@@ -523,59 +574,364 @@ btf.addGlobalFn('pjaxComplete', () => {
               enrich: false  // Turn off Braille and voice narration text automatic generation
             }
           },
-          renderActions: {
-            findScript: [10, doc => {
-              for (const node of document.querySelectorAll('script[type^="math/tex"]')) {
-                const display = !!node.type.match(/; *mode=display/)
-                const math = new doc.options.MathItem(node.textContent, doc.inputJax[0], display)
-                const text = document.createTextNode('')
-                node.parentNode.replaceChild(text, node)
-                math.start = {node: text, delim: '', n: 0}
-                math.end = {node: text, delim: '', n: 0}
-                doc.math.push(math)
-              }
-            }, '']
-          }
         }
       }
 
       const script = document.createElement('script')
-      script.src = 'https://gcore.jsdelivr.net/npm/mathjax@4.0.0/tex-mml-chtml.min.js'
+      script.src = 'https://gcore.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.min.js'
       script.id = 'MathJax-script'
       script.async = true
       document.head.appendChild(script)
     } else {
-      MathJax.startup.document.state(0)
-      MathJax.texReset()
-      MathJax.typesetPromise()
+      MathJax.typesetClear()
+      MathJax.typesetPromise([ article ])
     }
   }
 
   btf.addGlobalFn('encrypt', loadMathjax, 'mathjax')
-  window.pjax ? loadMathjax() : window.addEventListener('load', loadMathjax)
+  if (window.pjax) loadMathjax()
+  else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadMathjax)
+  else loadMathjax()
 })()</script><script>(() => {
+  const parseViewBox = viewBox => {
+    if (!viewBox) return null
+    const parts = viewBox.trim().split(/[\s,]+/).map(n => Number(n))
+    if (parts.length !== 4 || parts.some(n => Number.isNaN(n))) return null
+    return parts
+  }
+
+  const getSvgViewBox = svg => {
+    const attr = parseViewBox(svg.getAttribute('viewBox'))
+    if (attr) return attr
+
+    // Fallback: use bbox to build a viewBox
+    try {
+      const bbox = svg.getBBox()
+      if (bbox && bbox.width && bbox.height) return [bbox.x, bbox.y, bbox.width, bbox.height]
+    } catch (e) {
+      // getBBox may fail on some edge cases; ignore
+    }
+
+    const w = Number(svg.getAttribute('width')) || 0
+    const h = Number(svg.getAttribute('height')) || 0
+    if (w > 0 && h > 0) return [0, 0, w, h]
+    return [0, 0, 100, 100]
+  }
+
+  const setSvgViewBox = (svg, vb) => {
+    svg.setAttribute('viewBox', `${vb[0]} ${vb[1]} ${vb[2]} ${vb[3]}`)
+  }
+
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
+
+  const openSvgInNewTab = ({ source, initViewBox }) => {
+    const getClonedSvg = () => {
+      if (typeof source === 'string') {
+        const template = document.createElement('template')
+        template.innerHTML = source.trim()
+        const svg = template.content.querySelector('svg')
+        return svg ? svg.cloneNode(true) : null
+      }
+      if (source && typeof source.cloneNode === 'function') {
+        return source.cloneNode(true)
+      }
+      return null
+    }
+
+    const clone = getClonedSvg()
+    if (!clone) return
+    if (initViewBox && initViewBox.length === 4) {
+      clone.setAttribute('viewBox', initViewBox.join(' '))
+    }
+    if (!clone.getAttribute('xmlns')) clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+    if (!clone.getAttribute('xmlns:xlink') && clone.innerHTML.includes('xlink:')) {
+      clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink')
+    }
+    // inject background to match current theme
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
+    const bg = getComputedStyle(document.body).backgroundColor || (isDark ? '#1e1e1e' : '#ffffff')
+    if (!clone.style.background) clone.style.background = bg
+
+    const serializer = new XMLSerializer()
+    const svgSource = serializer.serializeToString(clone)
+    const htmlSource = `<!doctype html><html><head><meta charset="utf-8" />
+      <style>
+        html, body { width: 100%; height: 100%; margin: 0; display: flex; align-items: center; justify-content: center; background: ${bg}; }
+        svg { max-width: 100%; max-height: 100%; height: auto; width: auto; }
+      </style>
+      </head><body>${svgSource}<\/body><\/html>`
+    const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    window.open(url, '_blank', 'noopener')
+
+    setTimeout(() => URL.revokeObjectURL(url), 5000)
+  }
+
+  const attachMermaidViewerButton = wrap => {
+    let btn = wrap.querySelector('.mermaid-open-btn')
+    if (!btn) {
+      btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'mermaid-open-btn'
+      wrap.appendChild(btn)
+    }
+
+    btn.innerHTML = '<i class="fa fa-search fa-fw" aria-hidden="true"></i>'
+
+    if (!btn.__mermaidViewerBound) {
+      btn.addEventListener('click', e => {
+        e.preventDefault()
+        e.stopPropagation()
+        const svg = wrap.__mermaidOriginalSvg || wrap.querySelector('svg')
+        if (!svg) return
+        const initViewBox = wrap.__mermaidInitViewBox
+        openSvgInNewTab({ source: svg, initViewBox })
+      })
+      btn.__mermaidViewerBound = true
+    }
+  }
+
+  // Zoom around a point (px, py) in the SVG viewport (in viewBox coordinates)
+  const zoomAtPoint = (vb, factor, px, py) => {
+    const w = vb[2] * factor
+    const h = vb[3] * factor
+    const nx = px - (px - vb[0]) * factor
+    const ny = py - (py - vb[1]) * factor
+    return [nx, ny, w, h]
+  }
+
+  const initMermaidGestures = wrap => {
+    // Clean up previous event listeners and pending frames
+    if (wrap.__mermaidAbortController) {
+      wrap.__mermaidAbortController.abort()
+      if (wrap.__mermaidRafId) cancelAnimationFrame(wrap.__mermaidRafId)
+    }
+    const ac = new AbortController()
+    wrap.__mermaidAbortController = ac
+    const svg = wrap.querySelector('svg')
+    if (!svg) return
+
+    // Ensure viewBox exists so gestures always work
+    const initVb = getSvgViewBox(svg)
+    wrap.__mermaidInitViewBox = initVb
+    wrap.__mermaidCurViewBox = initVb.slice()
+    setSvgViewBox(svg, initVb)
+    // Disable default gestures to prevent scroll chaining and pinch-zoom penetration in Chrome
+    svg.style.touchAction = 'none'
+
+    // Cache BoundingClientRect, throttled on scroll to reduce reflow
+    let cachedRect = svg.getBoundingClientRect()
+    let rectDirty = false
+    const markRectDirty = () => { rectDirty = true }
+    window.addEventListener('resize', markRectDirty, { signal: ac.signal })
+    window.addEventListener('scroll', markRectDirty, { signal: ac.signal, capture: true })
+    const getRect = () => {
+      if (rectDirty) {
+        cachedRect = svg.getBoundingClientRect()
+        rectDirty = false
+      }
+      return cachedRect
+    }
+
+    // Precompute clamp bounds from initial viewBox
+    const minW = initVb[2] * 0.1
+    const maxW = initVb[2] * 10
+    const minH = initVb[3] * 0.1
+    const maxH = initVb[3] * 10
+    const clampVb = vb => {
+      const out = vb.slice()
+      out[2] = clamp(out[2], minW, maxW)
+      out[3] = clamp(out[3], minH, maxH)
+      return out
+    }
+
+    // Throttle DOM updates using requestAnimationFrame
+    let pendingVb = null
+    let rafId = null
+    const applyVb = () => {
+      if (pendingVb) {
+        wrap.__mermaidCurViewBox = pendingVb
+        setSvgViewBox(svg, pendingVb)
+        pendingVb = null
+      }
+      rafId = null
+      wrap.__mermaidRafId = null
+    }
+    const setCurVb = vb => {
+      pendingVb = clampVb(vb)
+      if (!rafId) {
+        rafId = requestAnimationFrame(applyVb)
+        wrap.__mermaidRafId = rafId
+      }
+    }
+
+    const state = {
+      pointers: new Map(),
+      startVb: null,
+      startDist: 0,
+      lastPointerX: 0,
+      lastPointerY: 0
+    }
+
+    const onPointerDown = e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return
+      svg.setPointerCapture(e.pointerId)
+      const curVb = wrap.__mermaidCurViewBox
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (state.pointers.size === 1) {
+        state.startVb = curVb.slice()
+        state.lastPointerX = e.clientX
+        state.lastPointerY = e.clientY
+      } else if (state.pointers.size === 2) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        state.startDist = Math.hypot(dx, dy)
+        state.startVb = curVb.slice()
+      }
+    }
+
+    const onPointerMove = e => {
+      if (!state.pointers.has(e.pointerId)) return
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      const curVb = wrap.__mermaidCurViewBox
+      const rect = getRect()
+      if (state.pointers.size === 1 && state.startVb) {
+        const p = state.pointers.values().next().value
+        const dxClient = p.x - state.lastPointerX
+        const dyClient = p.y - state.lastPointerY
+        state.lastPointerX = p.x
+        state.lastPointerY = p.y
+        const dx = dxClient * (curVb[2] / rect.width)
+        const dy = dyClient * (curVb[3] / rect.height)
+        setCurVb([curVb[0] - dx, curVb[1] - dy, curVb[2], curVb[3]])
+        return
+      }
+      if (state.pointers.size === 2 && state.startVb && state.startDist > 0) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        const dist = Math.hypot(dx, dy)
+        if (!dist) return
+        const factor = state.startDist / dist
+        const cx = (pts[0].x + pts[1].x) / 2
+        const cy = (pts[0].y + pts[1].y) / 2
+        const px = curVb[0] + (cx - rect.left) * (curVb[2] / rect.width)
+        const py = curVb[1] + (cy - rect.top) * (curVb[3] / rect.height)
+        setCurVb(zoomAtPoint(state.startVb, factor, px, py))
+      }
+    }
+
+    const onPointerUpOrCancel = e => {
+      // Release PointerCapture to avoid event capture anomalies
+      if (svg.hasPointerCapture && svg.hasPointerCapture(e.pointerId)) {
+        svg.releasePointerCapture(e.pointerId)
+      }
+      state.pointers.delete(e.pointerId)
+      if (state.pointers.size === 0) {
+        state.startVb = null
+        state.startDist = 0
+      } else if (state.pointers.size === 1) {
+        const p = state.pointers.values().next().value
+        state.lastPointerX = p.x
+        state.lastPointerY = p.y
+      }
+    }
+
+    const onWheel = e => {
+      // Prevent event bubbling from triggering external scroll
+      e.preventDefault()
+      e.stopPropagation()
+      // Normalize deltaY across deltaMode (Chrome uses pixels, Safari uses lines)
+      let delta = e.deltaY
+      if (e.deltaMode === 1) delta *= 16
+      else if (e.deltaMode === 2) delta *= 400
+
+      // Continuous zoom factor: smoother than fixed 1.1/0.9 steps
+      const zoomFactor = Math.pow(1.001, delta)
+
+      const curVb = wrap.__mermaidCurViewBox
+      const rect = getRect()
+      const px = curVb[0] + (e.clientX - rect.left) * (curVb[2] / rect.width)
+      const py = curVb[1] + (e.clientY - rect.top) * (curVb[3] / rect.height)
+      setCurVb(zoomAtPoint(curVb, zoomFactor, px, py))
+    }
+
+    const onDblClick = () => {
+      const init = wrap.__mermaidInitViewBox
+      if (init) setCurVb(init)
+    }
+
+    svg.addEventListener('pointerdown', onPointerDown, { signal: ac.signal })
+    svg.addEventListener('pointermove', onPointerMove, { signal: ac.signal })
+    svg.addEventListener('pointerup', onPointerUpOrCancel, { signal: ac.signal })
+    svg.addEventListener('pointercancel', onPointerUpOrCancel, { signal: ac.signal })
+    svg.addEventListener('wheel', onWheel, { passive: false, signal: ac.signal })
+    svg.addEventListener('dblclick', onDblClick, { signal: ac.signal })
+  }
+
   const runMermaid = ele => {
     window.loadMermaid = true
     const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default'
-
     ele.forEach((item, index) => {
       const mermaidSrc = item.firstElementChild
-      const mermaidThemeConfig = `%%{init:{ 'theme':'${theme}'}}%%\n`
+      // Clean up event listeners and stale content before re-rendering
+      if (item.__mermaidAbortController) {
+        item.__mermaidAbortController.abort()
+      }
+      const oldSvg = item.querySelector('svg')
+      if (oldSvg) oldSvg.remove()
+      const oldError = item.querySelector('.mermaid-error')
+      if (oldError) oldError.remove()
+      let config = {}
+      try {
+        config = mermaidSrc.dataset.config ? JSON.parse(mermaidSrc.dataset.config) : {}
+      } catch (e) {
+        console.warn('[mermaid] failed to parse dataset.config:', e)
+      }
+      if (!config.theme) {
+        config.theme = theme
+      }
+      const mermaidThemeConfig = `%%{init: ${JSON.stringify(config)}}%%\n`
       const mermaidID = `mermaid-${index}`
       const mermaidDefinition = mermaidThemeConfig + mermaidSrc.textContent
 
-      const renderFn = mermaid.render(mermaidID, mermaidDefinition)
       const renderMermaid = svg => {
         mermaidSrc.insertAdjacentHTML('afterend', svg)
+        const renderedSvg = item.querySelector('svg')
+        const renderedViewBox = renderedSvg && getSvgViewBox(renderedSvg)
+        if (renderedViewBox && renderedViewBox[2] / renderedViewBox[3] > 12) {
+          item.classList.add('mermaid-panorama')
+        }
+        if (true) initMermaidGestures(item)
+        item.__mermaidOriginalSvg = svg
+        if (true) attachMermaidViewerButton(item)
       }
 
-      // mermaid v9 and v10 compatibility
-      typeof renderFn === 'string' ? renderMermaid(renderFn) : renderFn.then(({ svg }) => renderMermaid(svg))
+      const handleError = err => {
+        console.error(`[mermaid] render failed for block #${index}:`, err)
+        const errorEl = document.createElement('div')
+        errorEl.className = 'mermaid-error'
+        errorEl.textContent = `Mermaid render error: ${err.message || err}`
+        mermaidSrc.insertAdjacentElement('afterend', errorEl)
+      }
+
+      try {
+        const renderFn = mermaid.render(mermaidID, mermaidDefinition)
+        // mermaid v9 and v10 compatibility
+        if (typeof renderFn === 'string') {
+          renderMermaid(renderFn)
+        } else {
+          renderFn.then(({ svg }) => renderMermaid(svg)).catch(handleError)
+        }
+      } catch (err) {
+        handleError(err)
+      }
     })
   }
 
-  const codeToMermaid = () => {
-    const codeMermaidEle = document.querySelectorAll('pre > code.mermaid')
+  const codeToMermaid = $article => {
+    const codeMermaidEle = $article.querySelectorAll('pre > code.mermaid')
     if (codeMermaidEle.length === 0) return
 
     codeMermaidEle.forEach(ele => {
@@ -591,8 +947,11 @@ btf.addGlobalFn('pjaxComplete', () => {
   }
 
   const loadMermaid = () => {
-    if (true) codeToMermaid()
-    const $mermaid = document.querySelectorAll('#article-container .mermaid-wrap')
+    const $article = document.getElementById('article-container')
+    if (!$article) return
+
+    if (true) codeToMermaid($article)
+    const $mermaid = $article.querySelectorAll('.mermaid-wrap')
     if ($mermaid.length === 0) return
 
     const runMermaidFn = () => runMermaid($mermaid)
@@ -678,7 +1037,7 @@ btf.addGlobalFn('pjaxComplete', () => {
   } else {
     window.loadOtherComment = loadGiscus
   }
-})()</script></div><canvas class="fireworks" mobile="false"></canvas><script src="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/dist/fireworks.min.js"></script><script defer="defer" id="ribbon" src="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/dist/canvas-ribbon.min.js" size="150" alpha="0.6" zIndex="-1" mobile="false" data-click="false"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js"></script></div></div><!-- hexo injector body_end start --> <script data-pjax>if(document.getElementById('recent-posts') && (location.pathname ==='/'|| '/' ==='all')){
+})()</script></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js"></script></div></div><!-- hexo injector body_end start --> <script data-pjax>if(document.getElementById('recent-posts') && (location.pathname ==='/'|| '/' ==='all')){
     var parent = document.getElementById('recent-posts');
     var child = '<div class="recent-post-item" style="width:100%;height: auto"><div id="catalog_magnet"><div class="magnet_item"><a class="magnet_link" href="https://yuzhang.wang/categories/学术研究/"><div class="magnet_link_context" style=""><span style="font-weight:500;flex:1">🎓 Academic Research (38)</span><span style="padding:0px 4px;border-radius: 8px;"><i class="fas fa-arrow-circle-right"></i></span></div></a></div><div class="magnet_item"><a class="magnet_link" href="https://yuzhang.wang/categories/项目展示/"><div class="magnet_link_context" style=""><span style="font-weight:500;flex:1">💾 Project Showcase (16)</span><span style="padding:0px 4px;border-radius: 8px;"><i class="fas fa-arrow-circle-right"></i></span></div></a></div><div class="magnet_item"><a class="magnet_link" href="https://yuzhang.wang/categories/技能学习记录/"><div class="magnet_link_context" style=""><span style="font-weight:500;flex:1">🔨 Skills Learning (46)</span><span style="padding:0px 4px;border-radius: 8px;"><i class="fas fa-arrow-circle-right"></i></span></div></a></div><div class="magnet_item"><a class="magnet_link" href="https://yuzhang.wang/categories/生活感悟/"><div class="magnet_link_context" style=""><span style="font-weight:500;flex:1">♥️ Life Insights (25)</span><span style="padding:0px 4px;border-radius: 8px;"><i class="fas fa-arrow-circle-right"></i></span></div></a></div><a class="magnet_link_more"  href="https://yuzhang.wang/categories" style="flex:1;text-align: center;margin-bottom: 10px;">查看更多...</a></div></div>';
     console.log('已挂载magnet')
@@ -693,4 +1052,6 @@ btf.addGlobalFn('pjaxComplete', () => {
             }if( document.getElementsByClassName('sticky_layout')[0] && (location.pathname ==='/'|| '/' ==='all')){
 
             history_calendar_injector_config()
-        } </script><script data-pjax  src="/js/swiper-bundle.min.js"></script><script data-pjax src="/js/history-calendar.js"></script><!-- hexo injector body_end end --><script src="/live2dw/lib/L2Dwidget.min.js?094cbace49a39548bed64abff5988b05"></script><script>L2Dwidget.init({"model":{"jsonPath":"/live2dw/assets/wanko.model.json"},"display":{"position":"left","width":150,"height":300},"mobile":{"show":false},"log":false,"pluginJsPath":"lib/","pluginModelPath":"assets/","pluginRootPath":"live2dw/","tagMode":false});</script></body></html>
+        } </script><script data-pjax  src="/js/swiper-bundle.min.js"></script><script data-pjax src="/js/history-calendar.js"></script><!-- hexo injector body_end end --><script src="/live2dw/lib/L2Dwidget.min.js"></script>
+<script data-butterfly-live2d>L2Dwidget.init({"model":{"jsonPath":"/live2dw/assets/wanko.model.json"},"display":{"position":"left","width":150,"height":300},"mobile":{"show":false},"log":false,"pluginJsPath":"lib/","pluginModelPath":"assets/","pluginRootPath":"live2dw/","tagMode":false});</script>
+</body></html>

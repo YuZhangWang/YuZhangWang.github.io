@@ -7,20 +7,20 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202308291821814.png">
 <meta property="article:published_time" content="2023-08-28T00:08:08.000Z">
-<meta property="article:modified_time" content="2023-09-09T13:04:10.362Z">
+<meta property="article:modified_time" content="2023-08-28T00:08:08.000Z">
 <meta property="article:author" content="YuZhangWang">
-<meta property="article:tag" content="快速抗抑郁">
+<meta property="article:tag" content="AMPA受体增效剂">
+<meta property="article:tag" content="Arketamin">
 <meta property="article:tag" content="Brexanolone">
 <meta property="article:tag" content="Esketamine">
-<meta property="article:tag" content="Psilocybin">
-<meta property="article:tag" content="mGlu2&#x2F;3受体拮抗剂">
-<meta property="article:tag" content="AMPA受体增效剂">
-<meta property="article:tag" content="GLYX-13(Rapastinel)">
-<meta property="article:tag" content="Scopolamin">
-<meta property="article:tag" content="TAK-653">
-<meta property="article:tag" content="Sertraline">
-<meta property="article:tag" content="Arketamin">
 <meta property="article:tag" content="GABA负性变构调节剂">
+<meta property="article:tag" content="GLYX-13(Rapastinel)">
+<meta property="article:tag" content="Psilocybin">
+<meta property="article:tag" content="Scopolamin">
+<meta property="article:tag" content="Sertraline">
+<meta property="article:tag" content="TAK-653">
+<meta property="article:tag" content="mGlu2&#x2F;3受体拮抗剂">
+<meta property="article:tag" content="快速抗抑郁">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202308291821814.png"><script type="application/ld+json">{
   "@context": "https://schema.org",
@@ -29,7 +29,7 @@
   "url": "https://yuzhang.wang/136-rapid-treatment-depression/",
   "image": "https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202308291821814.png",
   "datePublished": "2023-08-28T00:08:08.000Z",
-  "dateModified": "2023-09-09T13:04:10.362Z",
+  "dateModified": "2023-08-28T00:08:08.000Z",
   "author": [
     {
       "@type": "Person",
@@ -37,51 +37,96 @@
       "url": "https://yuzhang.wang"
     }
   ]
-}</script><link rel="shortcut icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202210171416164.png"><link rel="canonical" href="https://yuzhang.wang/136-rapid-treatment-depression/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//hm.baidu.com"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.1.1/css/all.min.css"><script>
+}</script><link rel="shortcut icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202210171416164.png"><link rel="canonical" href="https://yuzhang.wang/136-rapid-treatment-depression/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.1.1/css/all.min.css"><script>
     (() => {
       
     const saveToLocal = {
       set: (key, value, ttl) => {
-        if (!ttl) return
-        const expiry = Date.now() + ttl * 86400000
-        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
       },
       get: key => {
         const itemStr = localStorage.getItem(key)
-        if (!itemStr) return undefined
-        const { value, expiry } = JSON.parse(itemStr)
-        if (Date.now() > expiry) {
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
           localStorage.removeItem(key)
-          return undefined
         }
-        return value
       }
     }
 
+    const scriptCache = new Map()
+    const cssCache = new Map()
     window.btf = {
       saveToLocal,
-      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
-        const script = document.createElement('script')
-        script.src = url
-        script.async = true
-        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
-        script.onload = script.onreadystatechange = () => {
-          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
         }
-        script.onerror = reject
-        document.head.appendChild(script)
-      }),
-      getCSS: (url, id) => new Promise((resolve, reject) => {
-        const link = document.createElement('link')
-        link.rel = 'stylesheet'
-        link.href = url
-        if (id) link.id = id
-        link.onload = link.onreadystatechange = () => {
-          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
         }
-        link.onerror = reject
-        document.head.appendChild(link)
-      }),
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
       addGlobalFn: (key, fn, name = false, parent = window) => {
         if (!false && key.startsWith('pjax')) return
         const globalFn = parent.globalFn || {}
@@ -92,16 +137,17 @@
     }
   
       
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
       const activateDarkMode = () => {
-        document.documentElement.setAttribute('data-theme', 'dark')
-        if (document.querySelector('meta[name="theme-color"]') !== null) {
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
         }
       }
       const activateLightMode = () => {
-        document.documentElement.setAttribute('data-theme', 'light')
-        if (document.querySelector('meta[name="theme-color"]') !== null) {
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
         }
       }
 
@@ -118,10 +164,15 @@
             else if (mediaQueryDark.matches) activateDarkMode()
             else {
               const hour = new Date().getHours()
-              const isNight = hour <= 6 || hour >= 18
+              const start = 6
+              const end = 18
+              const isNight =
+                start < end
+                    ? hour < start || hour >= end
+                    : hour >= start || hour < end
               isNight ? activateDarkMode() : activateLightMode()
             }
-            mediaQueryDark.addEventListener('change', () => {
+            mediaQueryDark.addEventListener('change', e => {
               if (saveToLocal.get('theme') === undefined) {
                 e.matches ? activateDarkMode() : activateLightMode()
               }
@@ -145,17 +196,7 @@
     detectApple()
   
     })()
-  </script><script>var _hmt = _hmt || [];
-(function() {
-  var hm = document.createElement("script");
-  hm.src = "https://hm.baidu.com/hm.js?2ed9ec904657094072d5645542b35a76";
-  var s = document.getElementsByTagName("script")[0];
-  s.parentNode.insertBefore(hm, s);
-})();
-btf.addGlobalFn('pjaxComplete', () => {
-  _hmt.push(['_trackPageview',window.location.pathname])
-}, 'baidu_analytics')
-</script><script>const GLOBAL_CONFIG = {
+  </script><script>const GLOBAL_CONFIG = {
   root: '/',
   algolia: undefined,
   localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
@@ -182,8 +223,9 @@ btf.addGlobalFn('pjaxComplete', () => {
   lightbox: 'null',
   Snackbar: undefined,
   infinitegrid: {
-    js: 'https://gcore.jsdelivr.net/npm/@egjs/infinitegrid@4.12.0/dist/infinitegrid.min.js',
-    buttonText: '加载更多'
+    js: 'https://gcore.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
   },
   isPhotoFigcaption: false,
   islazyloadPlugin: false,
@@ -198,8 +240,8 @@ btf.addGlobalFn('pjaxComplete', () => {
   isHighlightShrink: false,
   isToc: true,
   pageType: 'post'
-}</script><link rel="stylesheet" href="/css/critical-mobile-nav.css?v=2"><link rel="stylesheet" href="/css/custom.css?v=20260912b"><link rel="stylesheet" href="/css/font.css"><!-- hexo injector head_end start --><link rel="stylesheet" href="/css/swiper-bundle.min.css"><link rel="stylesheet" href="/css/history-calendar.css"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 6.3.0"><link rel="alternate" href="/rss2.xml" title="YuZhangWang的领域" type="application/rss+xml">
-</head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202210171416164.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/ loading='lazy'></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">169</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">324</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202210171416164.png" alt="Logo" loading='lazy'><span class="site-name">YuZhangWang的领域</span></a><a class="nav-page-title" href="/"><span class="site-name">关于快速抗抑郁的药物研究进展</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">关于快速抗抑郁的药物研究进展</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="fa-fw post-meta-icon fas fa-history"></i><span class="post-meta-label">更新于</span><time datetime="2023-09-09T13:04:10.362Z" title="更新于 2023-09-09 21:04:10">2023-09-09</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">2.1w</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>70分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:365,&quot;messagePrev&quot;:&quot;距离上次更新已经过去&quot;,&quot;messageNext&quot;:&quot;天,文章内容可能与实际操作有一定出入&quot;,&quot;postUpdate&quot;:&quot;2023-09-09 21:04:10&quot;}" hidden></div><h1 id="发展历史"><a href="#发展历史" class="headerlink" title="发展历史"></a>发展历史</h1><p>要谈论一个事物目前是怎样的，离不开它的历史，因为没有过往的事件，就不会逐步发展成当下的情况，在这里我们进行简单的历史回顾，看一看抗抑郁药的过去是怎样的</p>
+}</script><link rel="stylesheet" href="/css/critical-mobile-nav.css?v=2"><link rel="stylesheet" href="/css/custom.css?v=20261201"><link rel="stylesheet" href="/css/font.css"><!-- hexo injector head_end start --><link rel="stylesheet" href="/css/swiper-bundle.min.css"><link rel="stylesheet" href="/css/history-calendar.css"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/rss2.xml" title="YuZhangWang的领域" type="application/rss+xml">
+</head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202210171416164.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar" loading='lazy'/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">169</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">324</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202210171416164.png" alt="Logo" loading='lazy'><span class="site-name">YuZhangWang的领域</span></a><a class="nav-page-title" href="/"><span class="site-name">关于快速抗抑郁的药物研究进展</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">关于快速抗抑郁的药物研究进展</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="fa-fw post-meta-icon fas fa-history"></i><span class="post-meta-label">更新于</span><time datetime="2023-08-28T00:08:08.000Z" title="更新于 2023-08-28 08:08:08">2023-08-28</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">2.1w</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>81 分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:365,&quot;messagePrev&quot;:&quot;距离上次更新已经过去&quot;,&quot;messageNext&quot;:&quot;天,文章内容可能与实际操作有一定出入&quot;,&quot;postUpdate&quot;:&quot;2023-08-28 08:08:08&quot;}" hidden></div><h1 id="发展历史"><a href="#发展历史" class="headerlink" title="发展历史"></a>发展历史</h1><p>要谈论一个事物目前是怎样的，离不开它的历史，因为没有过往的事件，就不会逐步发展成当下的情况，在这里我们进行简单的历史回顾，看一看抗抑郁药的过去是怎样的</p>
 <h2 id="单胺类抗抑郁药"><a href="#单胺类抗抑郁药" class="headerlink" title="单胺类抗抑郁药"></a>单胺类抗抑郁药</h2><p>抗抑郁药物的发展历史可以追溯到单胺类抗抑郁药的出现，这是治疗重性抑郁症的第一种药物 <sup>[1]</sup>。1988年，当时氟西汀(Prozac)作为第一种 <strong>选择性5-羟色胺再摄取抑制剂(SSRI)</strong> 进入市场，此后的30年，许多专家将SSRI视为“现代”抗抑郁药<sup>[2]</sup>。然而，这些药物的疗效不足，副作用和风险使患者的治疗选择有限，因此在日后的发展当中，疗效更加有效的药物，成为了研究方向。</p>
 <blockquote>
 <p>早期的单胺类抗抑郁药主要包括<strong>单胺氧化酶抑制剂（MAOIs）</strong> 和<strong>三环抗抑郁药</strong>。这些药物的分子式各不相同，但它们的作用机制都与调节大脑中的单胺类神经递质有关。</p>
@@ -209,11 +251,15 @@ btf.addGlobalFn('pjaxComplete', () => {
 <li><p>三环抗抑郁药：早期的三环抗抑郁药包括<strong>伊米普拉明（imipramine）</strong>。这类药物通过抑制神经递质（如5-羟色胺和去甲肾上腺素）在突触间隙中的再摄取，增加神经递质在突触间隙中的浓度，从而改善抑郁症状。</p>
 </li>
 </ol>
+</blockquote>
+<blockquote>
 <p>选择性5-羟色胺再摄取抑制剂（SSRIs）主要通过增强5-羟色胺（即血清素）的作用来发挥其药效。SSRIs的设计目标是利用特定的作用机制，同时避免不良反应，因此比以前的抗抑郁药物更安全、更易于忍受<sup>[4]</sup>。SSRIs包括西酞普兰、艾司西酞普兰（西酞普兰的活性对映体）、氟西汀、氟伏沙明、帕罗西汀和舍曲林等药物<sup>[5]</sup>。这些药物主要用于治疗重度抑郁症，也用于治疗强迫症、恐慌症、酒精依赖症、肥胖症、偏头痛和慢性疼痛。虽然SSRIs的副作用较少，但仍有可能出现恶心、呕吐、瞳孔扩大、过度唾液分泌和体温过高等症状。</p>
 </blockquote>
 <h2 id="Brexanolone-And-Esketamine"><a href="#Brexanolone-And-Esketamine" class="headerlink" title="Brexanolone And Esketamine"></a>Brexanolone And Esketamine</h2><p>然而，近年来，新型抗抑郁药物的研发取得了显著进展，为治疗抑郁症开辟了新的可能性。例如，2019年，美国食品药品监督管理局（FDA）批准了两种新的抗抑郁药物，布雷克索隆(brexanolone)和艾司酮酮(esketamine)。布雷克索隆是第一种专门用于治疗中度至重度产后抑郁症（PPD）的药物，它可以立即起效，通过提高大脑中的神经递质γ-氨基丁酸（GABA）水平来治疗PPD症状。艾司酮酮是麻醉药酮酮的化学表亲，FDA在2019年批准其用于治疗抗药性抑郁症，或者在尝试至少两种不同的抗抑郁治疗后仍持续的抑郁症。</p>
 <blockquote>
 <p>神经递质γ-氨基丁酸（GABA）是哺乳动物中枢神经系统的主要抑制性神经递质，与焦虑、抑郁和精神分裂症等情绪障碍有关<sup>[6]</sup>。许多研究表明，抑郁症可能与大脑GABA的缺乏有关<sup>[7]</sup>。例如，抑郁症患者的大脑GABA浓度降低，GABA(A)受体的亚单位组成发生改变<sup>[8]</sup>。此外，GABA在大脑对压力的控制中起着重要作用，压力是情绪障碍的最重要的易感因素。然而，尽管理论上这些病症的患者可能会服用GABA补充剂来帮助管理他们的症状，但目前还没有足够的证据表明GABA补充剂可以帮助这些病症，除了焦虑症之外 <sup>[9]</sup>。</p>
+</blockquote>
+<blockquote>
 <p>酮酮是一种解离性麻醉药，已被证实能够产生快速和持久的抗抑郁作用。酮酮的抗抑郁作用主要通过调节谷氨酸途径实现。具体来说，酮酮是N-甲基-D-天冬氨酸受体（NMDAR）的拮抗剂，能够阻断NMDAR的功能，从而引发一系列生化反应，包括增加脑源性神经营养因子（BDNF）的表达，激活机械靶点蛋白酮酮（mTOR）信号通路，以及促进突触可塑性的改变，这些都有助于抗抑郁效应的产生。此外，酮酮的代谢产物，如(2R,6R)-羟基酮酮，也显示出具有抗抑郁效果的潜力，且无酮酮的不良反应，如解离效应和滥用潜力。</p>
 </blockquote>
 <h3 id="Brexanolone"><a href="#Brexanolone" class="headerlink" title="Brexanolone"></a>Brexanolone</h3><p>布雷克索隆(brexanolone)的作用方式与传统的抗抑郁药物不同。它是孕酮衍生物神经甾体(allopregnanolone)的可溶性、专有的、可注射的制剂，它通过调节神经元的 <strong>兴奋性</strong> 来发挥作用<sup>[10]</sup>。Allopregnanolone在怀孕期间水平上升，分娩后显著下降，这些波动对焦虑和抑郁有深远的影响 。</p>
@@ -224,9 +270,17 @@ btf.addGlobalFn('pjaxComplete', () => {
 <h3 id="Esketamine"><a href="#Esketamine" class="headerlink" title="Esketamine"></a>Esketamine</h3><p>艾司氯胺酮(Esketamine)是一种NMDA受体拮抗剂，其作用方式主要通过激活谷氨酸途径<sup>[15]</sup>。Esketamine的主要优势在于其对抗抑郁症的快速效果。在治疗抗药性抑郁症（TRD）的研究中，Esketamine显示出显著的抗抑郁效果和可能的抗自杀效果 <sup>[16]</sup>。此外，Esketamine的副作用相对较小，主要包括短暂的血压升高和轻度、短暂的解离和精神病样效应<sup>[17]</sup>。然而，长期使用Esketamine的安全性仍需要进一步研究。</p>
 <blockquote>
 <p>N-甲基-D-天冬氨酸（NMDA）受体是一种离子型谷氨酸受体，广泛分布在中枢神经系统中，是主要的兴奋性神经递质。NMDA受体在突触可塑性中起着关键作用，突触可塑性被认为是记忆形成的基础。此外，NMDA受体还参与了一种称为兴奋性毒性的过程，这可能在癫痫或阿尔茨海默病等多种疾病的病理生理过程中起作用。许多药物，包括酮酮和苯环利定，都能抑制NMDA受体<sup>[18]</sup>，这些药物常被滥用。NMDA受体由七种亚基组成，它们可以组装成多种四聚体受体复合物，这些复合物具有不同的调控方式，不同的区域和发育表达，以及广泛的功能和药理特性。亚基的多样性为NMDA受体在神经元细胞类型和大脑区域中的不同生理角色提供了可能性，并使突触传输能够进行精确的调节</p>
+</blockquote>
+<blockquote>
 <p>受体是细胞内部或表面的蛋白质，它们接收信号。在正常生理学中，这是一个化学信号，其中蛋白质配体与蛋白质受体结合。配体是由一个细胞释放的化学信使，用于信号自身或不同的细胞。结合结果在细胞中产生效应，这可能表现为细胞中的许多变化，包括改变基因转录或翻译或改变细胞形态。通常，单个配体会有一个可以与其结合并引起细胞反应的受体。受体可以广泛地分类为内部受体，细胞表面受体，离子通道受体，G蛋白偶联受体（GPCRs）和酶联受体。虽然大多数细胞受体结合是通过化学配体，但两个值得注意的例外是病原性的病毒，它们可以结合宿主细胞受体以感染细胞，以及细菌组分，它们可以结合免疫细胞上的受体以引起免疫反应<sup>[19]</sup>。</p>
+</blockquote>
+<blockquote>
 <p>谷氨酸是一种氨基酸，它在人体中扮演着多种重要的角色。首先，谷氨酸是蛋白质的构建块之一，对于人体的器官来说，蛋白质是至关重要的<sup>[20]</sup>。其次，谷氨酸在神经系统中起着关键的作用，它是大脑中最主要的兴奋性神经递质<sup>[21]</sup>。此外，谷氨酸还在细胞间的信号传递中起着重要的作用，例如在抑制未分化的间充质干细胞的自我复制的机制中<sup>[22]</sup>。谷氨酸也是许多重要分子的合成所必需，例如谷胱甘肽和多谷氨酸叶酸辅酶<sup>[23]</sup>。</p>
+</blockquote>
+<blockquote>
 <p>解离是一种心理机制，它在人们的适应努力中起着非常重要的作用。解离是许多防御机制的基础机制，包括压抑、理智化、分裂等，它们都依赖于解离来完成特定的任务<sup>[24]</sup>。解离被定义为两个或多个不同的“思想和功能系统”的整合能力的缺陷，它可以与遗传成分、严重的疾病和疲劳，以及特别是经历不利的、可能造成创伤的事件有关<sup>[25]</sup>。解离的核心特征是一种或多种心理功能的中断，包括解离性遗忘、人格解离、现实解离、身份混淆和身份改变等<sup>[26]</sup>。解离可能作为许多不同的心理健康状况的症状出现，例如创伤后应激障碍（PTSD）<sup>[27]</sup>。</p>
+</blockquote>
+<blockquote>
 <p>精神病样效应是指一种类似于精神病的症状或体验，包括感知扭曲、偏执和无乐感等。这种效应通常在感官剥夺的情况下出现，特别是在长时间的感官剥夺中，人们经常报告出现感知扭曲，如幻觉。此外，易于产生幻觉的个体在短期感官剥夺中比非易感个体更容易出现感知扭曲 <sup>[28]</sup>。精神病样效应也可能是严重精神健康障碍的症状，例如精神病。精神病患者可能会出现幻觉或妄想。幻觉是在没有实际刺激的情况下出现的感官体验，例如，一个人可能会听到他们的母亲在对他们大喊大叫，而他们的母亲并不在场。妄想是与实际证据相反的思想<sup>[29]</sup>。</p>
 </blockquote>
 <h1 id="当前快速抗抑郁药物研究进展"><a href="#当前快速抗抑郁药物研究进展" class="headerlink" title="当前快速抗抑郁药物研究进展"></a>当前快速抗抑郁药物研究进展</h1><h2 id="已经投入使用"><a href="#已经投入使用" class="headerlink" title="已经投入使用"></a>已经投入使用</h2><h3 id="Arketamine"><a href="#Arketamine" class="headerlink" title="Arketamine"></a>Arketamine</h3><p>氯胺酮(arketamine)最初被用作麻醉药，后来发现它具有抗抑郁效果。氯胺酮的作用机制是通过与大脑中产生一种名为谷氨酸的化学物质的受体结合，从而激活大脑中的谷氨酸。谷氨酸在情绪调节中起着关键作用，大脑中谷氨酸水平低可能导致抑郁症状 <sup>[30]</sup>。氯胺酮还可以刺激产生脑源性神经营养因子，这种蛋白质在神经可塑性中起作用，氯胺酮可能通过支持神经可塑性来改变导致抑郁的负面思维模式 <sup>[30]</sup>。</p>
@@ -254,6 +308,8 @@ btf.addGlobalFn('pjaxComplete', () => {
 <blockquote>
 <p>抗胆碱药这类药物，它们通过阻断神经递质乙酰胆碱在大脑和周围组织中的作用来发挥作用。这些药物广泛应用于老年人治疗各种疾病。事实上，约三分之一到一半常用的老年人药物具有抗胆碱活性<sup>[49]</sup>。抗胆碱药物的主要作用是通过与胆碱能受体竞争性地结合，从而阻止乙酰胆碱的作用<sup>[50]</sup>。</p>
 <p>抗胆碱药物的临床应用包括治疗尿失禁、过敏反应、抗抑郁药、抗精神病药等<sup>[51]</sup>。然而，这类药物可能导致一系列副作用，如口干、恶心、便秘、腹痛v、尿潴留、视力模糊、心动过速和神经功能障碍等<sup>[52]</sup>。在老年人中，抗胆碱药物可能增加认知和功能下降、发病率、住院和死亡的风险 <sup>[53]</sup>。因此，在临床实践中，尽量减少抗胆碱负荷是非常重要的。</p>
+</blockquote>
+<blockquote>
 <p>乙酰胆碱是一种神经化学物质，它在大脑和身体的其他器官系统中具有多种功能。具体来说，它是一种神经递质，作为一种化学信息，由神经元释放，使它们能够与其他神经元以及肌肉细胞和腺体组织中的其他专门细胞进行通信。乙酰胆碱的名称源于其化学结构，因为它是乙酸和胆碱的酯。使用这种化学信使或对其有反应的身体组织被称为胆碱能的。乙酰胆碱在许多身体部位作为神经递质运作，但最常与神经肌肉接头相关联。神经肌肉接头是身体中的肌肉与位于脊髓腹侧的运动神经元突触的地方，用于激活它们。乙酰胆碱也在自主神经系统中作为神经递质发挥作用，既作为前神经元和后神经元之间的神经递质，也是副交感后神经元的最终释放产物<sup>[54]</sup>。</p>
 </blockquote>
 <h3 id="GLYX-13-Rapastinel"><a href="#GLYX-13-Rapastinel" class="headerlink" title="GLYX-13(Rapastinel)"></a>GLYX-13(Rapastinel)</h3><p>GLYX-13(rapastinel)是一种NMDA受体调节剂，具有甘氨酸部位部分激动剂的特性，能产生快速的抗抑郁效果，但没有麻醉药ketamine的精神病样副作用<sup>[55]</sup>。</p>
@@ -263,13 +319,29 @@ btf.addGlobalFn('pjaxComplete', () => {
 <blockquote>
 <p>NMDA受体调节剂是一类药物或化合物，它们可以影响N-甲基-D-天冬氨酸受体（NMDA受体）的功能。NMDA受体是一种离子通道受体，主要参与神经元之间的信息传递和突触可塑性。这些受体在学习、记忆和神经系统功能中起着关键作用。然而，过度的NMDA受体活性可能导致神经元损伤和一系列神经精神疾病，如抑郁症、精神分裂症和癫痫等。</p>
 <p>NMDA受体调节剂可以分为两类：正向调节剂（PAMs）和负向调节剂（NAMs）。正向调节剂增强NMDA受体的功能，而负向调节剂抑制NMDA受体的功能。这些调节剂通过与NMDA受体的特定结合位点结合来调控受体活性，从而影响神经递质谷氨酸在突触间隙中的传递和神经元的兴奋性<sup>[58]</sup>。</p>
+</blockquote>
+<blockquote>
 <p>甘氨酸是一种非必需、中性且代谢惰性的氨基酸，它是许多生物重要生物分子和化合物合成的必需底物。甘氨酸参与蛋白质、三肽谷胱甘肽的合成以及解毒反应。它具有广泛的抗炎、细胞保护和免疫调节性质。为了发挥其作用，甘氨酸会结合到不同的受体。GlyR阴离子通道是研究最多的甘氨酸受体。然而，甘氨酸的细胞保护作用还有GlyR独立的机制，甘氨酸的其他可能的结合分子是NMDA受体和GlyT1和GlyT2受体。尽管在人体中，甘氨酸的正常血清水平约为300 μM，但增加甘氨酸的摄入量可以使血液中的水平超过900 μM，从而增加其有益作用，而不会产生有害的副作用<sup>[59]</sup>。</p>
+</blockquote>
+<blockquote>
 <p>部分激动剂是一种药物，它们与受体结合时产生有限的反应。这些药物的内在活性低于全激动剂，因此它们可以根据周围的自然神经递质（全激动剂）水平，作为功能性激动剂或功能性拮抗剂。在全激动剂缺席的情况下，部分激动剂显示出功能性激动剂活性，与受体结合产生反应。在全激动剂存在的情况下，部分激动剂显示出功能性拮抗剂活性，因为受体结合减少了全激动剂所见的反应<sup>[60]</sup>。例如，部分阿片激动剂在结合到您的阿片受体时具有混合或有限的作用，因此医生经常用它们来治疗阿片类药物使用障碍<sup>[61]</sup>。</p>
+</blockquote>
+<blockquote>
 <p>前额叶皮质是大脑的一部分，位于大脑的前部。它占据了人脑的三分之二，对于人类的高级认知功能起着重要作用。前额叶皮质的功能包括执行功能、注意力、记忆和语言处理。它还对情绪、情绪、个性、自我意识以及社会和道德推理的过程起着重要作用。此外，前额叶皮质还负责主要的运动功能，包括我们有意识地移动肌肉，以及与语言相关的两个关键区域，包括布洛卡区。前额叶皮质使我们能够将思想形成为语言，也帮助我们产生像走路和跑步这样的自愿运动<sup>[62]</sup><sup>[63]</sup>。</p>
-<p>mTORC1（哺乳动物雷帕霉素靶蛋白复合体1）是一个进化保守的丝/苏氨酸蛋白激酶，它能感知多种上游刺激以控制细胞生长、代谢和自噬。mTORC1通过调节多种信号通路，参与了人类疾病如癌症、糖尿病和衰老等的发生和发展。mTORC1的主要功能是通过下游分子4E-BP1和S6K来调节蛋白质合成和细胞生长<sup>[64]</sup><sup>[65]</sup>。</p>
+</blockquote>
+<blockquote>
+<p>mTORC1（哺乳动物雷帕霉素靶蛋白复合体1）是一个进化保守的丝&#x2F;苏氨酸蛋白激酶，它能感知多种上游刺激以控制细胞生长、代谢和自噬。mTORC1通过调节多种信号通路，参与了人类疾病如癌症、糖尿病和衰老等的发生和发展。mTORC1的主要功能是通过下游分子4E-BP1和S6K来调节蛋白质合成和细胞生长<sup>[64]</sup><sup>[65]</sup>。</p>
+</blockquote>
+<blockquote>
 <p>mPFC是指大脑的内侧前额叶皮质（Medial Prefrontal Cortex）。这个区域在大脑的前部，负责高级认知功能，如自我控制、记忆和情绪表达，对我们的个性和沟通能力至关重要。mPFC还负责主要的运动功能，包括我们有意识地移动肌肉，以及与语言相关的关键区域，如Broca区。此外，mPFC还参与社会认知、情绪调节、动机和社交行为等多种功能<sup>[66]</sup><sup>[67]</sup><sup>[68]</sup>。</p>
+</blockquote>
+<blockquote>
 <p>V层锥形神经元是大脑皮层中的一种神经元，它们的特点是具有明显的顶树和基树，并且其细胞体呈金字塔形。这些神经元在中枢神经系统的多个区域中都可以找到，尽管其丰富程度的原因尚不清楚，但功能研究表明，它们的独特的细胞结构提供了对其功能的深入理解。锥形神经元并非完全相同，但可以确定一些共享的功能原则。特别是，存在具有不同突触输入、兴奋性、调节和可塑性的树突领域的特性，这使得整个树突树对动作电位产生的贡献成为可能<sup>[69]</sup>。</p>
+</blockquote>
+<blockquote>
 <p>顶树突是神经元的突出部分，通常每个顶树突只接收来自一个兴奋性突触的输入。它们包含神经递质受体、细胞器和对突触功能和可塑性至关重要的信号系统。顶树突的形成、可塑性和维持依赖于突触活动，并可以通过感官体验进行调节。研究表明，顶树突主要作为生化而非电气的隔室。特别是，最近的工作强调了顶树突是快速大幅度Ca(2+)信号的高度专化隔室，这些信号是诱导突触可塑性的基础<sup>[70]</sup>。</p>
+</blockquote>
+<blockquote>
 <p>脊突突触是神经元之间的一种特殊连接，位于树突脊突上。树突脊突是神经元树突上的小突起，大多数兴奋性突触都位于这些脊突上。脊突突触中的信号传递和可塑性对于学习和记忆等高级脑功能至关重要。脊突突触包含神经递质受体、细胞器和信号系统，这些都对突触功能和可塑性起着关键作用 <sup>[71]</sup><sup>[70]</sup>。</p>
 </blockquote>
 <h3 id="TAK-653"><a href="#TAK-653" class="headerlink" title="TAK-653"></a>TAK-653</h3><p>TAK-653是一种AMPA受体增效剂。尽管关于TAK-653的详细信息有限，但根据已有的研究，它可能通过增强AMPA受体功能来发挥抗抑郁作用 <sup>[72]</sup>。AMPA受体是一种离子型谷氨酸受体，与快速抗抑郁药物的作用机制密切相关。例如，氯胺酮（ketamine）等快速抗抑郁药物已被证实可以通过增强AMPA受体功能来产生抗抑郁效果<sup>[73]</sup>。</p>
@@ -279,13 +351,23 @@ btf.addGlobalFn('pjaxComplete', () => {
 </blockquote>
 <h2 id="具有快速抗抑郁潜力"><a href="#具有快速抗抑郁潜力" class="headerlink" title="具有快速抗抑郁潜力"></a>具有快速抗抑郁潜力</h2><h3 id="化学遗传学策略"><a href="#化学遗传学策略" class="headerlink" title="化学遗传学策略"></a>化学遗传学策略</h3><p>到了2023年，研究人员已经开始使用化学遗传学策略，通过使用工程化，设计药物专门激活设计受体（DREADDs），从而激活在重性抑郁症患者中功能失调的脑区，也就是特异性地操控神经元活动，这种策略使研究人员能够控制特定神经元的活动，确定神经元活动与行为之间的因果关系。如胼胝体下前扣带皮质区25（scACC-25）。</p>
 <p>研究发现，激活从scACC-25到纹状体（NAc）的神经通路可以防止anhedonia（无欢愉症），而激活从scACC-25到杏仁核的神经通路可以增加焦虑感。此外，研究还发现，将快速抗抑郁药物酮酮注入NAc可以防止scACC-25激活后的无欢愉症，效果持续超过1周<sup>[79]</sup>。</p>
-<p>化学遗传学策略在抗抑郁药物研究中的应用主要集中在两个方面：谷氨酸药物和RNA干扰策略。谷氨酸药物被认为是快速抗抑郁药物，例如非竞争性NMDA受体拮抗剂氯胺酮，其抗抑郁特性似乎源于其代谢产物(2S,6S;2R,6R)-羟基诺氯胺酮(HNK)，通过激活AMPA受体和mTOR信号通路，增加前额叶皮质锥体神经元的突触生成，并通过对核团的下行输入增强5-羟色胺神经传输<sup>[80]</sup>。此外，RNA干扰策略也在抗抑郁药物研究中得到应用，例如使用小RNA（如小干扰RNA或siRNA）来敲低单胺和非单胺神经元中的基因，以在实验动物中诱导抗抑郁样反应。许多与抑郁症相关的微RNA，例如miR-135，已被发现可以靶向抗抑郁作用相关的基因。同样，SSRI结合的siRNA也可以诱导更快和/或更有效的抗抑郁样反应 <sup>[80]</sup>。</p>
+<p>化学遗传学策略在抗抑郁药物研究中的应用主要集中在两个方面：谷氨酸药物和RNA干扰策略。谷氨酸药物被认为是快速抗抑郁药物，例如非竞争性NMDA受体拮抗剂氯胺酮，其抗抑郁特性似乎源于其代谢产物(2S,6S;2R,6R)-羟基诺氯胺酮(HNK)，通过激活AMPA受体和mTOR信号通路，增加前额叶皮质锥体神经元的突触生成，并通过对核团的下行输入增强5-羟色胺神经传输<sup>[80]</sup>。此外，RNA干扰策略也在抗抑郁药物研究中得到应用，例如使用小RNA（如小干扰RNA或siRNA）来敲低单胺和非单胺神经元中的基因，以在实验动物中诱导抗抑郁样反应。许多与抑郁症相关的微RNA，例如miR-135，已被发现可以靶向抗抑郁作用相关的基因。同样，SSRI结合的siRNA也可以诱导更快和&#x2F;或更有效的抗抑郁样反应 <sup>[80]</sup>。</p>
 <blockquote>
 <p>DREADDs是“设计师受体专门由设计师药物激活”（Designer Receptors Exclusively Activated by Designer Drugs）的缩写。这是一种神经调控工具，也是一种新兴的治疗方法。通过使用不同滴度的腺相关病毒（AAV）载体，可以尝试改变抑制性DREADD hM4D(Gi)在兴奋性海马神经元中的总表达水平。然而，DREADD表达的安全性尚未知。研究表明，长期高水平的DREADD表达可能具有神经毒性效应，而化学遗传学抑制兴奋性海马神经元可能会矛盾地增强齿状回诱发电位<sup>[81]</sup>。</p>
+</blockquote>
+<blockquote>
 <p>胼胝体下前扣带皮质区25（A25）是大脑的一个关键区域，对情绪表达和平衡起着至关重要的作用。A25在情感网络中起着关键作用，其功能的破坏已经与情绪障碍相关联。A25与与情绪和体内稳态相关的其他腹内和后眶前额区域有密切的连接。此外，A25还与复杂认知相关的前极区域10有适度的连接，可能调节情绪并抑制负面情绪。在前额叶之外，A25与听觉相关区域、与记忆相关的内侧颞叶皮质以及与内感相关的前岛有连接。A25的这些皮质连接为理解其在精神疾病和神经疾病中的脆弱性提供了电路基础<sup>[82]</sup>。</p>
+</blockquote>
+<blockquote>
 <p>纹状体是大脑的一部分，主要负责处理视觉信息、运动和记忆。它是基底节的一部分，帮助控制高级功能，包括运动规划、学习、记忆、奖励、动机、情绪和浪漫交流<sup>[83]</sup>。纹状体接收来自大脑皮层的神经运动信号，然后处理和修改这些信号，然后通过丘脑将信号传回运动皮层，通过锥体系统执行运动<sup>[84]</sup>。此外，纹状体在抑制和执行运动反应中起着关键作用<sup>[85]</sup>。</p>
+</blockquote>
+<blockquote>
 <p>杏仁核是哺乳动物大脑中的一个区域，位于大脑的颞叶部分，由不同的核团组成，形状类似杏仁，因此得名<sup>[86]</sup><sup>[87]</sup>。杏仁核在处理情绪，特别是恐惧和愉悦的反应中起着重要的作用<sup>[87]</sup>。此外，杏仁核也参与了学习，记忆，注意力和感知等认知功能<sup>[88]</sup>。杏仁核还在处理社交信号，如面部表情，以及维持社会地位，如灵长类的优势等级中起作用<sup>[89]</sup><sup>[90]</sup>。此外，杏仁核还参与决策制定，通过触发对情绪刺激，包括货币奖励和惩罚的自主反应<sup>[91]</sup>。</p>
+</blockquote>
+<blockquote>
 <p>RNA干扰（RNAi）是一种自然生物现象，通过小干扰RNA（siRNA）分子来降解靶向的病毒mRNA。这种策略已经成为研究基因功能的首选方法，尤其是在哺乳动物系统中。RNAi策略引起了大量关注，目前有几种化合物正在临床试验中。病毒是RNAi治疗的明显目标，因为大多数病毒难以用传统药物治疗，它们对药物治疗迅速产生抗性，而且它们的基因与人类基因差异很大，最小化副作用。此外，RNAi分子的潜在疗效测试周期相对较短，理论上任何病原体都可以快速靶向，使它们成为治疗各种疾病的无价工具 <sup>[92]</sup><sup>[93]</sup>。</p>
+</blockquote>
+<blockquote>
 <p>核团是细胞核中最明显且明显区分的亚核区域，主要负责核糖体的生物合成，也就是蛋白质合成的地方 <sup>[94]</sup>。然而，除了核糖体生物合成，核团还有非核糖体功能，包括DNA损伤应答、基因组稳定性的维护、细胞周期控制、应激反应、衰老、全局基因表达以及各种核糖核蛋白颗粒的组装或成熟等<sup>[95]</sup><sup>[96]</sup>。此外，核团的形态和活动高度响应生长信号和核团损伤，这些都被包括在不断发展的核团应激概念中。核团的改变是多种人类疾病（包括癌症和神经退行性疾病）的显著特征，也与衰老有关 <sup>[97]</sup>。</p>
 </blockquote>
 <h3 id="Psilocybin"><a href="#Psilocybin" class="headerlink" title="Psilocybin"></a>Psilocybin</h3><p>Psilocybin是一种存在于某些种类的蘑菇中的致幻化合物，被称为“魔术蘑菇”。近年来的研究发现,Psilocybin可能对抗抑郁症有治疗效果。在一项研究中，233名对两种或更多种抗抑郁药物无反应的抑郁症患者接受了Psilocybin治疗，结果发现，单次使用25毫克的合成Psilocybin，可以显著减轻抑郁症症状<sup>[98]</sup>。</p>
@@ -295,25 +377,33 @@ btf.addGlobalFn('pjaxComplete', () => {
 <p>然而，尽管Psilocybin的研究结果看起来很有希望，但是Psilocybin的具体作用机制仍然不清楚，需要进一步的研究来探索，从而确认其对抑郁症的治疗效果，以及确定其最佳剂量和安全性。目前的研究表明，Psilocybin可能通过改变大脑中的神经递质系统，以及改善神经元的结构和功能，来产生其抗抑郁效果<sup>[102]</sup>。此外，Psilocybin的使用需要在专业治疗师的监督下进行，这也给其广泛应用带来了挑战<sup>[101]</sup>。</p>
 <blockquote>
 <p>精神活性生物碱是一类存在于自然界中的化合物，它们对人类的中枢神经系统有影响，可以改变人的心理状态，包括知觉、情绪和思维。这些生物碱通常存在于某些植物中，例如麻黄碱（ephedrine）存在于麻黄中，可以引起中枢神经系统的兴奋，但也可能导致失眠、焦虑等副作用<sup>[103]</sup>。卡西酮（cathinone）是卡特（khat）的主要精神活性成分，被认为是一种天然的安非他命，具有强烈的中枢神经系统兴奋作用 <sup>[103]</sup>。此外，魔幻蘑菇中的吲哚生物碱也显示出作为治疗神经精神疾病的潜力<sup>[104]</sup>。然而，这些生物碱的使用可能会带来一些健康风险，包括心血管问题、精神健康问题等。</p>
+</blockquote>
+<blockquote>
 <p>5-HT2A是一种血清素受体，属于G蛋白偶联受体（GPCR）超家族的一部分。这种受体通过与G蛋白的相互作用将细胞外信号传导到细胞内部。5-HT2A受体介导了许多影响抑郁症，精神分裂症，焦虑，幻觉，心境障碍，睡眠模式，饮食行为和神经内分泌功能的化合物的效应。与大多数其他受体不同，长期阻断5-HT2A和5-HT2C受体不会导致上调，而是导致（悖论性的）下调<sup>[105]</sup>。</p>
+</blockquote>
+<blockquote>
 <p>神经递质系统是由神经递质（一种化学信使）组成的网络，它在神经元（神经细胞）和身体其他细胞之间传递信息，影响从情绪到非自主运动的各种功能。神经递质可以通过预测的方式行动，但也可能受到药物、疾病和与其他化学信使的交互的影响。神经元需要传递信号以进行相互通信，但它们之间没有物理连接，只有微小的间隙。这种两个神经细胞之间的连接被称为突触。为了与下一个细胞进行通信，神经元通过神经递质的扩散在突触中发送信号<sup>[106]</sup>。</p>
 <p>神经递质是放大、传输和转换细胞信号的分子，对整个神经系统中的信息传输起着至关重要的作用。这些物质已被观察到影响许多功能，包括情绪、思想、记忆、学习和运动。因此，神经递质的稳态失调开始与大量的神经和神经退行性疾病相关<sup>[107]</sup>。</p>
 <p>神经递质系统根据神经元分泌的神经递质类型被分类为胆碱能、谷氨酸能、GABA能、多巴胺能、5-羟色胺能、组胺能或胺能系统，允许效应器器官通过发送神经冲动来执行特定功能。神经递质系统的失调通常与特定的神经疾病相关<sup>[108]</sup>。</p>
 </blockquote>
-<h3 id="mGlu2-3受体拮抗剂"><a href="#mGlu2-3受体拮抗剂" class="headerlink" title="mGlu2/3受体拮抗剂"></a>mGlu2/3受体拮抗剂</h3><p>mGlu2/3受体拮抗剂是一种新型的抗抑郁药物，它们通过阻断mGlu2和mGlu3受体来发挥作用。</p>
+<h3 id="mGlu2-3受体拮抗剂"><a href="#mGlu2-3受体拮抗剂" class="headerlink" title="mGlu2&#x2F;3受体拮抗剂"></a>mGlu2&#x2F;3受体拮抗剂</h3><p>mGlu2&#x2F;3受体拮抗剂是一种新型的抗抑郁药物，它们通过阻断mGlu2和mGlu3受体来发挥作用。</p>
 <p>这些药物在动物模型中显示出快速的抗抑郁效果，而且在传统抗抑郁药物无效的模型中也显示出有效性<sup>[109]</sup>。</p>
-<p>mGlu2/3受体拮抗剂的作用机制与麻醉药氯胺酮相似，但不会引起氯胺酮类似的副作用，如精神病样行为、滥用潜力或神经毒性。</p>
-<p>此外，mGlu2/3受体拮抗剂的优势在于它们的快速作用和较少的副作用。例如，TP0473292是一种mGlu2/3受体拮抗剂的前药，它在人体中具有良好的口服生物利用度，并能有效地转化为活性代谢物TP0178894，且在临床试验中显示出良好的安全性和耐受性<sup>[110]</sup>。</p>
+<p>mGlu2&#x2F;3受体拮抗剂的作用机制与麻醉药氯胺酮相似，但不会引起氯胺酮类似的副作用，如精神病样行为、滥用潜力或神经毒性。</p>
+<p>此外，mGlu2&#x2F;3受体拮抗剂的优势在于它们的快速作用和较少的副作用。例如，TP0473292是一种mGlu2&#x2F;3受体拮抗剂的前药，它在人体中具有良好的口服生物利用度，并能有效地转化为活性代谢物TP0178894，且在临床试验中显示出良好的安全性和耐受性<sup>[110]</sup>。</p>
 <blockquote>
-<p>mGlu2和mGlu3是II类代谢型谷氨酸受体，它们在中枢神经系统中发挥重要作用，调节不同神经递质系统的突触释放，从而调节多种神经元亚型的信号传递 <sup>[111]</sup>。这两种受体在大脑的发育过程中表达，可以帮助理解它们各自的功能<sup>[111]</sup>。mGlu2和mGlu3受体的药物靶点被视为治疗各种精神病和神经疾病的潜在疗法 <sup>[111]</sup>。例如，mGlu2受体在控制炎症性疼痛中起主导作用，而mGlu2/3受体激动剂的镇痛活性完全由mGlu2受体的激活介导<sup>[112]</sup>。此外，mGlu2和mGlu3受体也参与睡眠和昼夜节律的调节<sup>[112]</sup>。</p>
+<p>mGlu2和mGlu3是II类代谢型谷氨酸受体，它们在中枢神经系统中发挥重要作用，调节不同神经递质系统的突触释放，从而调节多种神经元亚型的信号传递 <sup>[111]</sup>。这两种受体在大脑的发育过程中表达，可以帮助理解它们各自的功能<sup>[111]</sup>。mGlu2和mGlu3受体的药物靶点被视为治疗各种精神病和神经疾病的潜在疗法 <sup>[111]</sup>。例如，mGlu2受体在控制炎症性疼痛中起主导作用，而mGlu2&#x2F;3受体激动剂的镇痛活性完全由mGlu2受体的激活介导<sup>[112]</sup>。此外，mGlu2和mGlu3受体也参与睡眠和昼夜节律的调节<sup>[112]</sup>。</p>
 </blockquote>
 <h3 id="AMPA受体增效剂"><a href="#AMPA受体增效剂" class="headerlink" title="AMPA受体增效剂"></a>AMPA受体增效剂</h3><p>AMPA受体增效剂这类药物，它们通过正向调节AMPA型谷氨酸受体来增强兴奋性谷氨酸神经传输。</p>
 <p>这些药物被认为具有快速抗抑郁潜力，因为它们可以增强神经元活动，改善认知功能，并可能提高神经营养因子的表达，这些都与抑郁症的治疗有关<sup>[113]</sup><sup>[114]</sup><sup>[115]</sup>。</p>
 <p>AMPA受体增效剂的作用机制主要是通过增强AMPA受体功能，间接调动细胞内信号转导级联反应，并长期调节基因表达。这些药物还可以增强突触传输，通过增强NMDA受体活动来增强钙离子内流，这是启动突触功能长期改变（例如长期增强，LTP）的关键步骤，这些改变可能是某些形式的记忆编码的基础<sup>[116]</sup><sup>[117]</sup>。</p>
-<p>AMPA受体增效剂的优势在于它们可以直接增强AMPA受体功能，而不仅仅是通过阻断其他受体来改变神经递质的平衡。此外，这些药物还可以通过增强神经元活动来提高神经营养因子的表达，这可能有助于神经保护和修复。这些药物还可以改善认知功能，这对于许多神经退行性和/或神经精神疾病的治疗可能具有治疗益处<sup>[113]</sup><sup>[114]</sup><sup>[118]</sup>。</p>
+<p>AMPA受体增效剂的优势在于它们可以直接增强AMPA受体功能，而不仅仅是通过阻断其他受体来改变神经递质的平衡。此外，这些药物还可以通过增强神经元活动来提高神经营养因子的表达，这可能有助于神经保护和修复。这些药物还可以改善认知功能，这对于许多神经退行性和&#x2F;或神经精神疾病的治疗可能具有治疗益处<sup>[113]</sup><sup>[114]</sup><sup>[118]</sup>。</p>
 <blockquote>
 <p>神经营养因子是一类与神经元生存、发育和功能有关的蛋白质。它们首先被识别为对交感神经和感觉神经的生存因子，并已被证明能控制中枢和外周神经系统中神经元的许多生存、发育和功能方面。在发育过程中，神经营养因子的限制数量控制了存活神经元的数量，以确保神经元与目标支配密度需求之间的匹配。四种哺乳动物神经营养因子的生物效应是通过激活三种肌球蛋白相关激酶（Trk）家族的受体酪氨酸激酶（TrkA，TrkB和TrkC）中的一个或多个来介导的。此外，所有神经营养因子都激活p75神经营养因子受体（p75）<sup>[119]</sup>。</p>
+</blockquote>
+<blockquote>
 <p>信号转导级联反应是一种细胞内部的信号传递机制，它涉及一系列相互作用的蛋白质，这些蛋白质通过磷酸化和去磷酸化来激活或抑制下游的信号分子。这种级联反应可以放大信号，使得细胞可以对微弱的外部刺激产生强烈的反应。举例来说，有一种被称为丝裂原活化蛋白激酶（MAPK）的信号转导级联反应，它在许多细胞过程中起着关键作用，包括细胞增殖、分化和发育 <sup>[120]</sup>。这种级联反应的特点是，多种输入和输出都通过有限数量的共享中间组件进行操作，这就是所谓的”沙漏难题”<sup>[121]</sup>。理解MAPK级联如何以特异性调节各种输出是生物学中的一个基本问题 <sup>[121]</sup>。</p>
+</blockquote>
+<blockquote>
 <p>基因表达是一个生物过程，通过这个过程，DNA中的信息被转化为蛋白质或RNA产品。这个过程开始于DNA的转录，最终产生蛋白质或RNA产品。基因表达的控制是所有生物体必不可少的生物过程。这是通过调控蛋白与基因控制区域的特定DNA基序的相互作用来实现的。当这些调控蛋白结合到DNA上，并通过特定的蛋白-蛋白相互作用，它们将信号传递给基础的转录机器，包含相应的RNA聚合酶，从而产生特定的基因表达率<sup>[122]</sup>。基因表达研究已经证明是一个很好的资源，严格来说，”基因表达”包括从基因激活到成熟蛋白质位于其相应的区室以执行其功能并贡献于细胞表型的表达<sup>[123]</sup>。</p>
 </blockquote>
 <h3 id="GABA负性变构调节剂"><a href="#GABA负性变构调节剂" class="headerlink" title="GABA负性变构调节剂"></a>GABA负性变构调节剂</h3><p>GABA的负性变构调节剂（Negative Allosteric Modulators，NAMs）可以降低GABA受体的活性，从而减少GABA的效应。在一些研究中，GABA的负性变构调节剂显示出可能的镇痛活性 <sup>[124]</sup>。例如，抗癫痫药物Levetiracetam（LEV）被发现能够逆转负性变构调节剂锌和β-咔啉对GABA和甘氨酸受体介导的反应的抑制作用 <sup>[125]</sup>。</p>
@@ -322,7 +412,11 @@ btf.addGlobalFn('pjaxComplete', () => {
 <p>GABA负性变构调节剂在快速抗抑郁中的优势主要体现在其能够迅速产生抗抑郁效果。传统的抗抑郁药物通常需要几周的连续使用才能产生显著的治疗效果，而GABA负性变构调节剂则能在短时间内产生效果。此外，这类药物还能对一些抗抑郁治疗无效的症状（如无快感症）产生积极的影响。然而，目前这类药物的主要挑战在于副作用的管理以及如何延长其临床疗效的持续时间<sup>[74]</sup>。</p>
 <blockquote>
 <p>α5亚基是烟碱型乙酰胆碱受体（nAChR）的一部分，这是一种在神经系统中发挥作用的受体。α5亚基的mRNA在神经系统的多个结构中被检测到，主要在小脑、丘脑和自主神经节中表达。此外，α5亚基也在非神经组织中被检测到，尤其在整个胃肠道、胸腺和睾丸中表达最大<sup>[129]</sup>。在小鼠大脑中，α5*烟碱型乙酰胆碱受体的表达在15个检查的区域中的9个区域中被发现，尽管任何区域的总烟碱型乙酰胆碱受体种群中包含α5的比例都不到20%<sup>[130]</sup>。</p>
+</blockquote>
+<blockquote>
 <p>GluA1亚基是AMPA型谷氨酸受体（AMPARs）的一个重要组成部分。AMPA型谷氨酸受体是中枢神经系统中主要的快速兴奋性神经递质，对于突触传递和突触可塑性具有关键作用。AMPARs由四个核心亚基GluA1-4组成，其中GluA1亚基对于调节受体的功能特性和突触传递具有重要作用<sup>[131]</sup>。在学习和记忆过程中，GluA1亚基在突触可塑性和突触传递的调节中起着关键作用<sup>[132]</sup>。此外，GluA1亚基还与一些神经退行性疾病（如阿尔茨海默病）和代谢紊乱相关的认知障碍有关<sup>[133]</sup><sup>[134]</sup>。</p>
+</blockquote>
+<blockquote>
 <p>丘脑皮质神经元是大脑皮质和丘脑之间的连接神经元。这些神经元在大脑的许多重要功能中起着关键作用，包括感觉、运动、认知和情绪处理。丘脑皮质神经元的活动可以影响到皮质的活动，反之亦然。例如，丘脑皮质神经元可以接收来自皮质的信息，并将这些信息传递到丘脑的其他部分，从而影响到大脑的其他区域的活动。此外，丘脑皮质神经元也可以接收来自丘脑的信息，并将这些信息传递到皮质，从而影响到皮质的活动<sup>[135]</sup>。</p>
 </blockquote>
 <h1 id="论文精读"><a href="#论文精读" class="headerlink" title="论文精读"></a>论文精读</h1><h2 id="反复注射氯胺酮疗法"><a href="#反复注射氯胺酮疗法" class="headerlink" title="反复注射氯胺酮疗法"></a>反复注射氯胺酮疗法</h2><p>这篇是 <a target="_blank" rel="noopener" href="https://bmcpsychiatry.biomedcentral.com/articles/10.1186/s12888-022-03789-3">Neurocognitive effects of repeated ketamine infusion treatments in patients with treatment resistant depression: a retrospective chart review</a><sup>[136]</sup>，我翻译为 <strong>反复注射氯胺酮疗法对难治性抑郁症患者的神经认知影响：回顾性图表审查</strong> </p>
@@ -332,41 +426,47 @@ btf.addGlobalFn('pjaxComplete', () => {
 <h3 id="结论"><a href="#结论" class="headerlink" title="结论"></a>结论</h3><p>在我们临床服务中 TRD 患者的自然样本中，重复氯胺酮输注可显着减轻抑郁症状，且不会损害认知能力。 基线认知可以积极预测重复氯胺酮治疗的抗抑郁反应。</p>
 <h3 id="关键词"><a href="#关键词" class="headerlink" title="关键词"></a>关键词</h3><p>氯胺酮，重复静脉输注，神经认知，难治性抑郁症</p>
 <h2 id="背景-1"><a href="#背景-1" class="headerlink" title="背景"></a>背景</h2><p>据世界卫生组织称，重度抑郁症 (MDD) 是一种常见的致残性精神疾病，在美国有五分之一的成年人一生受其影响，在任何特定时间，全球有超过 3 亿人受其影响。 此外，多达三分之一的患者被认为患有难治性抑郁症（TRD），其定义为对两项更充分的抗抑郁药物试验反应不足。</p>
-<p>氯胺酮是一种 N-甲基-D-天冬氨酸受体拮抗剂，在 2000 年的一项随机双盲试验中首次被证明具有快速抗抑郁作用。此后，新兴研究表明氯胺酮在 患有 TRD 的成年人。 单次亚麻醉 (0.5 mg/kg) 剂量的静脉 (IV) 氯胺酮输注对至少 50% 的患者具有快速且强大的抗抑郁作用，但该作用在第 10 天至第 14 天时消失。患者对单次输注没有反应 氯胺酮的效果可能会随着后续输注而改善，并且单次输注后的改善可以通过后续输注来维持。 作为样本，在一项非对照、开放标签研究中，14 名 TRD 患者接受静脉注射 0.5 mg/kg-0.75 mg/kg 氯胺酮，频率为每周两次，共六次输注。 在更完整的分析中，前 3 次输注后的缓解率仅为 7%，但所有 6 次输注后的缓解率为 42%。 六次输注后缓解率为 17%。 这项研究的结果表明，患者可能需要多次服用氯胺酮才能产生反应。</p>
-<p>认知在 MDD 的恢复和功能结果中发挥着关键作用。 鉴于已知氯胺酮在患有氯胺酮使用障碍的人群中使用时会对认知产生有害影响，人们仍然担心连续服用低剂量氯胺酮可能会对认知产生负面影响。 急性使用氯胺酮对人类记忆力的影响好坏参半。 关于长期使用氯胺酮的研究结果表明，长期滥用氯胺酮的人可能更容易出现严重的神经认知障碍。 此外，单次输注氯胺酮（0.4 或 0.8 mg/kg）会导致剂量依赖性的情景记忆和工作记忆受损，并减慢语义处理、识别记忆和程序学习，以及输注镇痛剂量（8-20 mg/h） 健康志愿者被证明会产生显着的认知缺陷 。 另一方面，Ning 的团队指出，在 12 天内注射 6 次 0.5 mg/kg 氯胺酮后，认知功能并未恶化。 相反，TRD 患者单次输注 0.5 mg/kg 对注意力和反应控制略有帮助。</p>
+<p>氯胺酮是一种 N-甲基-D-天冬氨酸受体拮抗剂，在 2000 年的一项随机双盲试验中首次被证明具有快速抗抑郁作用。此后，新兴研究表明氯胺酮在 患有 TRD 的成年人。 单次亚麻醉 (0.5 mg&#x2F;kg) 剂量的静脉 (IV) 氯胺酮输注对至少 50% 的患者具有快速且强大的抗抑郁作用，但该作用在第 10 天至第 14 天时消失。患者对单次输注没有反应 氯胺酮的效果可能会随着后续输注而改善，并且单次输注后的改善可以通过后续输注来维持。 作为样本，在一项非对照、开放标签研究中，14 名 TRD 患者接受静脉注射 0.5 mg&#x2F;kg-0.75 mg&#x2F;kg 氯胺酮，频率为每周两次，共六次输注。 在更完整的分析中，前 3 次输注后的缓解率仅为 7%，但所有 6 次输注后的缓解率为 42%。 六次输注后缓解率为 17%。 这项研究的结果表明，患者可能需要多次服用氯胺酮才能产生反应。</p>
+<p>认知在 MDD 的恢复和功能结果中发挥着关键作用。 鉴于已知氯胺酮在患有氯胺酮使用障碍的人群中使用时会对认知产生有害影响，人们仍然担心连续服用低剂量氯胺酮可能会对认知产生负面影响。 急性使用氯胺酮对人类记忆力的影响好坏参半。 关于长期使用氯胺酮的研究结果表明，长期滥用氯胺酮的人可能更容易出现严重的神经认知障碍。 此外，单次输注氯胺酮（0.4 或 0.8 mg&#x2F;kg）会导致剂量依赖性的情景记忆和工作记忆受损，并减慢语义处理、识别记忆和程序学习，以及输注镇痛剂量（8-20 mg&#x2F;h） 健康志愿者被证明会产生显着的认知缺陷 。 另一方面，Ning 的团队指出，在 12 天内注射 6 次 0.5 mg&#x2F;kg 氯胺酮后，认知功能并未恶化。 相反，TRD 患者单次输注 0.5 mg&#x2F;kg 对注意力和反应控制略有帮助。</p>
 <p>随着对氯胺酮和认知的担忧不断发展，人们对基线神经认知功能的预测价值也产生了好奇。 默罗等人。 研究表明，基线时神经认知功能较低的 TRD 个体更有可能从单次氯胺酮输注中获得积极的抗抑郁反应。 另一方面，Bönke 小组进行的一项研究表明，基线认知表现与症状严重程度的变化之间没有显着相关性，认知表现的变化与六系列氯胺酮输注治疗的抗抑郁反应之间也没有显着相关性。</p>
-<p>2018年，我们开始在麦克莱恩医院的临床氯胺酮服务中心通过氯胺酮输注治疗TRD患者。 多年来，我们根据不断发展的文献和我们的临床经验，完善了连续输注氯胺酮方案。 该方案包括诱导阶段和加强阶段或维持阶段。 诱导阶段包括每周两次的 8-10 次治疗，静脉注射氯胺酮剂量为 0.5 mg/kg，持续 40 分钟； 此后，氯胺酮团队酌情允许以保守方式滴定至反应，最大剂量可达 1.0 mg/kg。</p>
+<p>2018年，我们开始在麦克莱恩医院的临床氯胺酮服务中心通过氯胺酮输注治疗TRD患者。 多年来，我们根据不断发展的文献和我们的临床经验，完善了连续输注氯胺酮方案。 该方案包括诱导阶段和加强阶段或维持阶段。 诱导阶段包括每周两次的 8-10 次治疗，静脉注射氯胺酮剂量为 0.5 mg&#x2F;kg，持续 40 分钟； 此后，氯胺酮团队酌情允许以保守方式滴定至反应，最大剂量可达 1.0 mg&#x2F;kg。</p>
 <p>在这个现实背景下，下面的研究旨在：</p>
 <ul>
-<li>1) 通过回顾性图表审查报告已完成诱导阶段的 TRD 患者重复氯胺酮输注的神经认知效果</li>
-<li>2) 检查基线认知之间是否存在关联 以及反复输注氯胺酮诱导的抗抑郁作用。</li>
+<li><ol>
+<li>通过回顾性图表审查报告已完成诱导阶段的 TRD 患者重复氯胺酮输注的神经认知效果</li>
+</ol>
+</li>
+<li><ol start="2">
+<li>检查基线认知之间是否存在关联 以及反复输注氯胺酮诱导的抗抑郁作用。</li>
+</ol>
+</li>
 </ul>
 <h2 id="方法-1"><a href="#方法-1" class="headerlink" title="方法"></a>方法</h2><h3 id="临床程序"><a href="#临床程序" class="headerlink" title="临床程序"></a>临床程序</h3><p>DSM-5 诊断标准用于定义 MDD 患者。 氯胺酮治疗适用于患有严重难治性 MDD 的患者，这些患者至少两次或多次以足够的剂量进行抗抑郁治疗失败，而有精神病史、当前药物滥用障碍或未受控制的内科疾病的患者不符合氯胺酮治疗的条件 治疗。 经过精神科咨询和医学评估后，适合接受氯胺酮治疗的患者审查并签署了氯胺酮治疗同意书，强调氯胺酮未经美国 FDA 批准用于任何精神科适应症，并且除了用于治疗抑郁症外，还提供了标签外的氯胺酮治疗。 潜在的风险和好处。 每次就诊时，一名精神科医生、一名护士和一名麻醉师根据需要对患者进行评估和监测。</p>
 <p>抑郁症状严重程度采用 16 项抑郁症状快速清查自我报告量表 (QIDS-SR16) 进行评估，评分范围为 0 至 27，其中 0 代表完全没有抑郁症状，27 代表最严重 症状。 Te QIDS-SR16 在第一次治疗前进行，随后的每次就诊和数据均输入研究电子数据采集 (REDCap) 系统。</p>
 <p>认知能力通过蒙特利尔认知评估（MoCA）进行评估。 Te 30 item MoCA 是一种针对认知障碍的简短认知筛查工具，被认为是认知功能的敏感测量方法，可以捕获重复给药后认知能力的下降。 Te MoCA 的评分范围为 1 至 30，MoCA 分数越高表明认知功能越好； MoCA 评分&lt;26 表明认知功能受损。 Te MoCA 包括六个认知领域，包括视觉空间能力； 语言; 综合注意力、集中力和工作记忆； 执行功能; 短期记忆回忆； 以及对时间和地点的定位，尽管随后达成的共识是总分最有意义。 为了避免学习效果，临床医生在整个氯胺酮诱导阶段治疗期间仅进行两次MoCA测试：第一次是在第一次氯胺酮治疗之前作为基线，第二次是在诱导阶段的最后一次治疗时，通常进行两次测试4 – 相隔 5 周。 此外，在三个不同版本（版本7.1、7.2、7.3）中随机使用了两个不同版本的MoCA测试，以进一步阻止由于学习效应而产生更好的性能。 研究表明，MoCA 的所有三个版本在很大程度上是等效的，并且重测可靠性表明该分数适合监测认知随时间的变化。 MoCA 分数被输入 REDcap 系统。</p>
-<p>符合氯胺酮输注资格的参与者接受了急性诱导课程，其中包括每周两次输注 8-10 次，持续 4-5 周。 大多数参与者接受的第一剂量为 0.5 毫克/公斤氯胺酮，剂量可能会增加至 1.0 毫克/公斤，具体取决于患者对指数剂量的耐受性和患者的反应。 在剂量策略方面，目前尚无针对TRD的静脉注射氯胺酮的一致且最佳的剂量。 然而，比较不同剂量氯胺酮的小型随机试验表明，一般情况下，首选剂量可能是 0.5 毫克/公斤体重。 然而，剂量调整可能适合特定患者。 高达 1 mg/kg 的剂量可能适合对 0.5 mg/kg 无反应的患者。 就频率而言，在大多数随机试验中，该药物仅使用一次，并且效果在接下来的一周内似乎减弱。 我们一直采用每周两次的给药方案，这与一项研究的结果一致，该研究表明每周两次或每周三次注射氯胺酮长达六周可改善抑郁症，两种给药频率相当。 所有输注均在 40-45 分钟内进行，治疗后参与者在诊所接受长达两个小时的监测。</p>
+<p>符合氯胺酮输注资格的参与者接受了急性诱导课程，其中包括每周两次输注 8-10 次，持续 4-5 周。 大多数参与者接受的第一剂量为 0.5 毫克&#x2F;公斤氯胺酮，剂量可能会增加至 1.0 毫克&#x2F;公斤，具体取决于患者对指数剂量的耐受性和患者的反应。 在剂量策略方面，目前尚无针对TRD的静脉注射氯胺酮的一致且最佳的剂量。 然而，比较不同剂量氯胺酮的小型随机试验表明，一般情况下，首选剂量可能是 0.5 毫克&#x2F;公斤体重。 然而，剂量调整可能适合特定患者。 高达 1 mg&#x2F;kg 的剂量可能适合对 0.5 mg&#x2F;kg 无反应的患者。 就频率而言，在大多数随机试验中，该药物仅使用一次，并且效果在接下来的一周内似乎减弱。 我们一直采用每周两次的给药方案，这与一项研究的结果一致，该研究表明每周两次或每周三次注射氯胺酮长达六周可改善抑郁症，两种给药频率相当。 所有输注均在 40-45 分钟内进行，治疗后参与者在诊所接受长达两个小时的监测。</p>
 <p>在治疗期间，其他药物和心理治疗作为常规治疗方案的一部分继续进行。 在此过程中，在输注过程中出现短暂分离症状或焦虑的患者可以接受静脉输注或口服 1 毫克劳拉西泮，以提高输注的耐受性。 出现恶心的患者可以接受静脉注射或口服昂丹司琼治疗。 在输注期间和输注后 30 分钟内定期（5 分钟、然后 10 分钟、然后每 15 分钟）监测血压、心率、氧饱和度和呼吸频率，并根据临床情况制定额外监测的应急计划。 临床上血压显着升高的患者可以接受静脉注射或口服拉贝洛尔。 出院准备的标准包括恢复到基线精神状态、不存在步态障碍和恶心以及血压正常。 任何给药都要求患者出院后由成人陪同护理，给药后晚上直到第二天才允许开车。</p>
 <h3 id="统计分析"><a href="#统计分析" class="headerlink" title="统计分析"></a>统计分析</h3><p>在本报告中，纳入了2018年7月至2021年5月开始氯胺酮治疗的TRD患者。 这项回顾性数据分析得到了麻省布里格姆总医院机构审查委员会 (IRB) 的批准。 如果患者完成了诱导治疗阶段（8-10 个疗程）并完成了在第一次治疗和最后一次治疗之前测量的 MoCA 和 QIDSSR16 问卷，则患者将被纳入最终分析。 MoCA 和 QIDS-SR16 的数据是从 REDcap 系统捕获的。 临床和人口统计特征的数据是从电子病历系统之一的EPIC中的原始临床会诊记录和每个评估记录中提取的。</p>
-<p>使用双尾配对 t 检验来比较基线和治疗后指标评分的变化。 使用逻辑回归分析来确定MoCA测量的初始认知评分是否可以预测抗抑郁反应，该反应是通过重复氯胺酮静脉输注在基线和治疗后之间QIDS-SR16的减少来测量的。 使用以下公式计算QIDS-SR16的减少百分比：{(基线QIDS-SR16-治疗后QIDS-SR16)/治疗后QIDS-SR16} * 100。 所有分析均使用 IBM SPSS 21 版进行，p 值 &lt;0.05 被认为具有统计显着性。</p>
+<p>使用双尾配对 t 检验来比较基线和治疗后指标评分的变化。 使用逻辑回归分析来确定MoCA测量的初始认知评分是否可以预测抗抑郁反应，该反应是通过重复氯胺酮静脉输注在基线和治疗后之间QIDS-SR16的减少来测量的。 使用以下公式计算QIDS-SR16的减少百分比：{(基线QIDS-SR16-治疗后QIDS-SR16)&#x2F;治疗后QIDS-SR16} * 100。 所有分析均使用 IBM SPSS 21 版进行，p 值 &lt;0.05 被认为具有统计显着性。</p>
 <h2 id="结果-1"><a href="#结果-1" class="headerlink" title="结果"></a>结果</h2><h3 id="患者的临床和人口统计特征"><a href="#患者的临床和人口统计特征" class="headerlink" title="患者的临床和人口统计特征"></a>患者的临床和人口统计特征</h3><p>从2018年7月到2021年5月，70名患者完成了8-10次静脉注射氯胺酮治疗的诱导阶段。 在这些患者中，22 名患者在第一次和最后一次治疗前完成了 QIDS-SR16 测量的抑郁症状和 MoCA 测量的神经认知功能。 下面总结的表 1 列出了这些 TRD 患者的人口统计特征。</p>
 <p>剩下的 22 名参与者样本中大约 64% 是女性，平均年龄为 37.86 岁。 这些参与者中分别有 86.36% 和 2% 是白人和亚洲人，而本研究中没有非裔美国人或西班牙裔患者。 这可能反映了由于社会经济不平等而导致的精神卫生保健方面的种族差异。 所有参与者均被诊断患有 TRD，这些参与者最常见的精神合并症是焦虑，其次是创伤后应激障碍 (PTSD)、多动症 (ADHD) 和强迫症 (OCD)。 所有参与者除了接受氯胺酮输注外，还服用抗抑郁药。 36% 和 31% 的患者之前也分别接受过 ECT 和 TMS 治疗。</p>
-<h3 id="MoCA-测量的重复氯胺酮输注对认知的影响"><a href="#MoCA-测量的重复氯胺酮输注对认知的影响" class="headerlink" title="MoCA 测量的重复氯胺酮输注对认知的影响"></a>MoCA 测量的重复氯胺酮输注对认知的影响</h3><p>所有患者均接受第一剂量的氯胺酮静脉输注，剂量为 0.5 mg/kg，剂量可能增加至 1.0 mg/kg，具体取决于患者对指数剂量的耐受性和患者的反应。 这 22 名患者最后一次治疗时的氯胺酮平均剂量为 0.67 毫克/公斤，标准误差为 0.03。</p>
+<h3 id="MoCA-测量的重复氯胺酮输注对认知的影响"><a href="#MoCA-测量的重复氯胺酮输注对认知的影响" class="headerlink" title="MoCA 测量的重复氯胺酮输注对认知的影响"></a>MoCA 测量的重复氯胺酮输注对认知的影响</h3><p>所有患者均接受第一剂量的氯胺酮静脉输注，剂量为 0.5 mg&#x2F;kg，剂量可能增加至 1.0 mg&#x2F;kg，具体取决于患者对指数剂量的耐受性和患者的反应。 这 22 名患者最后一次治疗时的氯胺酮平均剂量为 0.67 毫克&#x2F;公斤，标准误差为 0.03。</p>
 <p>如图 1 所示，基线时的平均 MoCA 评分为 26.77 分（满分 30 分）。最后一次治疗时测量的平均 MoCA 评分为 26.68 分（满分 30 分）。基线认知与重复静脉注射氯胺酮输注后的认知之间没有显着差异（ P&gt;0.05）。</p>
 <h3 id="通过-QIDS-SR16-测量重复氯胺酮输注对抑郁症的影响"><a href="#通过-QIDS-SR16-测量重复氯胺酮输注对抑郁症的影响" class="headerlink" title="通过 QIDS-SR16 测量重复氯胺酮输注对抑郁症的影响"></a>通过 QIDS-SR16 测量重复氯胺酮输注对抑郁症的影响</h3><p>如图 2 所示，重复氯胺酮输注后完成诱导期的患者通过 QIDS-SR16 测量发现抑郁症有显着改善。 在氯胺酮治疗之前，平均QIDS-SR16为16.77，表明患有严重抑郁症。 重复氯胺酮静脉输注后，平均QIDS-SR16为8.86，表明轻度抑郁。 与基线 QIDS-SR16 相比，最后一次治疗时测量的 QIDS-SR16 显着降低 (47.17%)（双尾配对 t 检验 P&lt;0.001）。 在这 22 名患者中，有 6 名患者的 QIDS-SR16 评分在 1-5 之间，表明没有抑郁症。</p>
-<h3 id="MoCA-测量的基线认知可预测-QIDS-SR16-测量的氯胺酮的抗抑郁反应"><a href="#MoCA-测量的基线认知可预测-QIDS-SR16-测量的氯胺酮的抗抑郁反应" class="headerlink" title="MoCA 测量的基线认知可预测 QIDS-SR16 测量的氯胺酮的抗抑郁反应"></a>MoCA 测量的基线认知可预测 QIDS-SR16 测量的氯胺酮的抗抑郁反应</h3><p>使用线性回归模型分析重复氯胺酮输注治疗后基线认知与抗抑郁反应之间的相关性。 如表 2 A 和 B 所示，整体回归具有统计学意义，R2=0.206，F (1, 20)=5.176，P=0.034&lt;0.05。 结果发现，基线 MOCA 显着预测了重复氯胺酮输注的抗抑郁反应，通过 QIDS-SR16 相对于基线的减少来测量。 正相关效应中等，Pearson 相关系数为 0.453。</p>
-<p><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309092054666.png" alt="" loading='lazy'></p>
+<h3 id="MoCA-测量的基线认知可预测-QIDS-SR16-测量的氯胺酮的抗抑郁反应"><a href="#MoCA-测量的基线认知可预测-QIDS-SR16-测量的氯胺酮的抗抑郁反应" class="headerlink" title="MoCA 测量的基线认知可预测 QIDS-SR16 测量的氯胺酮的抗抑郁反应"></a>MoCA 测量的基线认知可预测 QIDS-SR16 测量的氯胺酮的抗抑郁反应</h3><p>使用线性回归模型分析重复氯胺酮输注治疗后基线认知与抗抑郁反应之间的相关性。 如表 2 A 和 B 所示，整体回归具有统计学意义，R2&#x3D;0.206，F (1, 20)&#x3D;5.176，P&#x3D;0.034&lt;0.05。 结果发现，基线 MOCA 显着预测了重复氯胺酮输注的抗抑郁反应，通过 QIDS-SR16 相对于基线的减少来测量。 正相关效应中等，Pearson 相关系数为 0.453。</p>
+<p><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309092054666.png" loading='lazy'></p>
 <p>表 1 这些患者的临床和人口特征</p>
-<p><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309092055833.png" alt="" loading='lazy'></p>
+<p><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309092055833.png" loading='lazy'></p>
 <p>图 1 重复注射氯胺酮对认知的影响。 数据表示为平均值+S.E.M。 基线认知与重复静脉注射氯胺酮后认知之间没有显着差异：P&gt;0.05，（双尾配对t检验）</p>
-<p><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309092055124.png" alt="" loading='lazy'></p>
-<p>图 2 反复输注氯胺酮对抑郁症的影响。 数据表示为平均值+S.E.M。 差异显着性：<em>*</em> P&lt;0.001，（双尾配对t检验）</p>
-<h2 id="讨论"><a href="#讨论" class="headerlink" title="讨论"></a>讨论</h2><p>我们首先在我们的诊所检查了按递增剂量方案重复输注 8-10 次氯胺酮的抗抑郁效果。 这项研究的结果表明，完成诱导阶段的 TRD 患者的抑郁症表现出显着改善，与基线相比，他们的 QIDS-SR16 评分降低了 47.2%。 这些结果与在类似临床环境中对非随机患者进行的其他氯胺酮研究一致。 这些研究表明，6-9 次输注或 4 次输注方案（0.5 mg/kg 重复静脉注射氯胺酮治疗）的缓解率为 45-50%。 在大多数随机对照试验中，静脉注射氯胺酮第一天的反应率为 30% 至 70%。</p>
-<p><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309092058626.png" alt="" loading='lazy'></p>
+<p><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309092055124.png" loading='lazy'></p>
+<p>图 2 反复输注氯胺酮对抑郁症的影响。 数据表示为平均值+S.E.M。 差异显着性：*** P&lt;0.001，（双尾配对t检验）</p>
+<h2 id="讨论"><a href="#讨论" class="headerlink" title="讨论"></a>讨论</h2><p>我们首先在我们的诊所检查了按递增剂量方案重复输注 8-10 次氯胺酮的抗抑郁效果。 这项研究的结果表明，完成诱导阶段的 TRD 患者的抑郁症表现出显着改善，与基线相比，他们的 QIDS-SR16 评分降低了 47.2%。 这些结果与在类似临床环境中对非随机患者进行的其他氯胺酮研究一致。 这些研究表明，6-9 次输注或 4 次输注方案（0.5 mg&#x2F;kg 重复静脉注射氯胺酮治疗）的缓解率为 45-50%。 在大多数随机对照试验中，静脉注射氯胺酮第一天的反应率为 30% 至 70%。</p>
+<p><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309092058626.png" loading='lazy'></p>
 <p>表 2 A 和 B 基线 MoCA 评分和 QIDS-SR16 较基线降低的线性回归分析</p>
 <p>其次，我们检查了重复递增剂量的氯胺酮静脉注射治疗对认知功能的影响。 据我们所知，这是少数研究重复递增剂量的氯胺酮静脉注射治疗对 TRD 患者认知功能的影响，并在临床实践中比较基线认知功能与抗抑郁药物反应的关系的研究之一 。</p>
-<p>对认知障碍的恐惧可能是临床实践中重复氯胺酮治疗的主要障碍。 研究表明，氯胺酮的累积剂量会导致神经认知障碍、海马功能下降和 BDNF，这表明氯胺酮对认知存在潜在的剂量、频率和持续时间依赖性影响。 较高剂量、较高频率或较长持续时间的氯胺酮可能会导致更严重的神经认知问题。 在我们的临床实践中，我们已经证明，按递增剂量方案重复氯胺酮静脉注射治疗 8-10 次输注不会损害认知能力。 输注后和基线之间 MoCA 评分没有显着变化。 之前的研究表明，单次 0.5 mg/kg 氯胺酮输注可改善通过进行/不进行任务测量的特定认知能力，而六次 0.5 mg/kg 氯胺酮输注可改善语言学习和处理速度，我们做到了 根据 MoCA 的测量，没有发现重复的氯胺酮治疗可以改善认知功能。 这种差异的可能解释可能是由于不同的给药方案和不同的认知测试。 在我们的临床程序中，氯胺酮的起始剂量为 0.5 毫克/公斤，根据患者对指标剂量的耐受性和患者的反应，剂量可能增加至 1.0 毫克/公斤。 此外，我们在 8-12 个会话后进行 MoCA 测试，而不是单个会话或六个会话。 最后，MoCA 测试在敏感性方面可能与其他认知测试有所不同。</p>
+<p>对认知障碍的恐惧可能是临床实践中重复氯胺酮治疗的主要障碍。 研究表明，氯胺酮的累积剂量会导致神经认知障碍、海马功能下降和 BDNF，这表明氯胺酮对认知存在潜在的剂量、频率和持续时间依赖性影响。 较高剂量、较高频率或较长持续时间的氯胺酮可能会导致更严重的神经认知问题。 在我们的临床实践中，我们已经证明，按递增剂量方案重复氯胺酮静脉注射治疗 8-10 次输注不会损害认知能力。 输注后和基线之间 MoCA 评分没有显着变化。 之前的研究表明，单次 0.5 mg&#x2F;kg 氯胺酮输注可改善通过进行&#x2F;不进行任务测量的特定认知能力，而六次 0.5 mg&#x2F;kg 氯胺酮输注可改善语言学习和处理速度，我们做到了 根据 MoCA 的测量，没有发现重复的氯胺酮治疗可以改善认知功能。 这种差异的可能解释可能是由于不同的给药方案和不同的认知测试。 在我们的临床程序中，氯胺酮的起始剂量为 0.5 毫克&#x2F;公斤，根据患者对指标剂量的耐受性和患者的反应，剂量可能增加至 1.0 毫克&#x2F;公斤。 此外，我们在 8-12 个会话后进行 MoCA 测试，而不是单个会话或六个会话。 最后，MoCA 测试在敏感性方面可能与其他认知测试有所不同。</p>
 <p>关于基线认知功能与重复静脉氯胺酮输注治疗的抗抑郁反应之间的关系，我们发现 MoCA 测量的基线认知与 QIDS-SR16 减少测量的抗抑郁反应呈正相关。 基线 MoCA 评分越高，抗抑郁效果越好。 尽管 Bönke 小组的研究表明基线认知表现与症状严重程度的变化之间没有显着相关性，但我们的研究结果与基线视觉学习能力较好的个体可能在六次氯胺酮输注后获得抗抑郁反应的发现是一致的。</p>
-<p>这项研究有几个局限性。 首先，由于这是一项回顾性图表审查，因此对患者进行自然随访，没有随机分组，也没有良好的对照组。 他们可以根据治疗精神病医生的建议继续或改变抗抑郁药物和心理治疗方案。 不能排除自然变化或其他治疗（包括抗抑郁药物和心理治疗的变化）造成的潜在混杂效应。 其次，在我们的临床实践中，没有固定的给药方案。 我们选择静脉注射氯胺酮的第一剂量为 0.5 毫克/公斤，根据反应和耐受性，可能会逐渐增加剂量至 1.0 毫克/公斤。 入门阶段的课程时间范围为 8 至 10 次，大多数为 8 次。 第三，在我们的样本中观察到的高退出率可能受到氯胺酮输注成本的影响，因为大多数保险公司目前不承保这种治疗。 由于难以预测的繁忙日程，超过 50% 完成诱导阶段的患者要么拒绝完成治疗后 MoCA 评估，要么没有接受工作人员的评估。</p>
+<p>这项研究有几个局限性。 首先，由于这是一项回顾性图表审查，因此对患者进行自然随访，没有随机分组，也没有良好的对照组。 他们可以根据治疗精神病医生的建议继续或改变抗抑郁药物和心理治疗方案。 不能排除自然变化或其他治疗（包括抗抑郁药物和心理治疗的变化）造成的潜在混杂效应。 其次，在我们的临床实践中，没有固定的给药方案。 我们选择静脉注射氯胺酮的第一剂量为 0.5 毫克&#x2F;公斤，根据反应和耐受性，可能会逐渐增加剂量至 1.0 毫克&#x2F;公斤。 入门阶段的课程时间范围为 8 至 10 次，大多数为 8 次。 第三，在我们的样本中观察到的高退出率可能受到氯胺酮输注成本的影响，因为大多数保险公司目前不承保这种治疗。 由于难以预测的繁忙日程，超过 50% 完成诱导阶段的患者要么拒绝完成治疗后 MoCA 评估，要么没有接受工作人员的评估。</p>
 <h2 id="结论-1"><a href="#结论-1" class="headerlink" title="结论"></a>结论</h2><p>总之，在 TRD 患者的自然样本中，重复氯胺酮静脉输注可显着改善抑郁症，抑郁症状减轻 47.2%。 按递增剂量方案重复氯胺酮静脉注射 8-10 次输注不会损害认知能力。 基线认知与重复静脉注射氯胺酮治疗的抗抑郁反应之间存在中度关联。 较高的基线 MoCA 评分可能预示着更好的抗抑郁效果。</p>
 <h1 id="References："><a href="#References：" class="headerlink" title="References："></a>References：</h1><ol>
 <li>Novel Pharmacological Approaches to the Treatment of Depression： <a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/35207483/">https://pubmed.ncbi.nlm.nih.gov/35207483/</a></li>
@@ -375,7 +475,7 @@ btf.addGlobalFn('pjaxComplete', () => {
 <li>Selective Serotonin Reuptake Inhibitors ：<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/30838457/">https://pubmed.ncbi.nlm.nih.gov/30838457/</a></li>
 <li>Selective serotonin reuptake inhibitor exposure ：<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/23796482/">https://pubmed.ncbi.nlm.nih.gov/23796482/</a></li>
 <li>The interaction between gamma-aminobutyric acid and other related neurotransmitters in depression ：<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/25219270/">https://pubmed.ncbi.nlm.nih.gov/25219270/</a></li>
-<li>GABA and mood disorders: a brief review and hypothesis ：[<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/8550953/](https://pubmed.ncbi.nlm.nih.gov/8550953/">https://pubmed.ncbi.nlm.nih.gov/8550953/](https://pubmed.ncbi.nlm.nih.gov/8550953/</a></li>
+<li>GABA and mood disorders: a brief review and hypothesis ：[<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/8550953/]">https://pubmed.ncbi.nlm.nih.gov/8550953/]</a>(<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/8550953/">https://pubmed.ncbi.nlm.nih.gov/8550953/</a></li>
 <li>The GABAergic deficit hypothesis of major depressive disorder ：<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/21079608/">https://pubmed.ncbi.nlm.nih.gov/21079608/</a></li>
 <li>What Does Gamma Aminobutyric Acid (GABA) Do? : <a target="_blank" rel="noopener" href="https://www.healthline.com/health/gamma-aminobutyric-acid">https://www.healthline.com/health/gamma-aminobutyric-acid</a></li>
 <li>Brexanolone: A Novel Drug for the Treatment of Postpartum Depression ：<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/33302791/">https://pubmed.ncbi.nlm.nih.gov/33302791/</a></li>
@@ -467,7 +567,7 @@ btf.addGlobalFn('pjaxComplete', () => {
 <li>The relationship between the nucleolus and cancer: Current evidence and emerging paradigms：<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/26721423/">https://pubmed.ncbi.nlm.nih.gov/26721423/</a></li>
 <li>Targeting the nucleolus as a therapeutic strategy in human disease：<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/36229381/">https://pubmed.ncbi.nlm.nih.gov/36229381/</a></li>
 <li>Single Dose of Synthetic ‘Magic Mushroom’ Psilocybin Eases Severe Depression：<a target="_blank" rel="noopener" href="https://www.healthline.com/health-news/single-dose-of-synthetic-magic-mushroom-psilocybin-eases-severe-depression">https://www.healthline.com/health-news/single-dose-of-synthetic-magic-mushroom-psilocybin-eases-severe-depression</a></li>
-<li>Psilocybin—summary of knowledge and new perspectives：<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/24444771/">https://pubmed.ncbi.nlm.nih.gov/24444771/</a></li>
+<li>Psilocybin–summary of knowledge and new perspectives：<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/24444771/">https://pubmed.ncbi.nlm.nih.gov/24444771/</a></li>
 <li>Preclinical perspectives on the mechanisms underlying the therapeutic actions of psilocybin in psychiatric disorders：<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/36921889/">https://pubmed.ncbi.nlm.nih.gov/36921889/</a></li>
 <li>Could Magic Mushrooms Ever Replace Today’s Antidepressants?：<a target="_blank" rel="noopener" href="https://www.healthline.com/health-news/could-magic-mushrooms-ever-replace-ssris">https://www.healthline.com/health-news/could-magic-mushrooms-ever-replace-ssris</a></li>
 <li>Psilocybin Efficacy and Mechanisms of Action in Major Depressive Disorder: a Review：<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/35953638/">https://pubmed.ncbi.nlm.nih.gov/35953638/</a></li>
@@ -477,10 +577,10 @@ btf.addGlobalFn('pjaxComplete', () => {
 <li>What Are Excitatory Neurotransmitters?：<a target="_blank" rel="noopener" href="https://www.healthline.com/health/excitatory-neurotransmitters">https://www.healthline.com/health/excitatory-neurotransmitters</a></li>
 <li>Neurotransmitters-Key Factors in Neurological and Neurodegenerative Disorders of the Central Nervous System：<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/35682631/">https://pubmed.ncbi.nlm.nih.gov/35682631/</a></li>
 <li>Neurotransmitter systems in the etiology of major neurological disorders: Emerging insights and therapeutic implications：<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/37385351/">https://pubmed.ncbi.nlm.nih.gov/37385351/</a></li>
-<li>mGlu2/3 receptor as a novel target for rapid acting antidepressants：<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/32616210/">https://pubmed.ncbi.nlm.nih.gov/32616210/</a></li>
-<li>Evaluation of the Safety, Tolerability, and Pharmacokinetic Profiles of TP0473292 (TS-161), A Prodrug of a Novel Orthosteric mGlu2/3 Receptor Antagonist TP0178894, in Healthy Subjects and Its Antidepressant-Like Effects in Rodents：<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/34534292/">https://pubmed.ncbi.nlm.nih.gov/34534292/</a></li>
+<li>mGlu2&#x2F;3 receptor as a novel target for rapid acting antidepressants：<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/32616210/">https://pubmed.ncbi.nlm.nih.gov/32616210/</a></li>
+<li>Evaluation of the Safety, Tolerability, and Pharmacokinetic Profiles of TP0473292 (TS-161), A Prodrug of a Novel Orthosteric mGlu2&#x2F;3 Receptor Antagonist TP0178894, in Healthy Subjects and Its Antidepressant-Like Effects in Rodents：<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/34534292/">https://pubmed.ncbi.nlm.nih.gov/34534292/</a></li>
 <li>Developmental expression of mGlu2 and mGlu3 in the mouse brain：<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/27818290/">https://pubmed.ncbi.nlm.nih.gov/27818290/</a></li>
-<li>mGlu2 metabotropic glutamate receptors restrain inflammatory pain and mediate the analgesic activity of dual mGlu2/mGlu3 receptor agonists：<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/21235748/">https://pubmed.ncbi.nlm.nih.gov/21235748/</a></li>
+<li>mGlu2 metabotropic glutamate receptors restrain inflammatory pain and mediate the analgesic activity of dual mGlu2&#x2F;mGlu3 receptor agonists：<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/21235748/">https://pubmed.ncbi.nlm.nih.gov/21235748/</a></li>
 <li>Facilitation of task performance and removal of the effects of sleep deprivation by an ampakine (CX717) in nonhuman primates：<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/16104830/">https://pubmed.ncbi.nlm.nih.gov/16104830/</a></li>
 <li>Effects of chronic systemic low-impact ampakine treatment on neurotrophin expression in rat brain：<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/29886374/">https://pubmed.ncbi.nlm.nih.gov/29886374/</a></li>
 <li>Metabotropic glutamate receptors in the control of mood disorders；<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/17430147/">https://pubmed.ncbi.nlm.nih.gov/17430147/</a></li>
@@ -492,7 +592,7 @@ btf.addGlobalFn('pjaxComplete', () => {
 <li>Specificity models in MAPK cascade signaling：<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/37157227/">https://pubmed.ncbi.nlm.nih.gov/37157227/</a></li>
 <li>Components and mechanisms of regulation of gene expression：<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/20827583/">https://pubmed.ncbi.nlm.nih.gov/20827583/</a></li>
 <li>Introduction to the Gene Expression Analysis：<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/27300529/">https://pubmed.ncbi.nlm.nih.gov/27300529/</a></li>
-<li>A question of balance—positive versus negative allosteric modulation of GABA(A) receptor subtypes as a driver of analgesic efficacy in rat models of inflammatory and neuropathic pain：<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/21439986/">https://pubmed.ncbi.nlm.nih.gov/21439986/</a></li>
+<li>A question of balance–positive versus negative allosteric modulation of GABA(A) receptor subtypes as a driver of analgesic efficacy in rat models of inflammatory and neuropathic pain：<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/21439986/">https://pubmed.ncbi.nlm.nih.gov/21439986/</a></li>
 <li>The anti-epileptic drug levetiracetam reverses the inhibition by negative allosteric modulators of neuronal GABA- and glycine-gated currents：<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/12086975/">https://pubmed.ncbi.nlm.nih.gov/12086975/</a></li>
 <li>Rapid Antidepressant Action and Restoration of Excitatory Synaptic Strength After Chronic Stress by Negative Modulators of Alpha5-Containing GABAA Receptors：<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/25900119/">https://pubmed.ncbi.nlm.nih.gov/25900119/</a></li>
 <li>Convergent Mechanisms Underlying Rapid Antidepressant Action：<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/29516301/">https://pubmed.ncbi.nlm.nih.gov/29516301/</a></li>
@@ -506,29 +606,346 @@ btf.addGlobalFn('pjaxComplete', () => {
 <li>An organizational analysis of the neurons forming the descending cortico-hypothalamic pathways：<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/2284020/">https://pubmed.ncbi.nlm.nih.gov/2284020/</a></li>
 <li>Neurocognitive effects of repeated ketamine infusion treatments in patients with treatment resistant depression: a retrospective chart review：<a target="_blank" rel="noopener" href="https://bmcpsychiatry.biomedcentral.com/articles/10.1186/s12888-022-03789-3">https://bmcpsychiatry.biomedcentral.com/articles/10.1186/s12888-022-03789-3</a></li>
 </ol>
-</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://yuzhang.wang">YuZhangWang</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://yuzhang.wang/136-rapid-treatment-depression/">https://yuzhang.wang/136-rapid-treatment-depression/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://yuzhang.wang" target="_blank">YuZhangWang的领域</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E5%BF%AB%E9%80%9F%E6%8A%97%E6%8A%91%E9%83%81/">快速抗抑郁</a><a class="post-meta__tags" href="/tags/Brexanolone/">Brexanolone</a><a class="post-meta__tags" href="/tags/Esketamine/">Esketamine</a><a class="post-meta__tags" href="/tags/Psilocybin/">Psilocybin</a><a class="post-meta__tags" href="/tags/mGlu2-3%E5%8F%97%E4%BD%93%E6%8B%AE%E6%8A%97%E5%89%82/">mGlu2/3受体拮抗剂</a><a class="post-meta__tags" href="/tags/AMPA%E5%8F%97%E4%BD%93%E5%A2%9E%E6%95%88%E5%89%82/">AMPA受体增效剂</a><a class="post-meta__tags" href="/tags/GLYX-13-Rapastinel/">GLYX-13(Rapastinel)</a><a class="post-meta__tags" href="/tags/Scopolamin/">Scopolamin</a><a class="post-meta__tags" href="/tags/TAK-653/">TAK-653</a><a class="post-meta__tags" href="/tags/Sertraline/">Sertraline</a><a class="post-meta__tags" href="/tags/Arketamin/">Arketamin</a><a class="post-meta__tags" href="/tags/GABA%E8%B4%9F%E6%80%A7%E5%8F%98%E6%9E%84%E8%B0%83%E8%8A%82%E5%89%82/">GABA负性变构调节剂</a></div><div class="post-share"><div class="social-share" data-image="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202308291821814.png" data-sites="wechat,qq,weibo"></div><link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195242695.jpg" target="_blank"><img class="post-qr-code-img" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195242695.jpg" alt="支付宝"/ loading='lazy'></a><div class="post-qr-code-desc">支付宝</div></li><li class="reward-item"><a href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195556282.png" target="_blank"><img class="post-qr-code-img" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195556282.png" alt="微信"/ loading='lazy'></a><div class="post-qr-code-desc">微信</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/137-etiopathogenesis/" title="关于抑郁症可能的发病机制调查研究"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202308291824027.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post" loading='lazy'><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">关于抑郁症可能的发病机制调查研究</div></div><div class="info-2"><div class="info-item-1">上一篇关于快速抗抑郁的药物研究进展中，一共引用了138篇期刊，总字数飙升到了1w5k多字，其实正文内容还好，占了大篇幅的，是那些专有名词的解释说明，每一段中不懂的内容都得找论文，尝试理解，这个是什么东西，在哪，怎么作用的，然后将解释和引用都写下来了。那么既然这篇博客的标题已经确定了，是讨论抑郁症的发病机制，那么我就不需要再长篇大论了，而是根据几个方面，进行调查研究即可，话不多说，让我们开始吧。 摘要抑郁症的发病机制可能涉及多个因素：  神经递质的改变：抑郁症患者的生物胺类神经递质（如儿茶酚胺和5-羟色胺）的代谢可能发生改变，这可能与自主神经系统的调节失衡有关[1]。  能量代谢紊乱：一些研究发现，抑郁症患者的能量代谢可能受到影响，例如三羧酸循环（TCA）显著降低，而糖异生途径异常增加。这可能与线粒体功能障碍有关，影响了能量代谢的底物供应。  大脑结构的改变：抑郁症可能导致大脑的一些结构性改变，包括炎症和萎缩。这些改变可能影响到情绪的感知和调节[2]。  肠道菌群的改变：肠道菌群的代谢产物可能影响抑郁症的发生，这些产物具有神经活性和免疫调节性质 [3]。  奖赏回路的改变：抑郁症患...</div></div></div></a><a class="pagination-related" href="/133-best-template/" title="你应该为自己创建一个Github仓库模板"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309012124695.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post" loading='lazy'><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">你应该为自己创建一个Github仓库模板</div></div><div class="info-2"><div class="info-item-1">这个Github仓库模板的内容不多，我有两种介绍方法，一种是一个一个文件，一行一行说过来，另一种是根据所有的功能介绍，在这里我选择从最上面文件夹的最上面的文件的最上面的内容来慢慢讲起来，内容可能有所跳跃，需要注意一下，那让我们开始吧  首先要说明的是，本仓库是这个Best-README-Template仓库的Fork版本，笔者对其中的内容进行汉化，并且根据笔者的个人喜好进行添加和删除内容，十分的主观，并不适合所有需要模板的开发者  先让我们看一下整个仓库包含哪些内容，从而进行一个的了解  .github.github提供了一个中心化的位置，用于存放与代码仓库相关的配置、模板和指南等内容，以下列举几种常见的用途：  Workflows（工作流程）：可以在 .github/workflows 文件夹中创建 GitHub Actions 工作流程文件。这些工作流程文件可以定义自动化任务，例如构建、测试、部署等，并与代码仓库的各种事件（例如推送、拉取请求等）关联  Issue 和 Pull Request 模板：在 .github/ISSUE_TEMPLATE 和 .github/PUL...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/138-prohibited-drugs/" title="关于麻醉药及违禁药在抑郁症快速起效领域应用情况的调查研究"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309071148969.png" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2023-09-12</div><div class="info-item-2">关于麻醉药及违禁药在抑郁症快速起效领域应用情况的调查研究</div></div><div class="info-2"><div class="info-item-1">在关于快速抗抑郁的药物研究进展这一篇博客中，我们对快速抗抑郁药物的发展进行了一定的调查研究，在本篇博客中，我们将对快速抗抑郁药物中的麻醉药及违禁药再进行深入探讨，以拓展我们在快速抗抑郁药物领域的视野。  本篇博客涉及的药物，均为用于医学研究，不做其他用途，并且均可在PubMed查到相关文献信息  摘要一些麻醉药已经显示出对抗抑郁症有潜在的效果。氯胺酮是最为人所知的一种，它具有急性、短暂的抗抑郁和抗自杀效果[1]。此外，一氧化二氮也显示出了抗抑郁效果 [1]。异氟醚和丙泊酚也有可能具有抗抑郁效果，但需要进一步研究[1]。 根据最新的研究，一些违禁药物，如麦角酸二乙胺(LSD)、骄子眼碱(Psilocybin)和死藤水(Ayahuasca)显示出快速抗抑郁的潜力。 下面让我们对麻醉药物以及违禁药物在抑郁症快速起效领域应用情况进行详细说明解释。 麻醉药物Arketamine在之前的关于快速抗抑郁的药物研究进展一文中，我们对氯胺酮(Arketamine)进行了一定的调查研究，这次我们再深入了解一下详细内容。美国食品药品监督管理局（FDA）批准了一种氯胺酮的鼻喷剂用于治疗抗药性抑郁症，这次...</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="giscus-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202210171416164.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/ loading='lazy'></div><div class="author-info-name">YuZhangWang</div><div class="author-info-description">PLUSULTRA!</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">169</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">324</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://yuzhang-wang.translate.goog/?_x_tr_sl=zh-CN&amp;_x_tr_tl=en&amp;_x_tr_hl=zh-CN&amp;_x_tr_pto=wapp"><i class="fa-solid fa-earth-americas"></i><span>English Version Blog</span></a><div class="card-info-social-icons"><a class="social-icon" href="mailto:YuZhangWang233@163.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a><a class="social-icon" href="https://github.com/YuZhangWang" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="https://space.bilibili.com/19474542" target="_blank" title="bilibili"><i class="fab fa-bilibili" style="color: #FB7299;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/mmqrcode1615295634051.png" target="_blank" title="WeChat"><i class="fab fa-weixin" style="color: #199D18;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/qrcode_1615295622746.jpg" target="_blank" title="QQ"><i class="fab fa-qq" style="color: #4AABE7;"></i></a><a class="social-icon" href="https://yuzhang.wang/rss2.xml" target="_blank" title="RSS"><i class="fa-solid fa-rss" style="color: #F99C36;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">1.视频发布于B站，文章发布于博客</br> 2.待修复bug:无</br> 3.待优化地方:无</br></div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%8F%91%E5%B1%95%E5%8E%86%E5%8F%B2"><span class="toc-number">1.</span> <span class="toc-text">发展历史</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%95%E8%83%BA%E7%B1%BB%E6%8A%97%E6%8A%91%E9%83%81%E8%8D%AF"><span class="toc-number">1.1.</span> <span class="toc-text">单胺类抗抑郁药</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Brexanolone-And-Esketamine"><span class="toc-number">1.2.</span> <span class="toc-text">Brexanolone And Esketamine</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Brexanolone"><span class="toc-number">1.2.1.</span> <span class="toc-text">Brexanolone</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Esketamine"><span class="toc-number">1.2.2.</span> <span class="toc-text">Esketamine</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%BD%93%E5%89%8D%E5%BF%AB%E9%80%9F%E6%8A%97%E6%8A%91%E9%83%81%E8%8D%AF%E7%89%A9%E7%A0%94%E7%A9%B6%E8%BF%9B%E5%B1%95"><span class="toc-number">2.</span> <span class="toc-text">当前快速抗抑郁药物研究进展</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B7%B2%E7%BB%8F%E6%8A%95%E5%85%A5%E4%BD%BF%E7%94%A8"><span class="toc-number">2.1.</span> <span class="toc-text">已经投入使用</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Arketamine"><span class="toc-number">2.1.1.</span> <span class="toc-text">Arketamine</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Sertraline"><span class="toc-number">2.1.2.</span> <span class="toc-text">Sertraline</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Brexanolone-1"><span class="toc-number">2.1.3.</span> <span class="toc-text">Brexanolone</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Esketamine-1"><span class="toc-number">2.1.4.</span> <span class="toc-text">Esketamine</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%AD%A3%E5%9C%A8%E4%B8%B4%E5%BA%8A%E5%BC%80%E5%8F%91"><span class="toc-number">2.2.</span> <span class="toc-text">正在临床开发</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Scopolamine"><span class="toc-number">2.2.1.</span> <span class="toc-text">Scopolamine</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#GLYX-13-Rapastinel"><span class="toc-number">2.2.2.</span> <span class="toc-text">GLYX-13(Rapastinel)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#TAK-653"><span class="toc-number">2.2.3.</span> <span class="toc-text">TAK-653</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B7%E6%9C%89%E5%BF%AB%E9%80%9F%E6%8A%97%E6%8A%91%E9%83%81%E6%BD%9C%E5%8A%9B"><span class="toc-number">2.3.</span> <span class="toc-text">具有快速抗抑郁潜力</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8C%96%E5%AD%A6%E9%81%97%E4%BC%A0%E5%AD%A6%E7%AD%96%E7%95%A5"><span class="toc-number">2.3.1.</span> <span class="toc-text">化学遗传学策略</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Psilocybin"><span class="toc-number">2.3.2.</span> <span class="toc-text">Psilocybin</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#mGlu2-3%E5%8F%97%E4%BD%93%E6%8B%AE%E6%8A%97%E5%89%82"><span class="toc-number">2.3.3.</span> <span class="toc-text">mGlu2&#x2F;3受体拮抗剂</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#AMPA%E5%8F%97%E4%BD%93%E5%A2%9E%E6%95%88%E5%89%82"><span class="toc-number">2.3.4.</span> <span class="toc-text">AMPA受体增效剂</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#GABA%E8%B4%9F%E6%80%A7%E5%8F%98%E6%9E%84%E8%B0%83%E8%8A%82%E5%89%82"><span class="toc-number">2.3.5.</span> <span class="toc-text">GABA负性变构调节剂</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB"><span class="toc-number">3.</span> <span class="toc-text">论文精读</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%8D%E5%A4%8D%E6%B3%A8%E5%B0%84%E6%B0%AF%E8%83%BA%E9%85%AE%E7%96%97%E6%B3%95"><span class="toc-number">3.1.</span> <span class="toc-text">反复注射氯胺酮疗法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%91%98%E8%A6%81"><span class="toc-number">3.2.</span> <span class="toc-text">摘要</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%83%8C%E6%99%AF"><span class="toc-number">3.2.1.</span> <span class="toc-text">背景</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%B9%E6%B3%95"><span class="toc-number">3.2.2.</span> <span class="toc-text">方法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%93%E6%9E%9C"><span class="toc-number">3.2.3.</span> <span class="toc-text">结果</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%93%E8%AE%BA"><span class="toc-number">3.2.4.</span> <span class="toc-text">结论</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E8%AF%8D"><span class="toc-number">3.2.5.</span> <span class="toc-text">关键词</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%83%8C%E6%99%AF-1"><span class="toc-number">3.3.</span> <span class="toc-text">背景</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%B9%E6%B3%95-1"><span class="toc-number">3.4.</span> <span class="toc-text">方法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%B4%E5%BA%8A%E7%A8%8B%E5%BA%8F"><span class="toc-number">3.4.1.</span> <span class="toc-text">临床程序</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%9F%E8%AE%A1%E5%88%86%E6%9E%90"><span class="toc-number">3.4.2.</span> <span class="toc-text">统计分析</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E6%9E%9C-1"><span class="toc-number">3.5.</span> <span class="toc-text">结果</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%82%A3%E8%80%85%E7%9A%84%E4%B8%B4%E5%BA%8A%E5%92%8C%E4%BA%BA%E5%8F%A3%E7%BB%9F%E8%AE%A1%E7%89%B9%E5%BE%81"><span class="toc-number">3.5.1.</span> <span class="toc-text">患者的临床和人口统计特征</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#MoCA-%E6%B5%8B%E9%87%8F%E7%9A%84%E9%87%8D%E5%A4%8D%E6%B0%AF%E8%83%BA%E9%85%AE%E8%BE%93%E6%B3%A8%E5%AF%B9%E8%AE%A4%E7%9F%A5%E7%9A%84%E5%BD%B1%E5%93%8D"><span class="toc-number">3.5.2.</span> <span class="toc-text">MoCA 测量的重复氯胺酮输注对认知的影响</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%9A%E8%BF%87-QIDS-SR16-%E6%B5%8B%E9%87%8F%E9%87%8D%E5%A4%8D%E6%B0%AF%E8%83%BA%E9%85%AE%E8%BE%93%E6%B3%A8%E5%AF%B9%E6%8A%91%E9%83%81%E7%97%87%E7%9A%84%E5%BD%B1%E5%93%8D"><span class="toc-number">3.5.3.</span> <span class="toc-text">通过 QIDS-SR16 测量重复氯胺酮输注对抑郁症的影响</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#MoCA-%E6%B5%8B%E9%87%8F%E7%9A%84%E5%9F%BA%E7%BA%BF%E8%AE%A4%E7%9F%A5%E5%8F%AF%E9%A2%84%E6%B5%8B-QIDS-SR16-%E6%B5%8B%E9%87%8F%E7%9A%84%E6%B0%AF%E8%83%BA%E9%85%AE%E7%9A%84%E6%8A%97%E6%8A%91%E9%83%81%E5%8F%8D%E5%BA%94"><span class="toc-number">3.5.4.</span> <span class="toc-text">MoCA 测量的基线认知可预测 QIDS-SR16 测量的氯胺酮的抗抑郁反应</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%A8%E8%AE%BA"><span class="toc-number">3.6.</span> <span class="toc-text">讨论</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E8%AE%BA-1"><span class="toc-number">3.7.</span> <span class="toc-text">结论</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#References%EF%BC%9A"><span class="toc-number">4.</span> <span class="toc-text">References：</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/169-need-for-order/" title="一个总想把一切理顺的人"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202611262333-need-for-order.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="一个总想把一切理顺的人"/ loading='lazy'></a><div class="content"><a class="title" href="/169-need-for-order/" title="一个总想把一切理顺的人">一个总想把一切理顺的人</a><time datetime="2026-11-26T15:43:27.427Z" title="更新于 2026-11-26 23:43:27">2026-11-26</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/168-systems-and-judgment/" title="把重复交给系统，把判断留给自己"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202611262333-systems-and-judgment.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="把重复交给系统，把判断留给自己"/ loading='lazy'></a><div class="content"><a class="title" href="/168-systems-and-judgment/" title="把重复交给系统，把判断留给自己">把重复交给系统，把判断留给自己</a><time datetime="2026-11-26T15:43:27.425Z" title="更新于 2026-11-26 23:43:27">2026-11-26</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/167-asperger-autism-spectrum/" title="阿斯伯格之后：自闭症谱系与被误读的“高功能”"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202611231625-asperger-autism-spectrum.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="阿斯伯格之后：自闭症谱系与被误读的“高功能”"/ loading='lazy'></a><div class="content"><a class="title" href="/167-asperger-autism-spectrum/" title="阿斯伯格之后：自闭症谱系与被误读的“高功能”">阿斯伯格之后：自闭症谱系与被误读的“高功能”</a><time datetime="2026-11-23T08:30:16.689Z" title="更新于 2026-11-23 16:30:16">2026-11-23</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/166-riemann-ai-proof-crisis/" title="黎曼猜想“被证明”之后：AI、人工手稿与数学验证危机"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202611230410-riemann-ai-proof-crisis.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="黎曼猜想“被证明”之后：AI、人工手稿与数学验证危机"/ loading='lazy'></a><div class="content"><a class="title" href="/166-riemann-ai-proof-crisis/" title="黎曼猜想“被证明”之后：AI、人工手稿与数学验证危机">黎曼猜想“被证明”之后：AI、人工手稿与数学验证危机</a><time datetime="2026-11-22T20:08:14.821Z" title="更新于 2026-11-23 04:08:14">2026-11-23</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/165-ds41-vs-glm53f/" title="DeepSeek-V4.1-Flash 与 GLM-5.3-Flash 的代码级对照"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202609101844-ds41-vs-glm53f.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="DeepSeek-V4.1-Flash 与 GLM-5.3-Flash 的代码级对照"/ loading='lazy'></a><div class="content"><a class="title" href="/165-ds41-vs-glm53f/" title="DeepSeek-V4.1-Flash 与 GLM-5.3-Flash 的代码级对照">DeepSeek-V4.1-Flash 与 GLM-5.3-Flash 的代码级对照</a><time datetime="2026-09-10T10:47:55.887Z" title="更新于 2026-09-10 18:47:55">2026-09-10</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/164-500k-two-months/" title="如果两个月赚到五十万，我接下来会怎么活"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202609090010-500k-two-months.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="如果两个月赚到五十万，我接下来会怎么活"/ loading='lazy'></a><div class="content"><a class="title" href="/164-500k-two-months/" title="如果两个月赚到五十万，我接下来会怎么活">如果两个月赚到五十万，我接下来会怎么活</a><time datetime="2026-09-08T16:35:01.726Z" title="更新于 2026-09-09 00:35:01">2026-09-09</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"></div><div class="footer_custom_text"><div class="footer_custom_text"><div class="coin-title"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" alt="Moe" style="height:1.3em" data-ll-status="loaded" class="entered loaded" loading='lazy'>&nbsp;萌ICP备<a href="https://icp.gov.moe/?keyword=20238869" target="_blank">20238869</a>号&nbsp;<i class="fa-fw fas fa-duotone fa-cat"></i>&nbsp;<a href="https://github.com/YuZhangWang" target="_blank">YuZhangWang</a>&nbsp;©2019-Present</div><div class="coin-title">Powered By&nbsp;<a href="https://hexo.io/zh-cn/index.html" target="_blank">Hexo</a>&nbsp;|&nbsp;Theme By&nbsp;<a href="https://github.com/jerryc127/hexo-theme-butterfly" target="_blank">Butterfly</a></div><div class="coin-title"><a target="_blank" rel="noopener" href="https://www.cloudflare.com"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202509140110525.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures01@main/img/20210826081712.svg" alt="Cloudflare" style="height:1.3em" data-ll-status="loaded" class="entered loaded" loading='lazy'></a>&nbsp;<a target="_blank" rel="noopener" href="https://www.jsdelivr.com"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" alt="Jsdelivr" style="height:1.3em" data-ll-status="loaded" class="entered loaded" loading='lazy'></a>&nbsp;<a target="_blank" rel="noopener" href="https://blogwe.com/"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" alt="博客大全" style="height:1.3em" data-ll-status="loaded" class="entered loaded" loading='lazy'></a>&nbsp;<a target="_blank" rel="noopener" href="https://vim-adventures.com/"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" alt="vim-adventures" style="height:1.3em" data-ll-status="loaded" class="entered loaded" loading='lazy'></a>&nbsp;<a href="https://qwerty.kaiyi.cool/" target="_blank" alt="qwerty-learner" rel="nofollow"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" alt="qwerty-learner" style="height:1.3em" data-ll-status="loaded" class="entered loaded" loading='lazy'></a></div></div></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><div class="js-pjax"><script>(() => {
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://yuzhang.wang">YuZhangWang</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://yuzhang.wang/136-rapid-treatment-depression/">https://yuzhang.wang/136-rapid-treatment-depression/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://yuzhang.wang" target="_blank">YuZhangWang的领域</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E5%BF%AB%E9%80%9F%E6%8A%97%E6%8A%91%E9%83%81/">快速抗抑郁</a><a class="post-meta__tags" href="/tags/Brexanolone/">Brexanolone</a><a class="post-meta__tags" href="/tags/Esketamine/">Esketamine</a><a class="post-meta__tags" href="/tags/Psilocybin/">Psilocybin</a><a class="post-meta__tags" href="/tags/mGlu2-3%E5%8F%97%E4%BD%93%E6%8B%AE%E6%8A%97%E5%89%82/">mGlu2/3受体拮抗剂</a><a class="post-meta__tags" href="/tags/AMPA%E5%8F%97%E4%BD%93%E5%A2%9E%E6%95%88%E5%89%82/">AMPA受体增效剂</a><a class="post-meta__tags" href="/tags/GLYX-13-Rapastinel/">GLYX-13(Rapastinel)</a><a class="post-meta__tags" href="/tags/Scopolamin/">Scopolamin</a><a class="post-meta__tags" href="/tags/TAK-653/">TAK-653</a><a class="post-meta__tags" href="/tags/Sertraline/">Sertraline</a><a class="post-meta__tags" href="/tags/Arketamin/">Arketamin</a><a class="post-meta__tags" href="/tags/GABA%E8%B4%9F%E6%80%A7%E5%8F%98%E6%9E%84%E8%B0%83%E8%8A%82%E5%89%82/">GABA负性变构调节剂</a></div><div class="post-share"><div class="social-share" data-image="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202308291821814.png" data-sites="wechat,qq,weibo"></div><link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195242695.jpg" target="_blank"><img class="post-qr-code-img" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195242695.jpg" alt="支付宝" loading='lazy'/></a><div class="post-qr-code-desc">支付宝</div></li><li class="reward-item"><a href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195556282.png" target="_blank"><img class="post-qr-code-img" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195556282.png" alt="微信" loading='lazy'/></a><div class="post-qr-code-desc">微信</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/137-etiopathogenesis/" title="关于抑郁症可能的发病机制调查研究"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202308291824027.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post" loading='lazy'><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">关于抑郁症可能的发病机制调查研究</div></div><div class="info-2"><div class="info-item-1">上一篇关于快速抗抑郁的药物研究进展中，一共引用了138篇期刊，总字数飙升到了1w5k多字，其实正文内容还好，占了大篇幅的，是那些专有名词的解释说明，每一段中不懂的内容都得找论文，尝试理解，这个是什么东西，在哪，怎么作用的，然后将解释和引用都写下来了。那么既然这篇博客的标题已经确定了，是讨论抑郁症的发病机制，那么我就不需要再长篇大论了，而是根据几个方面，进行调查研究即可，话不多说，让我们开始吧。 摘要抑郁症的发病机制可能涉及多个因素：  神经递质的改变：抑郁症患者的生物胺类神经递质（如儿茶酚胺和5-羟色胺）的代谢可能发生改变，这可能与自主神经系统的调节失衡有关[1]。  能量代谢紊乱：一些研究发现，抑郁症患者的能量代谢可能受到影响，例如三羧酸循环（TCA）显著降低，而糖异生途径异常增加。这可能与线粒体功能障碍有关，影响了能量代谢的底物供应。  大脑结构的改变：抑郁症可能导致大脑的一些结构性改变，包括炎症和萎缩。这些改变可能影响到情绪的感知和调节[2]。  肠道菌群的改变：肠道菌群的代谢产物可能影响抑郁症的发生，这些产物具有神经活性和免疫调节性质 [3]。  奖赏回路的改变：抑郁症患...</div></div></div></a><a class="pagination-related" href="/133-best-template/" title="你应该为自己创建一个Github仓库模板"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309012124695.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post" loading='lazy'><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">你应该为自己创建一个Github仓库模板</div></div><div class="info-2"><div class="info-item-1">这个Github仓库模板的内容不多，我有两种介绍方法，一种是一个一个文件，一行一行说过来，另一种是根据所有的功能介绍，在这里我选择从最上面文件夹的最上面的文件的最上面的内容来慢慢讲起来，内容可能有所跳跃，需要注意一下，那让我们开始吧  首先要说明的是，本仓库是这个Best-README-Template仓库的Fork版本，笔者对其中的内容进行汉化，并且根据笔者的个人喜好进行添加和删除内容，十分的主观，并不适合所有需要模板的开发者  先让我们看一下整个仓库包含哪些内容，从而进行一个的了解  .github.github提供了一个中心化的位置，用于存放与代码仓库相关的配置、模板和指南等内容，以下列举几种常见的用途：  Workflows（工作流程）：可以在 .github/workflows 文件夹中创建 GitHub Actions 工作流程文件。这些工作流程文件可以定义自动化任务，例如构建、测试、部署等，并与代码仓库的各种事件（例如推送、拉取请求等）关联  Issue 和 Pull Request 模板：在 .github/ISSUE_TEMPLATE 和 .github/PUL...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/138-prohibited-drugs/" title="关于麻醉药及违禁药在抑郁症快速起效领域应用情况的调查研究"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309071148969.png" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2023-09-06</div><div class="info-item-2">关于麻醉药及违禁药在抑郁症快速起效领域应用情况的调查研究</div></div><div class="info-2"><div class="info-item-1">在关于快速抗抑郁的药物研究进展这一篇博客中，我们对快速抗抑郁药物的发展进行了一定的调查研究，在本篇博客中，我们将对快速抗抑郁药物中的麻醉药及违禁药再进行深入探讨，以拓展我们在快速抗抑郁药物领域的视野。  本篇博客涉及的药物，均为用于医学研究，不做其他用途，并且均可在PubMed查到相关文献信息  摘要一些麻醉药已经显示出对抗抑郁症有潜在的效果。氯胺酮是最为人所知的一种，它具有急性、短暂的抗抑郁和抗自杀效果[1]。此外，一氧化二氮也显示出了抗抑郁效果 [1]。异氟醚和丙泊酚也有可能具有抗抑郁效果，但需要进一步研究[1]。 根据最新的研究，一些违禁药物，如麦角酸二乙胺(LSD)、骄子眼碱(Psilocybin)和死藤水(Ayahuasca)显示出快速抗抑郁的潜力。 下面让我们对麻醉药物以及违禁药物在抑郁症快速起效领域应用情况进行详细说明解释。 麻醉药物Arketamine在之前的关于快速抗抑郁的药物研究进展一文中，我们对氯胺酮(Arketamine)进行了一定的调查研究，这次我们再深入了解一下详细内容。美国食品药品监督管理局（FDA）批准了一种氯胺酮的鼻喷剂用于治疗抗药性抑郁症，这次...</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="giscus-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202210171416164.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar" loading='lazy'/></div><div class="author-info-name">YuZhangWang</div><div class="author-info-description">PLUSULTRA!</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">169</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">324</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://yuzhang-wang.translate.goog/?_x_tr_sl=zh-CN&amp;_x_tr_tl=en&amp;_x_tr_hl=zh-CN&amp;_x_tr_pto=wapp"><i class="fa-solid fa-earth-americas"></i><span>English Version Blog</span></a><div class="card-info-social-icons"><a class="social-icon" href="mailto:YuZhangWang233@163.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a><a class="social-icon" href="https://github.com/YuZhangWang" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="https://space.bilibili.com/19474542" target="_blank" title="bilibili"><i class="fab fa-bilibili" style="color: #FB7299;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/mmqrcode1615295634051.png" target="_blank" title="WeChat"><i class="fab fa-weixin" style="color: #199D18;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/qrcode_1615295622746.jpg" target="_blank" title="QQ"><i class="fab fa-qq" style="color: #4AABE7;"></i></a><a class="social-icon" href="https://yuzhang.wang/rss2.xml" target="_blank" title="RSS"><i class="fa-solid fa-rss" style="color: #F99C36;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">1.视频发布于B站，文章发布于博客</br> 2.待修复bug:无</br> 3.待优化地方:无</br></div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%8F%91%E5%B1%95%E5%8E%86%E5%8F%B2"><span class="toc-number">1.</span> <span class="toc-text">发展历史</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%95%E8%83%BA%E7%B1%BB%E6%8A%97%E6%8A%91%E9%83%81%E8%8D%AF"><span class="toc-number">1.1.</span> <span class="toc-text">单胺类抗抑郁药</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Brexanolone-And-Esketamine"><span class="toc-number">1.2.</span> <span class="toc-text">Brexanolone And Esketamine</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Brexanolone"><span class="toc-number">1.2.1.</span> <span class="toc-text">Brexanolone</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Esketamine"><span class="toc-number">1.2.2.</span> <span class="toc-text">Esketamine</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%BD%93%E5%89%8D%E5%BF%AB%E9%80%9F%E6%8A%97%E6%8A%91%E9%83%81%E8%8D%AF%E7%89%A9%E7%A0%94%E7%A9%B6%E8%BF%9B%E5%B1%95"><span class="toc-number">2.</span> <span class="toc-text">当前快速抗抑郁药物研究进展</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B7%B2%E7%BB%8F%E6%8A%95%E5%85%A5%E4%BD%BF%E7%94%A8"><span class="toc-number">2.1.</span> <span class="toc-text">已经投入使用</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Arketamine"><span class="toc-number">2.1.1.</span> <span class="toc-text">Arketamine</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Sertraline"><span class="toc-number">2.1.2.</span> <span class="toc-text">Sertraline</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Brexanolone-1"><span class="toc-number">2.1.3.</span> <span class="toc-text">Brexanolone</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Esketamine-1"><span class="toc-number">2.1.4.</span> <span class="toc-text">Esketamine</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%AD%A3%E5%9C%A8%E4%B8%B4%E5%BA%8A%E5%BC%80%E5%8F%91"><span class="toc-number">2.2.</span> <span class="toc-text">正在临床开发</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Scopolamine"><span class="toc-number">2.2.1.</span> <span class="toc-text">Scopolamine</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#GLYX-13-Rapastinel"><span class="toc-number">2.2.2.</span> <span class="toc-text">GLYX-13(Rapastinel)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#TAK-653"><span class="toc-number">2.2.3.</span> <span class="toc-text">TAK-653</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B7%E6%9C%89%E5%BF%AB%E9%80%9F%E6%8A%97%E6%8A%91%E9%83%81%E6%BD%9C%E5%8A%9B"><span class="toc-number">2.3.</span> <span class="toc-text">具有快速抗抑郁潜力</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8C%96%E5%AD%A6%E9%81%97%E4%BC%A0%E5%AD%A6%E7%AD%96%E7%95%A5"><span class="toc-number">2.3.1.</span> <span class="toc-text">化学遗传学策略</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Psilocybin"><span class="toc-number">2.3.2.</span> <span class="toc-text">Psilocybin</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#mGlu2-3%E5%8F%97%E4%BD%93%E6%8B%AE%E6%8A%97%E5%89%82"><span class="toc-number">2.3.3.</span> <span class="toc-text">mGlu2&#x2F;3受体拮抗剂</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#AMPA%E5%8F%97%E4%BD%93%E5%A2%9E%E6%95%88%E5%89%82"><span class="toc-number">2.3.4.</span> <span class="toc-text">AMPA受体增效剂</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#GABA%E8%B4%9F%E6%80%A7%E5%8F%98%E6%9E%84%E8%B0%83%E8%8A%82%E5%89%82"><span class="toc-number">2.3.5.</span> <span class="toc-text">GABA负性变构调节剂</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB"><span class="toc-number">3.</span> <span class="toc-text">论文精读</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%8D%E5%A4%8D%E6%B3%A8%E5%B0%84%E6%B0%AF%E8%83%BA%E9%85%AE%E7%96%97%E6%B3%95"><span class="toc-number">3.1.</span> <span class="toc-text">反复注射氯胺酮疗法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%91%98%E8%A6%81"><span class="toc-number">3.2.</span> <span class="toc-text">摘要</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%83%8C%E6%99%AF"><span class="toc-number">3.2.1.</span> <span class="toc-text">背景</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%B9%E6%B3%95"><span class="toc-number">3.2.2.</span> <span class="toc-text">方法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%93%E6%9E%9C"><span class="toc-number">3.2.3.</span> <span class="toc-text">结果</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%93%E8%AE%BA"><span class="toc-number">3.2.4.</span> <span class="toc-text">结论</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E8%AF%8D"><span class="toc-number">3.2.5.</span> <span class="toc-text">关键词</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%83%8C%E6%99%AF-1"><span class="toc-number">3.3.</span> <span class="toc-text">背景</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%B9%E6%B3%95-1"><span class="toc-number">3.4.</span> <span class="toc-text">方法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%B4%E5%BA%8A%E7%A8%8B%E5%BA%8F"><span class="toc-number">3.4.1.</span> <span class="toc-text">临床程序</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%9F%E8%AE%A1%E5%88%86%E6%9E%90"><span class="toc-number">3.4.2.</span> <span class="toc-text">统计分析</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E6%9E%9C-1"><span class="toc-number">3.5.</span> <span class="toc-text">结果</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%82%A3%E8%80%85%E7%9A%84%E4%B8%B4%E5%BA%8A%E5%92%8C%E4%BA%BA%E5%8F%A3%E7%BB%9F%E8%AE%A1%E7%89%B9%E5%BE%81"><span class="toc-number">3.5.1.</span> <span class="toc-text">患者的临床和人口统计特征</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#MoCA-%E6%B5%8B%E9%87%8F%E7%9A%84%E9%87%8D%E5%A4%8D%E6%B0%AF%E8%83%BA%E9%85%AE%E8%BE%93%E6%B3%A8%E5%AF%B9%E8%AE%A4%E7%9F%A5%E7%9A%84%E5%BD%B1%E5%93%8D"><span class="toc-number">3.5.2.</span> <span class="toc-text">MoCA 测量的重复氯胺酮输注对认知的影响</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%9A%E8%BF%87-QIDS-SR16-%E6%B5%8B%E9%87%8F%E9%87%8D%E5%A4%8D%E6%B0%AF%E8%83%BA%E9%85%AE%E8%BE%93%E6%B3%A8%E5%AF%B9%E6%8A%91%E9%83%81%E7%97%87%E7%9A%84%E5%BD%B1%E5%93%8D"><span class="toc-number">3.5.3.</span> <span class="toc-text">通过 QIDS-SR16 测量重复氯胺酮输注对抑郁症的影响</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#MoCA-%E6%B5%8B%E9%87%8F%E7%9A%84%E5%9F%BA%E7%BA%BF%E8%AE%A4%E7%9F%A5%E5%8F%AF%E9%A2%84%E6%B5%8B-QIDS-SR16-%E6%B5%8B%E9%87%8F%E7%9A%84%E6%B0%AF%E8%83%BA%E9%85%AE%E7%9A%84%E6%8A%97%E6%8A%91%E9%83%81%E5%8F%8D%E5%BA%94"><span class="toc-number">3.5.4.</span> <span class="toc-text">MoCA 测量的基线认知可预测 QIDS-SR16 测量的氯胺酮的抗抑郁反应</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%A8%E8%AE%BA"><span class="toc-number">3.6.</span> <span class="toc-text">讨论</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E8%AE%BA-1"><span class="toc-number">3.7.</span> <span class="toc-text">结论</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#References%EF%BC%9A"><span class="toc-number">4.</span> <span class="toc-text">References：</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/169-need-for-order/" title="一个总想把一切理顺的人"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202611262333-need-for-order.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="一个总想把一切理顺的人" loading='lazy'/></a><div class="content"><a class="title" href="/169-need-for-order/" title="一个总想把一切理顺的人">一个总想把一切理顺的人</a><time datetime="2026-11-26T15:52:00.000Z" title="更新于 2026-11-26 23:52:00">2026-11-26</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/168-systems-and-judgment/" title="把重复交给系统，把判断留给自己"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202611262333-systems-and-judgment.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="把重复交给系统，把判断留给自己" loading='lazy'/></a><div class="content"><a class="title" href="/168-systems-and-judgment/" title="把重复交给系统，把判断留给自己">把重复交给系统，把判断留给自己</a><time datetime="2026-11-26T15:45:00.000Z" title="更新于 2026-11-26 23:45:00">2026-11-26</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/167-asperger-autism-spectrum/" title="阿斯伯格之后：自闭症谱系与被误读的“高功能”"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202611231625-asperger-autism-spectrum.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="阿斯伯格之后：自闭症谱系与被误读的“高功能”" loading='lazy'/></a><div class="content"><a class="title" href="/167-asperger-autism-spectrum/" title="阿斯伯格之后：自闭症谱系与被误读的“高功能”">阿斯伯格之后：自闭症谱系与被误读的“高功能”</a><time datetime="2026-11-23T08:30:00.000Z" title="更新于 2026-11-23 16:30:00">2026-11-23</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/166-riemann-ai-proof-crisis/" title="黎曼猜想“被证明”之后：AI、人工手稿与数学验证危机"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202611230410-riemann-ai-proof-crisis.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="黎曼猜想“被证明”之后：AI、人工手稿与数学验证危机" loading='lazy'/></a><div class="content"><a class="title" href="/166-riemann-ai-proof-crisis/" title="黎曼猜想“被证明”之后：AI、人工手稿与数学验证危机">黎曼猜想“被证明”之后：AI、人工手稿与数学验证危机</a><time datetime="2026-11-22T20:20:00.000Z" title="更新于 2026-11-23 04:20:00">2026-11-23</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/165-ds41-vs-glm53f/" title="DeepSeek-V4.1-Flash 与 GLM-5.3-Flash 的代码级对照"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202609101844-ds41-vs-glm53f.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="DeepSeek-V4.1-Flash 与 GLM-5.3-Flash 的代码级对照" loading='lazy'/></a><div class="content"><a class="title" href="/165-ds41-vs-glm53f/" title="DeepSeek-V4.1-Flash 与 GLM-5.3-Flash 的代码级对照">DeepSeek-V4.1-Flash 与 GLM-5.3-Flash 的代码级对照</a><time datetime="2026-09-10T11:05:00.000Z" title="更新于 2026-09-10 19:05:00">2026-09-10</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/164-500k-two-months/" title="如果两个月赚到五十万，我接下来会怎么活"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202609090010-500k-two-months.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="如果两个月赚到五十万，我接下来会怎么活" loading='lazy'/></a><div class="content"><a class="title" href="/164-500k-two-months/" title="如果两个月赚到五十万，我接下来会怎么活">如果两个月赚到五十万，我接下来会怎么活</a><time datetime="2026-09-08T16:10:31.000Z" title="更新于 2026-09-09 00:10:31">2026-09-09</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"></div><div class="footer_custom_text"><div class="coin-title"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" alt="Moe" style="height:1.3em" loading='lazy'/>&nbsp;萌ICP备<a href="https://icp.gov.moe/?keyword=20238869" target="_blank" rel="noopener noreferrer">20238869</a>号&nbsp;<i class="fa-fw fas fa-duotone fa-cat"></i>&nbsp;<a href="https://github.com/YuZhangWang" target="_blank" rel="noopener noreferrer">YuZhangWang</a>&nbsp;©2019-Present</div><div class="coin-title">Powered By&nbsp;<a href="https://hexo.io/zh-cn/index.html" target="_blank" rel="noopener noreferrer">Hexo</a>&nbsp;|&nbsp;Theme By&nbsp;<a href="https://github.com/jerryc127/hexo-theme-butterfly" target="_blank" rel="noopener noreferrer">Butterfly</a></div><div class="coin-title"><a href="https://www.cloudflare.com" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202509140110525.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures01@main/img/20210826081712.svg" alt="Cloudflare" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://www.jsdelivr.com" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" alt="Jsdelivr" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://blogwe.com/" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" alt="博客大全" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://vim-adventures.com/" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" alt="vim-adventures" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://qwerty.kaiyi.cool/" target="_blank" rel="nofollow noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" alt="qwerty-learner" style="height:1.3em" loading='lazy'/></a></div></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><div class="js-pjax"><script>(() => {
+  const parseViewBox = viewBox => {
+    if (!viewBox) return null
+    const parts = viewBox.trim().split(/[\s,]+/).map(n => Number(n))
+    if (parts.length !== 4 || parts.some(n => Number.isNaN(n))) return null
+    return parts
+  }
+
+  const getSvgViewBox = svg => {
+    const attr = parseViewBox(svg.getAttribute('viewBox'))
+    if (attr) return attr
+
+    // Fallback: use bbox to build a viewBox
+    try {
+      const bbox = svg.getBBox()
+      if (bbox && bbox.width && bbox.height) return [bbox.x, bbox.y, bbox.width, bbox.height]
+    } catch (e) {
+      // getBBox may fail on some edge cases; ignore
+    }
+
+    const w = Number(svg.getAttribute('width')) || 0
+    const h = Number(svg.getAttribute('height')) || 0
+    if (w > 0 && h > 0) return [0, 0, w, h]
+    return [0, 0, 100, 100]
+  }
+
+  const setSvgViewBox = (svg, vb) => {
+    svg.setAttribute('viewBox', `${vb[0]} ${vb[1]} ${vb[2]} ${vb[3]}`)
+  }
+
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
+
+  const openSvgInNewTab = ({ source, initViewBox }) => {
+    const getClonedSvg = () => {
+      if (typeof source === 'string') {
+        const template = document.createElement('template')
+        template.innerHTML = source.trim()
+        const svg = template.content.querySelector('svg')
+        return svg ? svg.cloneNode(true) : null
+      }
+      if (source && typeof source.cloneNode === 'function') {
+        return source.cloneNode(true)
+      }
+      return null
+    }
+
+    const clone = getClonedSvg()
+    if (!clone) return
+    if (initViewBox && initViewBox.length === 4) {
+      clone.setAttribute('viewBox', initViewBox.join(' '))
+    }
+    if (!clone.getAttribute('xmlns')) clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+    if (!clone.getAttribute('xmlns:xlink') && clone.innerHTML.includes('xlink:')) {
+      clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink')
+    }
+    // inject background to match current theme
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
+    const bg = getComputedStyle(document.body).backgroundColor || (isDark ? '#1e1e1e' : '#ffffff')
+    if (!clone.style.background) clone.style.background = bg
+
+    const serializer = new XMLSerializer()
+    const svgSource = serializer.serializeToString(clone)
+    const htmlSource = `<!doctype html><html><head><meta charset="utf-8" />
+      <style>
+        html, body { width: 100%; height: 100%; margin: 0; display: flex; align-items: center; justify-content: center; background: ${bg}; }
+        svg { max-width: 100%; max-height: 100%; height: auto; width: auto; }
+      </style>
+      </head><body>${svgSource}<\/body><\/html>`
+    const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    window.open(url, '_blank', 'noopener')
+
+    setTimeout(() => URL.revokeObjectURL(url), 5000)
+  }
+
+  const attachMermaidViewerButton = wrap => {
+    let btn = wrap.querySelector('.mermaid-open-btn')
+    if (!btn) {
+      btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'mermaid-open-btn'
+      wrap.appendChild(btn)
+    }
+
+    btn.innerHTML = '<i class="fa fa-search fa-fw" aria-hidden="true"></i>'
+
+    if (!btn.__mermaidViewerBound) {
+      btn.addEventListener('click', e => {
+        e.preventDefault()
+        e.stopPropagation()
+        const svg = wrap.__mermaidOriginalSvg || wrap.querySelector('svg')
+        if (!svg) return
+        const initViewBox = wrap.__mermaidInitViewBox
+        openSvgInNewTab({ source: svg, initViewBox })
+      })
+      btn.__mermaidViewerBound = true
+    }
+  }
+
+  // Zoom around a point (px, py) in the SVG viewport (in viewBox coordinates)
+  const zoomAtPoint = (vb, factor, px, py) => {
+    const w = vb[2] * factor
+    const h = vb[3] * factor
+    const nx = px - (px - vb[0]) * factor
+    const ny = py - (py - vb[1]) * factor
+    return [nx, ny, w, h]
+  }
+
+  const initMermaidGestures = wrap => {
+    // Clean up previous event listeners and pending frames
+    if (wrap.__mermaidAbortController) {
+      wrap.__mermaidAbortController.abort()
+      if (wrap.__mermaidRafId) cancelAnimationFrame(wrap.__mermaidRafId)
+    }
+    const ac = new AbortController()
+    wrap.__mermaidAbortController = ac
+    const svg = wrap.querySelector('svg')
+    if (!svg) return
+
+    // Ensure viewBox exists so gestures always work
+    const initVb = getSvgViewBox(svg)
+    wrap.__mermaidInitViewBox = initVb
+    wrap.__mermaidCurViewBox = initVb.slice()
+    setSvgViewBox(svg, initVb)
+    // Disable default gestures to prevent scroll chaining and pinch-zoom penetration in Chrome
+    svg.style.touchAction = 'none'
+
+    // Cache BoundingClientRect, throttled on scroll to reduce reflow
+    let cachedRect = svg.getBoundingClientRect()
+    let rectDirty = false
+    const markRectDirty = () => { rectDirty = true }
+    window.addEventListener('resize', markRectDirty, { signal: ac.signal })
+    window.addEventListener('scroll', markRectDirty, { signal: ac.signal, capture: true })
+    const getRect = () => {
+      if (rectDirty) {
+        cachedRect = svg.getBoundingClientRect()
+        rectDirty = false
+      }
+      return cachedRect
+    }
+
+    // Precompute clamp bounds from initial viewBox
+    const minW = initVb[2] * 0.1
+    const maxW = initVb[2] * 10
+    const minH = initVb[3] * 0.1
+    const maxH = initVb[3] * 10
+    const clampVb = vb => {
+      const out = vb.slice()
+      out[2] = clamp(out[2], minW, maxW)
+      out[3] = clamp(out[3], minH, maxH)
+      return out
+    }
+
+    // Throttle DOM updates using requestAnimationFrame
+    let pendingVb = null
+    let rafId = null
+    const applyVb = () => {
+      if (pendingVb) {
+        wrap.__mermaidCurViewBox = pendingVb
+        setSvgViewBox(svg, pendingVb)
+        pendingVb = null
+      }
+      rafId = null
+      wrap.__mermaidRafId = null
+    }
+    const setCurVb = vb => {
+      pendingVb = clampVb(vb)
+      if (!rafId) {
+        rafId = requestAnimationFrame(applyVb)
+        wrap.__mermaidRafId = rafId
+      }
+    }
+
+    const state = {
+      pointers: new Map(),
+      startVb: null,
+      startDist: 0,
+      lastPointerX: 0,
+      lastPointerY: 0
+    }
+
+    const onPointerDown = e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return
+      svg.setPointerCapture(e.pointerId)
+      const curVb = wrap.__mermaidCurViewBox
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (state.pointers.size === 1) {
+        state.startVb = curVb.slice()
+        state.lastPointerX = e.clientX
+        state.lastPointerY = e.clientY
+      } else if (state.pointers.size === 2) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        state.startDist = Math.hypot(dx, dy)
+        state.startVb = curVb.slice()
+      }
+    }
+
+    const onPointerMove = e => {
+      if (!state.pointers.has(e.pointerId)) return
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      const curVb = wrap.__mermaidCurViewBox
+      const rect = getRect()
+      if (state.pointers.size === 1 && state.startVb) {
+        const p = state.pointers.values().next().value
+        const dxClient = p.x - state.lastPointerX
+        const dyClient = p.y - state.lastPointerY
+        state.lastPointerX = p.x
+        state.lastPointerY = p.y
+        const dx = dxClient * (curVb[2] / rect.width)
+        const dy = dyClient * (curVb[3] / rect.height)
+        setCurVb([curVb[0] - dx, curVb[1] - dy, curVb[2], curVb[3]])
+        return
+      }
+      if (state.pointers.size === 2 && state.startVb && state.startDist > 0) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        const dist = Math.hypot(dx, dy)
+        if (!dist) return
+        const factor = state.startDist / dist
+        const cx = (pts[0].x + pts[1].x) / 2
+        const cy = (pts[0].y + pts[1].y) / 2
+        const px = curVb[0] + (cx - rect.left) * (curVb[2] / rect.width)
+        const py = curVb[1] + (cy - rect.top) * (curVb[3] / rect.height)
+        setCurVb(zoomAtPoint(state.startVb, factor, px, py))
+      }
+    }
+
+    const onPointerUpOrCancel = e => {
+      // Release PointerCapture to avoid event capture anomalies
+      if (svg.hasPointerCapture && svg.hasPointerCapture(e.pointerId)) {
+        svg.releasePointerCapture(e.pointerId)
+      }
+      state.pointers.delete(e.pointerId)
+      if (state.pointers.size === 0) {
+        state.startVb = null
+        state.startDist = 0
+      } else if (state.pointers.size === 1) {
+        const p = state.pointers.values().next().value
+        state.lastPointerX = p.x
+        state.lastPointerY = p.y
+      }
+    }
+
+    const onWheel = e => {
+      // Prevent event bubbling from triggering external scroll
+      e.preventDefault()
+      e.stopPropagation()
+      // Normalize deltaY across deltaMode (Chrome uses pixels, Safari uses lines)
+      let delta = e.deltaY
+      if (e.deltaMode === 1) delta *= 16
+      else if (e.deltaMode === 2) delta *= 400
+
+      // Continuous zoom factor: smoother than fixed 1.1/0.9 steps
+      const zoomFactor = Math.pow(1.001, delta)
+
+      const curVb = wrap.__mermaidCurViewBox
+      const rect = getRect()
+      const px = curVb[0] + (e.clientX - rect.left) * (curVb[2] / rect.width)
+      const py = curVb[1] + (e.clientY - rect.top) * (curVb[3] / rect.height)
+      setCurVb(zoomAtPoint(curVb, zoomFactor, px, py))
+    }
+
+    const onDblClick = () => {
+      const init = wrap.__mermaidInitViewBox
+      if (init) setCurVb(init)
+    }
+
+    svg.addEventListener('pointerdown', onPointerDown, { signal: ac.signal })
+    svg.addEventListener('pointermove', onPointerMove, { signal: ac.signal })
+    svg.addEventListener('pointerup', onPointerUpOrCancel, { signal: ac.signal })
+    svg.addEventListener('pointercancel', onPointerUpOrCancel, { signal: ac.signal })
+    svg.addEventListener('wheel', onWheel, { passive: false, signal: ac.signal })
+    svg.addEventListener('dblclick', onDblClick, { signal: ac.signal })
+  }
+
   const runMermaid = ele => {
     window.loadMermaid = true
     const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default'
-
     ele.forEach((item, index) => {
       const mermaidSrc = item.firstElementChild
-      const mermaidThemeConfig = `%%{init:{ 'theme':'${theme}'}}%%\n`
+      // Clean up event listeners and stale content before re-rendering
+      if (item.__mermaidAbortController) {
+        item.__mermaidAbortController.abort()
+      }
+      const oldSvg = item.querySelector('svg')
+      if (oldSvg) oldSvg.remove()
+      const oldError = item.querySelector('.mermaid-error')
+      if (oldError) oldError.remove()
+      let config = {}
+      try {
+        config = mermaidSrc.dataset.config ? JSON.parse(mermaidSrc.dataset.config) : {}
+      } catch (e) {
+        console.warn('[mermaid] failed to parse dataset.config:', e)
+      }
+      if (!config.theme) {
+        config.theme = theme
+      }
+      const mermaidThemeConfig = `%%{init: ${JSON.stringify(config)}}%%\n`
       const mermaidID = `mermaid-${index}`
       const mermaidDefinition = mermaidThemeConfig + mermaidSrc.textContent
 
-      const renderFn = mermaid.render(mermaidID, mermaidDefinition)
       const renderMermaid = svg => {
         mermaidSrc.insertAdjacentHTML('afterend', svg)
+        const renderedSvg = item.querySelector('svg')
+        const renderedViewBox = renderedSvg && getSvgViewBox(renderedSvg)
+        if (renderedViewBox && renderedViewBox[2] / renderedViewBox[3] > 12) {
+          item.classList.add('mermaid-panorama')
+        }
+        if (true) initMermaidGestures(item)
+        item.__mermaidOriginalSvg = svg
+        if (true) attachMermaidViewerButton(item)
       }
 
-      // mermaid v9 and v10 compatibility
-      typeof renderFn === 'string' ? renderMermaid(renderFn) : renderFn.then(({ svg }) => renderMermaid(svg))
+      const handleError = err => {
+        console.error(`[mermaid] render failed for block #${index}:`, err)
+        const errorEl = document.createElement('div')
+        errorEl.className = 'mermaid-error'
+        errorEl.textContent = `Mermaid render error: ${err.message || err}`
+        mermaidSrc.insertAdjacentElement('afterend', errorEl)
+      }
+
+      try {
+        const renderFn = mermaid.render(mermaidID, mermaidDefinition)
+        // mermaid v9 and v10 compatibility
+        if (typeof renderFn === 'string') {
+          renderMermaid(renderFn)
+        } else {
+          renderFn.then(({ svg }) => renderMermaid(svg)).catch(handleError)
+        }
+      } catch (err) {
+        handleError(err)
+      }
     })
   }
 
-  const codeToMermaid = () => {
-    const codeMermaidEle = document.querySelectorAll('pre > code.mermaid')
+  const codeToMermaid = $article => {
+    const codeMermaidEle = $article.querySelectorAll('pre > code.mermaid')
     if (codeMermaidEle.length === 0) return
 
     codeMermaidEle.forEach(ele => {
@@ -544,8 +961,11 @@ btf.addGlobalFn('pjaxComplete', () => {
   }
 
   const loadMermaid = () => {
-    if (true) codeToMermaid()
-    const $mermaid = document.querySelectorAll('#article-container .mermaid-wrap')
+    const $article = document.getElementById('article-container')
+    if (!$article) return
+
+    if (true) codeToMermaid($article)
+    const $mermaid = $article.querySelectorAll('.mermaid-wrap')
     if ($mermaid.length === 0) return
 
     const runMermaidFn = () => runMermaid($mermaid)
@@ -631,7 +1051,7 @@ btf.addGlobalFn('pjaxComplete', () => {
   } else {
     window.loadOtherComment = loadGiscus
   }
-})()</script></div><canvas class="fireworks" mobile="false"></canvas><script src="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/dist/fireworks.min.js"></script><script defer="defer" id="ribbon" src="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/dist/canvas-ribbon.min.js" size="150" alpha="0.6" zIndex="-1" mobile="false" data-click="false"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js"></script></div></div><!-- hexo injector body_end start --> <script data-pjax>if(document.getElementById('recent-posts') && (location.pathname ==='/'|| '/' ==='all')){
+})()</script></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js"></script></div></div><!-- hexo injector body_end start --> <script data-pjax>if(document.getElementById('recent-posts') && (location.pathname ==='/'|| '/' ==='all')){
     var parent = document.getElementById('recent-posts');
     var child = '<div class="recent-post-item" style="width:100%;height: auto"><div id="catalog_magnet"><div class="magnet_item"><a class="magnet_link" href="https://yuzhang.wang/categories/学术研究/"><div class="magnet_link_context" style=""><span style="font-weight:500;flex:1">🎓 Academic Research (38)</span><span style="padding:0px 4px;border-radius: 8px;"><i class="fas fa-arrow-circle-right"></i></span></div></a></div><div class="magnet_item"><a class="magnet_link" href="https://yuzhang.wang/categories/项目展示/"><div class="magnet_link_context" style=""><span style="font-weight:500;flex:1">💾 Project Showcase (16)</span><span style="padding:0px 4px;border-radius: 8px;"><i class="fas fa-arrow-circle-right"></i></span></div></a></div><div class="magnet_item"><a class="magnet_link" href="https://yuzhang.wang/categories/技能学习记录/"><div class="magnet_link_context" style=""><span style="font-weight:500;flex:1">🔨 Skills Learning (46)</span><span style="padding:0px 4px;border-radius: 8px;"><i class="fas fa-arrow-circle-right"></i></span></div></a></div><div class="magnet_item"><a class="magnet_link" href="https://yuzhang.wang/categories/生活感悟/"><div class="magnet_link_context" style=""><span style="font-weight:500;flex:1">♥️ Life Insights (25)</span><span style="padding:0px 4px;border-radius: 8px;"><i class="fas fa-arrow-circle-right"></i></span></div></a></div><a class="magnet_link_more"  href="https://yuzhang.wang/categories" style="flex:1;text-align: center;margin-bottom: 10px;">查看更多...</a></div></div>';
     console.log('已挂载magnet')
@@ -646,4 +1066,6 @@ btf.addGlobalFn('pjaxComplete', () => {
             }if( document.getElementsByClassName('sticky_layout')[0] && (location.pathname ==='/'|| '/' ==='all')){
 
             history_calendar_injector_config()
-        } </script><script data-pjax  src="/js/swiper-bundle.min.js"></script><script data-pjax src="/js/history-calendar.js"></script><!-- hexo injector body_end end --><script src="/live2dw/lib/L2Dwidget.min.js?094cbace49a39548bed64abff5988b05"></script><script>L2Dwidget.init({"model":{"jsonPath":"/live2dw/assets/wanko.model.json"},"display":{"position":"left","width":150,"height":300},"mobile":{"show":false},"log":false,"pluginJsPath":"lib/","pluginModelPath":"assets/","pluginRootPath":"live2dw/","tagMode":false});</script></body></html>
+        } </script><script data-pjax  src="/js/swiper-bundle.min.js"></script><script data-pjax src="/js/history-calendar.js"></script><!-- hexo injector body_end end --><script src="/live2dw/lib/L2Dwidget.min.js"></script>
+<script data-butterfly-live2d>L2Dwidget.init({"model":{"jsonPath":"/live2dw/assets/wanko.model.json"},"display":{"position":"left","width":150,"height":300},"mobile":{"show":false},"log":false,"pluginJsPath":"lib/","pluginModelPath":"assets/","pluginRootPath":"live2dw/","tagMode":false});</script>
+</body></html>

@@ -1,3 +1,17 @@
+/* 避免主题隐藏在屏幕外的侧栏按钮把整页撑出横向滚动条 */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* 页脚备案行：图片、文字与猫图标的垂直中心对齐 */
+#footer .footer_custom_text .coin-title:first-child > img,
+#footer .footer_custom_text .coin-title:first-child > i {
+  position: relative;
+  top: -2.5px;
+  vertical-align: middle;
+}
+
 /* 版权信息下划线去除 */
 #post .post-copyright .post-copyright-info a {
   text-decoration: none;
@@ -270,6 +284,12 @@
   color: red;
 }
 
+/* 友链头像统一为圆形，不影响文章封面、项目图和作者头像 */
+.page.type-link #article-container .flink-item-icon,
+.page.type-link #article-container .flink-item-icon img {
+  border-radius: 50%;
+}
+
 /* 分类字体调大 */
 #page .category-lists ul {
   font-size: 22px;
@@ -410,6 +430,30 @@ html {
    项目页：黑底编辑部档案
    ------------------------------------------------------------------ */
 .page.type-project #page {
+  --project-bg: #fff;
+  --project-surface: #f8fafc;
+  --project-surface-raised: #f1f5f9;
+  --project-paper: #1f2937;
+  --project-muted: #667085;
+  --project-line: rgba(31, 41, 55, 0.12);
+  --project-line-strong: rgba(31, 41, 55, 0.22);
+  --project-accent: #2f7fb6;
+  --project-accent-soft: #4a86b0;
+  --project-border: rgba(31, 41, 55, 0.1);
+  --project-shadow: 0 24px 70px rgba(40, 80, 120, 0.12);
+  --project-grid: rgba(31, 41, 55, 0.07);
+  --project-hover: rgba(47, 127, 182, 0.055);
+  --project-vision-glow-a: rgba(47, 127, 182, 0.07);
+  --project-vision-glow-b: rgba(31, 41, 55, 0.035);
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--project-border);
+  border-radius: 18px;
+  background: var(--project-bg);
+  box-shadow: var(--project-shadow);
+}
+
+[data-theme="dark"] .page.type-project #page {
   --project-bg: #0d0f0e;
   --project-surface: #141715;
   --project-surface-raised: #191d1a;
@@ -419,12 +463,12 @@ html {
   --project-line-strong: rgba(236, 231, 220, 0.32);
   --project-accent: #75a8c8;
   --project-accent-soft: #adc7d7;
-  overflow: hidden;
-  padding: 0;
-  border: 1px solid rgba(236, 231, 220, 0.08);
-  border-radius: 18px;
-  background: var(--project-bg);
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.28);
+  --project-border: rgba(236, 231, 220, 0.08);
+  --project-shadow: 0 28px 80px rgba(0, 0, 0, 0.28);
+  --project-grid: rgba(236, 231, 220, 0.08);
+  --project-hover: rgba(236, 231, 220, 0.025);
+  --project-vision-glow-a: rgba(117, 168, 200, 0.035);
+  --project-vision-glow-b: rgba(236, 231, 220, 0.025);
 }
 
 .page.type-project #page > .page-title {
@@ -697,8 +741,8 @@ html {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(236, 231, 220, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(236, 231, 220, 0.08) 1px, transparent 1px);
+    linear-gradient(var(--project-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--project-grid) 1px, transparent 1px);
   background-size: 48px 48px;
   content: "";
   opacity: 0.55;
@@ -719,8 +763,8 @@ html {
 .page.type-project .project-visual--vision::after {
   border-radius: 50%;
   box-shadow:
-    0 0 0 34px rgba(117, 168, 200, 0.035),
-    0 0 0 68px rgba(236, 231, 220, 0.025);
+    0 0 0 34px var(--project-vision-glow-a),
+    0 0 0 68px var(--project-vision-glow-b);
 }
 
 .page.type-project .project-visual--interaction::after {
@@ -853,7 +897,7 @@ html {
 }
 
 .page.type-project .project-list__item:hover {
-  background: rgba(236, 231, 220, 0.025);
+  background: var(--project-hover);
 }
 
 .page.type-project .project-list__serial {

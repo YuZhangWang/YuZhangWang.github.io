@@ -1,0 +1,22 @@
+.page.type-air-conditioner #page > .page-title {
+  display: none;
+}
+
+.aircon-site-page {
+  display: flex;
+  justify-content: center;
+}
+
+#air-conditioner-frame {
+  display: block;
+  width: 100%;
+  min-height: 900px;
+  border: 0;
+  background: transparent;
+}
+
+@media (max-width: 768px) {
+  #air-conditioner-frame {
+    min-height: 1000px;
+  }
+}
