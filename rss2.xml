@@ -6,7 +6,7 @@
     <description>PLUSULTRA!</description>
     <language>zh-CN</language>
     <copyright>All rights reserved 2026, YuZhangWang</copyright>
-    <lastBuildDate>Thu, 26 Nov 2026 15:52:00 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 01 Dec 2026 03:00:00 GMT</lastBuildDate>
     <generator>Hexo</generator>
     <image>
       <url>https://yuzhang.wang/icon.png</url>
@@ -14,6 +14,19 @@
       <link>https://yuzhang.wang/</link>
     </image>
     <atom:link href="https://yuzhang.wang/rss2.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>假如我有三百万：纳指现金流与英伟达二十七倍推演</title>
+      <link>https://yuzhang.wang/170-nasdaq-nvda-model/</link>
+      <description>
+        <![CDATA[<blockquote>
+<p>本文是一篇假设性推演，不是我的账户记录，也不是对任何真实收益的证明。黄仁勋离任与复职、QQQ 和 NVDA]]>
+      </description>
+      <author>YuZhangWang</author>
+      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
+      <category domain="https://yuzhang.wang/tags/%E6%8A%95%E8%B5%84%E6%8E%A8%E6%BC%94/">投资推演</category>
+      <category domain="https://yuzhang.wang/tags/%E9%A3%8E%E9%99%A9%E5%88%86%E6%9E%90/">风险分析</category>
+      <pubDate>Tue, 01 Dec 2026 03:00:00 GMT</pubDate>
+    </item>
     <item>
       <title>一个总想把一切理顺的人</title>
       <link>https://yuzhang.wang/169-need-for-order/</link>
@@ -275,18 +288,6 @@
       <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
       <category domain="https://yuzhang.wang/tags/%E4%BA%91%E5%8D%8F%E5%90%8C/">云协同</category>
       <pubDate>Wed, 15 Oct 2025 03:08:08 GMT</pubDate>
-    </item>
-    <item>
-      <title>跨机构联邦风控平台：架构、方法与实践</title>
-      <link>https://yuzhang.wang/150-federal-risk-control-platform/</link>
-      <description>
-        <![CDATA[<h1 id="跨机构联邦风控平台：架构、方法与实践"><a href="#跨机构联邦风控平台：架构、方法与实践" class="headerlink" title="跨机构联邦风控平台：架构、方法与实践"></a>跨机构联邦风控平台：架构、方法与实践</h1><h2]]>
-      </description>
-      <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</category>
-      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
-      <category domain="https://yuzhang.wang/tags/%E8%81%94%E9%82%A6%E9%A3%8E%E6%8E%A7%E5%B9%B3%E5%8F%B0/">联邦风控平台</category>
-      <pubDate>Wed, 15 Oct 2025 02:08:08 GMT</pubDate>
     </item>
   </channel>
 </rss>

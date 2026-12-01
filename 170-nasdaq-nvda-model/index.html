@@ -1,0 +1,1225 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>假如我有三百万：纳指现金流与英伟达二十七倍推演 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="本文是一篇假设性推演，不是我的账户记录，也不是对任何真实收益的证明。黄仁勋离任与复职、QQQ 和 NVDA 的历史收盘价、美元兑人民币汇率来自文末列出的公开资料；定投成交、备兑看涨期权报价、英伟达期权成交和税费处理属于为了解释机制而建立的模型。文中不会把模型说成实盘，也不构成投资建议。  摘要如果把问题写成“我有三百万，怎样在纳指上做出每天六百元现金流，再利用英伟达管理层事件把五万元变成一百三十">
+<meta property="og:type" content="article">
+<meta property="og:title" content="假如我有三百万：纳指现金流与英伟达二十七倍推演">
+<meta property="og:url" content="https://yuzhang.wang/170-nasdaq-nvda-model/index.html">
+<meta property="og:site_name" content="YuZhangWang的领域">
+<meta property="og:description" content="本文是一篇假设性推演，不是我的账户记录，也不是对任何真实收益的证明。黄仁勋离任与复职、QQQ 和 NVDA 的历史收盘价、美元兑人民币汇率来自文末列出的公开资料；定投成交、备兑看涨期权报价、英伟达期权成交和税费处理属于为了解释机制而建立的模型。文中不会把模型说成实盘，也不构成投资建议。  摘要如果把问题写成“我有三百万，怎样在纳指上做出每天六百元现金流，再利用英伟达管理层事件把五万元变成一百三十">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202612011045-nasdaq-nvda-hypothesis.png">
+<meta property="article:published_time" content="2026-12-01T03:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-01T03:00:00.000Z">
+<meta property="article:author" content="YuZhangWang">
+<meta property="article:tag" content="投资推演">
+<meta property="article:tag" content="风险分析">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202612011045-nasdaq-nvda-hypothesis.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "假如我有三百万：纳指现金流与英伟达二十七倍推演",
+  "url": "https://yuzhang.wang/170-nasdaq-nvda-model/",
+  "image": "https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202612011045-nasdaq-nvda-hypothesis.png",
+  "datePublished": "2026-12-01T03:00:00.000Z",
+  "dateModified": "2026-12-01T03:00:00.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "YuZhangWang",
+      "url": "https://yuzhang.wang"
+    }
+  ]
+}</script><link rel="shortcut icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202210171416164.png"><link rel="canonical" href="https://yuzhang.wang/170-nasdaq-nvda-model/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.1.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const mediaQueryDark = window.matchMedia('(prefers-color-scheme: dark)')
+          const mediaQueryLight = window.matchMedia('(prefers-color-scheme: light)')
+
+          if (theme === undefined) {
+            if (mediaQueryLight.matches) activateLightMode()
+            else if (mediaQueryDark.matches) activateDarkMode()
+            else {
+              const hour = new Date().getHours()
+              const start = 6
+              const end = 18
+              const isNight =
+                start < end
+                    ? hour < start || hour >= end
+                    : hour >= start || hour < end
+              isNight ? activateDarkMode() : activateLightMode()
+            }
+            mediaQueryDark.addEventListener('change', e => {
+              if (saveToLocal.get('theme') === undefined) {
+                e.matches ? activateDarkMode() : activateLightMode()
+              }
+            })
+          } else {
+            theme === 'light' ? activateLightMode() : activateDarkMode()
+          }
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":400,"highlightFullpage":true,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: {"limitCount":500,"languages":{"author":"作者: YuZhangWang","link":"链接: ","source":"来源: YuZhangWang的领域","info":"著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。"}},
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://gcore.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: true,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: true
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '假如我有三百万：纳指现金流与英伟达二十七倍推演',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/critical-mobile-nav.css?v=2"><link rel="stylesheet" href="/css/custom.css?v=20261201-2"><link rel="stylesheet" href="/css/font.css"><!-- hexo injector head_end start --><link rel="stylesheet" href="/css/swiper-bundle.min.css"><link rel="stylesheet" href="/css/history-calendar.css"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/rss2.xml" title="YuZhangWang的领域" type="application/rss+xml">
+</head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202210171416164.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar" loading='lazy'/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">170</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">326</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202210171416164.png" alt="Logo" loading='lazy'><span class="site-name">YuZhangWang的领域</span></a><a class="nav-page-title" href="/"><span class="site-name">假如我有三百万：纳指现金流与英伟达二十七倍推演</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">假如我有三百万：纳指现金流与英伟达二十七倍推演</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="fa-fw post-meta-icon fas fa-history"></i><span class="post-meta-label">更新于</span><time datetime="2026-12-01T03:00:00.000Z" title="更新于 2026-12-01 11:00:00">2026-12-01</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">2.1w</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>77 分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:365,&quot;messagePrev&quot;:&quot;距离上次更新已经过去&quot;,&quot;messageNext&quot;:&quot;天,文章内容可能与实际操作有一定出入&quot;,&quot;postUpdate&quot;:&quot;2026-12-01 11:00:00&quot;}" hidden></div><blockquote>
+<p>本文是一篇假设性推演，不是我的账户记录，也不是对任何真实收益的证明。黄仁勋离任与复职、QQQ 和 NVDA 的历史收盘价、美元兑人民币汇率来自文末列出的公开资料；定投成交、备兑看涨期权报价、英伟达期权成交和税费处理属于为了解释机制而建立的模型。文中不会把模型说成实盘，也不构成投资建议。</p>
+</blockquote>
+<h2 id="摘要"><a href="#摘要" class="headerlink" title="摘要"></a>摘要</h2><p>如果把问题写成“我有三百万，怎样在纳指上做出每天六百元现金流，再利用英伟达管理层事件把五万元变成一百三十五万元”，那么最容易得到的答案是一篇看起来很完整的成功故事。真正困难的地方不是把故事写得顺，而是让它在时间、价格、汇率、期权定价、手续费和资金约束上同时成立。</p>
+<p>这篇推演给出的路径是：从 2024 年 2 月 1 日开始，用八个月把 140 万元分批买成 QQQ；剩余资金中留出 155 万元作为现金和短久期流动性资产，再单独划出 5 万元作为英伟达事件期权风险预算。QQQ 完成建仓以后，用少量备兑看涨期权把持仓波动的一部分转换成权利金，以“每个交易日平均 600 元”为目标，而不是承诺每天固定到账。2026 年 5 月底之前，如果期权权利金能够维持模型假设，累计现金流目标约为 26.16 万元。到 2026 年 11 月，英伟达出现真实的 CEO 离任与复职事件，再用 5 万元买入高虚值短期看涨期权，在事件价格窗口内兑现约 27 倍。</p>
+<p>这个结果当然不是“把纳指和英伟达放在一起就会自动发生”的东西。它依赖四个条件：QQQ 在 2024 年至 2026 年间上涨，期权卖方能够在不被频繁行权的情况下收到足够权利金，英伟达在 11 月 20 日形成可观察的低点，复职消息在 11 月 23 日之前没有被市场充分预期。少一个条件，最后的数字就会变。</p>
+<p>所以这篇文字的重点不是证明某个人真的赚到了这笔钱，而是回答一个更窄的问题：如果必须在公开数据上搭出这条路径，具体需要哪些交易、什么时候下单、盈利从哪里来、风险又藏在哪里。</p>
+<h2 id="把故事拆成三个可验证问题"><a href="#把故事拆成三个可验证问题" class="headerlink" title="把故事拆成三个可验证问题"></a>把故事拆成三个可验证问题</h2><p>第一个问题是，2024 年 2 月开始的八期定投到底买了多少 QQQ。只要给定每期人民币金额、美元兑人民币汇率、QQQ 收盘价和摩擦成本，持仓份额就可以直接算出来，不需要依赖任何故事。</p>
+<p>第二个问题是，140 万元持仓怎样产生每个交易日平均 600 元的现金。如果把这 600 元理解成指数基金的分红，答案不成立；QQQ 的分红率和派息节奏都不支持这样的现金流。如果把它理解为卖出上涨空间换来的期权权利金，机制可以成立，但它不是无风险利息，也不保证每周都有足够的权利金。</p>
+<p>第三个问题是，5 万元怎样在英伟达事件里变成 135 万元。普通正股在 2026 年 11 月 20 日至 11 月 23 日之间只上涨了约 31.5%，5 万元最多变成六万多元。只有看涨期权才能在底层股票没有上涨 27 倍的情况下，让权利金价值出现二十多倍的杠杆变化。期权越虚值、剩余期限越短、事件前后的隐含波动率变化越大，倍数就越可能夸张，同时亏损的概率也越高。</p>
+<p>把这三件事拆开以后，文章就不再是“财富经验”，而是一组条件很多的工程问题。下面所有计算都建立在这个前提下。</p>
+<h2 id="假设边界与资金结构"><a href="#假设边界与资金结构" class="headerlink" title="假设边界与资金结构"></a>假设边界与资金结构</h2><p>初始资金设定为 300 万元人民币。第一层是纳指核心仓，计划投入 140 万元，占初始资金的约 46.7%。第二层是流动性储备，留在货币基金、短久期国债或其他可随时变现的低波动资产中，金额为 155 万元。第三层是高风险预算，只拿出 5 万元参与英伟达事件，占初始资金的 1.67%。这三部分相加正好是 300 万元。</p>
+<p>140 万元不一次性投入，而是在 2024 年 2 月 1 日、3 月 1 日、4 月 1 日、5 月 1 日、6 月 3 日、7 月 1 日、8 月 1 日和 9 月 3 日各投入 17.5 万元，总共八期。这里没有把任何一笔投入提前到 2024 年 2 月之前。逢周末或美国市场休市时，按下一个交易日执行；本文使用的日期都是实际有收盘价的交易日。</p>
+<p>为了让计算可以复现，假设每一期的摩擦成本为投入金额的 0.15%，包括换汇价差、券商佣金和少量滑点。这个假设不代表任何具体券商，也不处理个人税务。实际跨境投资还会涉及外汇合规、账户资格、预扣税和居民个人申报，文中的模型只解决价格和现金流问题。</p>
+<p>融资、保证金借款和卖出裸期权都不使用。所有期权都必须由已有 QQQ 份额覆盖，或者使用已经准备好的现金作为明确风险预算。这样做的目的不是降低收益，而是让最坏情况仍然可以计算。</p>
+<div class="mermaid-wrap"><pre class="mermaid-src" hidden>
+flowchart LR
+    A[300 万元初始资金] --&gt; B[140 万元 QQQ 八期定投]
+    A --&gt; C[155 万元现金与短久期资产]
+    A --&gt; D[5 万元 NVDA 事件风险预算]
+    B --&gt; E[持有 432.38 份 QQQ]
+    E --&gt; F[三张备兑看涨期权]
+    F --&gt; G[目标每个交易日平均 600 元]
+    D --&gt; H[124 张短期虚值看涨期权]
+    H --&gt; I[事件窗口模型收益约 27 倍]
+</pre></div>
+
+<h2 id="纳指定投的真实价格路径"><a href="#纳指定投的真实价格路径" class="headerlink" title="纳指定投的真实价格路径"></a>纳指定投的真实价格路径</h2><p>下面的 QQQ 收盘价来自 Nasdaq 历史行情接口。美元兑人民币使用 Frankfurter 提供的公开汇率数据；2024 年 4 月 1 日和 5 月 1 日分别落在部分欧洲市场休市日附近，因此使用最近可用汇率作为换汇近似。每一期扣除 0.15% 摩擦成本后，按当日收盘价换成 QQQ 份额。</p>
+<p>每一期的份额计算公式是：</p>
+<p>$$<br>q_i &#x3D; \frac{175000 \times (1-c)}{e_i \times S_i}<br>$$</p>
+<p>其中 <code>c</code> 是摩擦成本率，第 <code>i</code> 期的汇率记作第 i 期汇率，QQQ 的美元收盘价记作第 i 期价格。因为券商允许碎股，模型保留到小数点后四位，不强行取整。</p>
+<table>
+<thead>
+<tr>
+<th>定投日期</th>
+<th align="right">QQQ 收盘价</th>
+<th align="right">美元兑人民币</th>
+<th align="right">本期份额</th>
+<th align="right">累计份额</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>2024-02-01</td>
+<td align="right">421.88</td>
+<td align="right">7.1822</td>
+<td align="right">57.6686</td>
+<td align="right">57.6686</td>
+</tr>
+<tr>
+<td>2024-03-01</td>
+<td align="right">445.61</td>
+<td align="right">7.1985</td>
+<td align="right">54.4740</td>
+<td align="right">112.1426</td>
+</tr>
+<tr>
+<td>2024-04-01</td>
+<td align="right">444.95</td>
+<td align="right">7.2282</td>
+<td align="right">54.3306</td>
+<td align="right">166.4733</td>
+</tr>
+<tr>
+<td>2024-05-01</td>
+<td align="right">421.52</td>
+<td align="right">7.2410</td>
+<td align="right">57.2492</td>
+<td align="right">223.7225</td>
+</tr>
+<tr>
+<td>2024-06-03</td>
+<td align="right">453.13</td>
+<td align="right">7.2461</td>
+<td align="right">53.2181</td>
+<td align="right">276.9405</td>
+</tr>
+<tr>
+<td>2024-07-01</td>
+<td align="right">481.92</td>
+<td align="right">7.2682</td>
+<td align="right">49.8866</td>
+<td align="right">326.8271</td>
+</tr>
+<tr>
+<td>2024-08-01</td>
+<td align="right">459.66</td>
+<td align="right">7.2484</td>
+<td align="right">52.4454</td>
+<td align="right">379.2725</td>
+</tr>
+<tr>
+<td>2024-09-03</td>
+<td align="right">461.81</td>
+<td align="right">7.1241</td>
+<td align="right">53.1120</td>
+<td align="right">432.3845</td>
+</tr>
+</tbody></table>
+<p>八期合计投入 140 万元，最终持有约 432.3845 份 QQQ。这里有一个容易被忽略的细节：八期定投的最终份额不是用 140 万元除以最后一个价格得到的，而是每一期按自己的汇率和价格成交。尤其是 2024 年 7 月 QQQ 收在 481.92，而 2024 年 8 月又回到 459.66，定投的平均成本与某个单点价格并不相同。</p>
+<p>如果此后不卖出 QQQ、不卖出备兑期权，只按收盘价估值，那么 2026 年 5 月 29 日 QQQ 收于 738.31，美元兑人民币为 6.7668，432.3845 份的市值为：</p>
+<p>$$<br>432.3845 \times 738.31 \times 6.7668 \approx 2160191.51<br>$$</p>
+<p>相对于 140 万元本金，这个买入持有基准上涨约 54.30%。这不是最终结果，因为文章还要在这个持仓上做备兑期权；但它说明纳指核心仓本身确实提供了一段可观的顺风。</p>
+<p>2026 年 11 月，QQQ 从 5 月高点回落。纳斯达克历史数据显示，2026 年 11 月 20 日 QQQ 收于 608.45，按 6.6777 的汇率计算，同样的 432.3845 份价值约 175.68 万元；11 月 23 日收于 651.03，价值约 187.61 万元；11 月 30 日收于 658.15，价值约 189.31 万元。市场上涨不是直线，这正是“每天 600 元”必须靠现金缓冲而不能靠每天卖出固定份额的原因。</p>
+<h2 id="日入六百的真正来源"><a href="#日入六百的真正来源" class="headerlink" title="日入六百的真正来源"></a>日入六百的真正来源</h2><p>先计算目标本身的规模。如果每天按 252 个交易日计算，600 元乘以 252 等于每年 151200 元。相对于 140 万元本金，这个数字等于：</p>
+<p>$$<br>\frac{600 \times 252}{1400000} \approx 10.8%<br>$$</p>
+<p>也就是说，“日入 600”在会计上更接近年化 10.8% 的目标现金流，而不是每天自然产生的固定利息。QQQ 自身不会每天派息，单纯持有指数基金也不会自动把本金变成可消费的现金。比较合适的结构化说法是：用备兑看涨期权把一部分可能的上涨收益提前换成权利金，再用现金储备平滑到账差异。</p>
+<p>模型从 2024 年 9 月 4 日开始，到 2026 年 5 月 29 日结束。按周末和美国市场节假日剔除，这段时间共有约 436 个交易日，按每个交易日 600 元计算，累计目标为：</p>
+<p>$$<br>436 \times 600 &#x3D; 261600<br>$$</p>
+<p>这约等于 87 个完整的周循环。要让三张 QQQ 每周备兑看涨期权的净权利金达到约 3000 元，按平均汇率 6.90 计算，每周需要的毛权利金约为：</p>
+<p>$$<br>\frac{3000}{6.90} \approx 434.78<br>$$</p>
+<p>三张合约合计需要每个交易日对应的周权利金约 435 美元，折合每张合约每份权利金约：</p>
+<p>$$<br>\frac{435}{3 \times 100} \approx 1.45<br>$$</p>
+<p>因此模型的可执行目标不是每天都市场开盘卖出，而是每周选择一次到期日为七到十天的 QQQ 看涨期权，卖三张行权价约为现货价格上方 2% 的合约。只要平均每张合约收到约 1.45 美元的权利金，三张合约一周的毛收入约为 435 美元，乘以 6.90 后约为 3002 元，再按五个交易日摊平，就接近 600 元。</p>
+<p>这个计算看起来漂亮，但它有一个很容易被掩盖的前提：期权不是免费的钱。卖出看涨期权以后，QQQ 在行权价以上的上涨归买方所有。如果市场连续上涨，持仓会被行权，表面的权利金收入是以放弃部分上涨为代价换来的。</p>
+<table>
+<thead>
+<tr>
+<th align="right">每周平均每张权利金</th>
+<th align="right">三张合约的周毛收入</th>
+<th align="right">按 6.90 折算的周收入</th>
+<th align="right">五个交易日平均</th>
+<th align="right">对 QQQ 年化现金流的大致压力</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">0.90 美元</td>
+<td align="right">270 美元</td>
+<td align="right">1863 元</td>
+<td align="right">373 元</td>
+<td align="right">低于目标</td>
+</tr>
+<tr>
+<td align="right">1.45 美元</td>
+<td align="right">435 美元</td>
+<td align="right">3002 元</td>
+<td align="right">600 元</td>
+<td align="right">达到模型目标</td>
+</tr>
+<tr>
+<td align="right">2.20 美元</td>
+<td align="right">660 美元</td>
+<td align="right">4554 元</td>
+<td align="right">911 元</td>
+<td align="right">通常意味着波动更高或行权风险更高</td>
+</tr>
+</tbody></table>
+<p>在操作上，可以用三个规则把模型锁住。每次最多卖三张，不卖第四张，虽然 432 份 QQQ 理论上可以支持四张合约，但留下约 132 份不被覆盖，可以降低被一次性行权后完全失去上涨弹性的风险。第二，开仓只选七到十天到期、行权价约高于现货 2% 的看涨期权；如果权利金低于每张约 1.10 美元，就跳过这一周。第三，权利金衰减到开仓价的 20% 到 25% 时买回，不把临近到期的合约一直持有到周五，以避免被分配和隔夜跳空。</p>
+<p>如果某一周没有合适的权利金，600 元仍要支付，这时就由 155 万元流动性储备支付。现金储备不是收益来源，它的作用是让现金流目标和市场波动脱钩。把这一点写清楚以后，“日入 600”就不再是神秘能力，而是“纳指核心仓 + 备兑期权 + 现金平滑”的组合。</p>
+<h2 id="备兑期权会削掉多少上涨"><a href="#备兑期权会削掉多少上涨" class="headerlink" title="备兑期权会削掉多少上涨"></a>备兑期权会削掉多少上涨</h2><p>QQQ 的买入持有基准到 2026 年 5 月 29 日是约 216.02 万元，但这不代表备兑策略也一定能拿到同样的市值。假设三张合约覆盖了约 300 份 QQQ，剩余约 132 份没有被覆盖。若市场多次穿过行权价，被覆盖部分只能保留行权价以下的涨幅，未被覆盖部分仍然参与上涨。于是最终 NAV 会落在两个极端之间。</p>
+<p>在无期权拖累的理想情况下，核心仓价值约为 216.02 万元，加上已经取出的 26.16 万元权利金，纳指资产的总经济价值约为 242.18 万元。如果备兑策略损失了 QQQ 价格上涨的 25%，核心仓价值约为：</p>
+<p>$$<br>1400000 + (2160191.51 - 1400000) \times 0.75<br>\approx 1970143.63<br>$$</p>
+<p>再加上已经取出的 26.16 万元，纳指资产约为 223.17 万元。如果市场极为强势，备兑策略损失一半的价格上涨，核心仓约为 178.01 万元，加上权利金约为 204.17 万元。</p>
+<p>这三种情况都高于 140 万元的初始本金，但它们的共同点是：收益来自 2024 年至 2026 年的 QQQ 行情，而不是来自“每天固定收入”的魔法。假如 QQQ 在这段时间不涨反跌，备兑权利金只能缓冲一部分损失，不能保证本金和现金流同时安全。</p>
+<h2 id="英伟达事件发生了什么"><a href="#英伟达事件发生了什么" class="headerlink" title="英伟达事件发生了什么"></a>英伟达事件发生了什么</h2><p>英伟达的时间线是本文唯一完全不靠假设的核心事件。</p>
+<p>2026 年 11 月 12 日，NVIDIA 发布管理层过渡公告，称黄仁勋辞任总裁、首席执行官和董事会成员，立即生效；首席财务官 Colette Kress 被任命为临时 CEO，同时继续担任 CFO。市场对治理和不确定性作出反应，NVDA 从 11 月 11 日收盘的 173.73 美元一路下跌，11 月 20 日收于 125.53 美元。</p>
+<p>2026 年 11 月 23 日，NVIDIA 又发布公告，称董事会恢复黄仁勋为总裁、CEO 和董事，立即生效。公告还提到，董事会就与黄仁勋有关的讨论和会议进行了评估，并收到了美国政府高层意见；Kress 继续担任 CFO。消息发布后，NVDA 在 11 月 23 日收于 165.05 美元，较 11 月 20 日收盘上涨约 31.5%。</p>
+<table>
+<thead>
+<tr>
+<th>日期</th>
+<th align="right">NVDA 收盘价</th>
+<th>事件与价格变化</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>2026-11-11</td>
+<td align="right">173.73 美元</td>
+<td>事件前的参考收盘价</td>
+</tr>
+<tr>
+<td>2026-11-12</td>
+<td align="right">166.19 美元</td>
+<td>离任与临时 CEO 公告进入价格</td>
+</tr>
+<tr>
+<td>2026-11-20</td>
+<td align="right">125.53 美元</td>
+<td>事件期间的低位观察点</td>
+</tr>
+<tr>
+<td>2026-11-23</td>
+<td align="right">165.05 美元</td>
+<td>复职公告后单日大幅反弹</td>
+</tr>
+<tr>
+<td>2026-11-30</td>
+<td align="right">152.55 美元</td>
+<td>反弹后仍然存在回撤</td>
+</tr>
+</tbody></table>
+<p>从 11 月 11 日到 11 月 20 日，NVDA 的跌幅约为：</p>
+<p>$$<br>\frac{125.53}{173.73} - 1 \approx -27.75%<br>$$</p>
+<p>从 11 月 20 日到 11 月 23 日，涨幅约为：</p>
+<p>$$<br>\frac{165.05}{125.53} - 1 \approx 31.48%<br>$$</p>
+<p>但到了 11 月 30 日，价格又回到 152.55 美元。把反弹当成“从此一路向上”会忽略事件交易最危险的部分：消息公布后的第一根大阳线，往往也是隐含波动率快速下降、追高者被套的开始。</p>
+<h2 id="为什么普通股票做不到二十七倍"><a href="#为什么普通股票做不到二十七倍" class="headerlink" title="为什么普通股票做不到二十七倍"></a>为什么普通股票做不到二十七倍</h2><p>如果 11 月 20 日把 5 万元按 125.53 美元买入普通 NVDA 股票，到 11 月 23 日按 165.05 美元卖出，价格倍数是：</p>
+<p>$$<br>\frac{165.05}{125.53} \approx 1.315<br>$$</p>
+<p>即使忽略汇率变化和交易费用，5 万元也只能变成约 6.57 万元。正股上涨 31.5% 是真事，但 31.5% 不是 27 倍。要把五万元变成一百三十五万元，需要另一种对价格变化具有非线性敏感度的资产。</p>
+<p>期权满足这个条件。买入看涨期权时，支付的是权利金而不是股票全价；当底层价格上涨并穿过行权价，期权的内在价值会快速上升。虚值期权的杠杆更高，因为初始权利金很便宜。但这不是单纯的放大倍数，而是把“可能归零”写进了交易条件：如果事件没有发生、时间流逝或者波动率下跌，期权可以先于股票变成接近零的价值。</p>
+<p>英伟达事件的实际股票路径提供了一个合适的波动窗口，但不能反过来说“只要看到 CEO 离任就买期权”。如果复职没有发生，股票继续下跌，十一月二十日买入的看涨期权可能在本周内损失大部分本金。也正是这种不对称，使得事后看到的 27 倍不能被解释成可重复的稳定策略。</p>
+<h2 id="风险预算的条件式期权模型"><a href="#风险预算的条件式期权模型" class="headerlink" title="风险预算的条件式期权模型"></a>风险预算的条件式期权模型</h2><p>为了让模型和实际价格对齐，假设 2026 年 11 月 20 日收盘时，NVDA 报 125.53 美元；选择 2026 年 12 月 18 日到期、行权价 150 美元的看涨期权。这个合约距离到期约 28 天，行权价比现货高约 19.5%，属于明显虚值，但在重大治理事件中可能出现异常高的隐含波动率。</p>
+<p>为了估计理论价格，可以用 Black-Scholes 看涨期权公式：</p>
+<p>$$<br>C &#x3D; S e^{-qT}N(d_1) - K e^{-rT}N(d_2)<br>$$</p>
+<p>其中：</p>
+<p>$$<br>d_1 &#x3D; \frac{\ln(S&#x2F;K) + (r-q+\sigma^2&#x2F;2)T}{\sigma\sqrt{T}}<br>$$</p>
+<p>$$<br>d_2 &#x3D; d_1 - \sigma\sqrt{T}<br>$$</p>
+<p>模型假设无风险利率 $r$ 为 4.3%，股息率 $q$ 为 0.1%，事件前隐含波动率 $\sigma$ 为 44%。在这些假设下，150 美元行权价的理论价格约为 0.57 美元。把可成交的买入限价设为 0.56 美元，相当于给买盘留出一点价差。</p>
+<p>5 万元人民币不是 5 万美元。按 2026 年 11 月 20 日美元兑人民币 6.6777 计算，实际可用的美元风险预算约为：</p>
+<p>$$<br>\frac{50000}{6.6777} \approx 7487.62<br>$$</p>
+<p>每张期权对应 100 股，买入 124 张 0.56 美元的合约，权利金为：</p>
+<p>$$<br>124 \times 100 \times 0.56 &#x3D; 6944<br>$$</p>
+<p>再加每张 0.65 美元的佣金，总成本约为 7024.60 美元，折合人民币约 46908 元。这样仍然保留了约 3000 元现金，符合“总风险不超过 5 万元”的约束。</p>
+<p>如果复职发生在 11 月 23 日，NVDA 当日收于 165.05 美元。假设事件后隐含波动率从 44% 回落到 33%，剩下 25 天期限，150 美元看涨期权的理论价值约为 16.34 美元。为了给实际盘口留出折价，模型把卖出限价设为 16.36 美元，接近理论价值而不是假设能在最高点卖掉。</p>
+<p>此时卖出 124 张的毛收入为：</p>
+<p>$$<br>124 \times 100 \times 16.36 &#x3D; 202864<br>$$</p>
+<p>扣除佣金 80.60 美元、SEC 规费约 5.64 美元和少量交易活动费后，净收入约为 202777 美元。按 11 月 23 日美元兑人民币 6.6647 折算，约为 135.15 万元。相对 5 万元风险预算，倍数为：</p>
+<p>$$<br>\frac{1351450.63}{50000} \approx 27.03<br>$$</p>
+<table>
+<thead>
+<tr>
+<th>期权模型项目</th>
+<th align="right">数值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>入场 NVDA 现货</td>
+<td align="right">125.53 美元</td>
+</tr>
+<tr>
+<td>行权价与到期日</td>
+<td align="right">150 美元，2026-12-18</td>
+</tr>
+<tr>
+<td>入场权利金限价</td>
+<td align="right">0.56 美元</td>
+</tr>
+<tr>
+<td>买入数量</td>
+<td align="right">124 张</td>
+</tr>
+<tr>
+<td>入场总成本</td>
+<td align="right">7024.60 美元</td>
+</tr>
+<tr>
+<td>出场现货</td>
+<td align="right">165.05 美元</td>
+</tr>
+<tr>
+<td>出场权利金限价</td>
+<td align="right">16.36 美元</td>
+</tr>
+<tr>
+<td>出场净收入</td>
+<td align="right">约 202777 美元</td>
+</tr>
+<tr>
+<td>折算人民币</td>
+<td align="right">约 1351451 元</td>
+</tr>
+<tr>
+<td>相对 5 万元预算倍数</td>
+<td align="right">约 27.03 倍</td>
+</tr>
+</tbody></table>
+<p>这个表在算术上闭合，但它不是“真实成交单”。实际期权市场里，0.56 美元和 16.36 美元之间还存在买卖价差、流动性、隐含波动率曲面、事件前后券商风控和成交排队。124 张合约虽然对 NVDA 期权来说不算特别庞大，但也足以让实际成交价偏离模型。只要入场贵 0.10 美元、出场便宜 1 美元，最终倍数就会明显下降。</p>
+<h2 id="模型最脆弱的地方不是股票方向"><a href="#模型最脆弱的地方不是股票方向" class="headerlink" title="模型最脆弱的地方不是股票方向"></a>模型最脆弱的地方不是股票方向</h2><p>事后看，方向似乎非常简单：股价从 125.53 涨到 165.05，买入看涨期权就赚钱。交易发生之前，没有人能确定复职一定会在三天内完成。11 月 20 日买入期权的人，实际上是在用公开信息猜测董事会和政府的下一步，而不是拿到了私有信息。如果有人在复职公告前知道结果并提前交易，问题就不再是投资，而是内幕信息合规。</p>
+<p>剩余期限也是风险来源。模型选择 12 月 18 日到期，而不是三天后到期的周合约，是为了给事件延迟留出时间。即使这样，如果复职推迟一周，期权仍然会经历时间价值损耗；如果股价跌到 115 美元，150 美元看涨期权可能接近零，5 万元风险预算就会被全部消耗。</p>
+<p>隐含波动率更是一个不容易被外行看见的变量。事件前的恐慌会让虚值期权变贵，事件解决的瞬间又会让波动率大幅下降。模型之所以能在股票只涨 31.5% 的情况下拿到 27 倍，靠的是行权价的距离、时间价值和波动率共同变化。它不是因为股票本身翻了 27 倍。</p>
+<p>还有一个经常被忽略的问题：如果低位买入后股价反弹到 145 美元，但复职没有发生，期权可能从 0.56 美元涨到 3 美元左右，看起来赚了五倍；随后市场重新下跌，权利金又会迅速回吐。路径不对，方向对也可能亏钱。期权交易不是把股票观点无限放大，而是把时间、波动率和方向同时买进。</p>
+<h2 id="合并账户后的结果"><a href="#合并账户后的结果" class="headerlink" title="合并账户后的结果"></a>合并账户后的结果</h2><p>把纳指核心仓和英伟达风险仓放在一起，可以做出一个账面图景，但必须明确这是模型，而不是账户流水。</p>
+<p>到 2026 年 11 月 30 日，QQQ 收于 658.15，美元兑人民币为 6.6525。按此前的 432.3845 份计算，纯买入持有的 QQQ 价值约为 189.31 万元，比 140 万元本金高 35.22%。如果备兑策略放弃了 25% 的价格上涨，QQQ 核心市值约为：</p>
+<p>$$<br>1400000 + (1893127.80 - 1400000) \times 0.75<br>\approx 1769845.85<br>$$</p>
+<p>在 2026 年 6 月之前已经取出的权利金目标为 26.16 万元，英伟达期权模型净收入约 135.15 万元，初始留下的流动性储备为 155 万元。四项相加约为：</p>
+<p>$$<br>1769845.85 + 261600 + 1351450.63 + 1550000<br>\approx 4932896.48<br>$$</p>
+<p>这个数字看起来足以把“300 万”讲成一个非常漂亮的财富故事，但它同时暴露了故事的误导性。26.16 万元现金流来自卖出上涨空间的期权，英伟达的 135 万元来自一次事件窗口和极高杠杆，QQQ 的剩余市值来自 2024 年至 2026 年的牛市。三件事都不是同一种能力，也不能用一句“我会投资”概括。</p>
+<p>如果英伟达期权全部归零，5 万元风险预算变成零；如果 QQQ 在 2026 年下半年继续下跌，纳指核心仓的账面价值还会变化。模型的 493 万元不是保底数字，而是多个有利条件同时成立时的一个节点值。</p>
+<h2 id="现金流和收益不是同一个概念"><a href="#现金流和收益不是同一个概念" class="headerlink" title="现金流和收益不是同一个概念"></a>现金流和收益不是同一个概念</h2><p>这篇推演最容易出现的一个偷换，是把“持仓上涨”和“到账收入”混在一起。2024 年至 2026 年，QQQ 的市值上涨确实可以变成现金，但需要在某个时间卖出份额；如果卖出以后不重新买入，持仓规模会下降。备兑期权的权利金可以持续收到，但它是用承担行权风险换来的。两者都可以改善现金流，却对应不同的资本结构。</p>
+<p>真正的日入 600 需要回答：今天的 600 元来自哪里？是基金分红、期权权利金、卖出份额，还是现金储备？如果答案是“组合市值今天上涨了 600 元”，那只是浮盈，不是可用于生活的现金。如果答案是“今天卖出份额拿到了 600 元”，那就必须记录份额减少；如果答案是“卖出备兑期权拿到了 600 元”，则必须承认未来上涨空间被卖掉了。</p>
+<p>在 140 万元的本金上，10.8% 的目标现金回报并不低。它需要承担 QQQ 的权益风险、期权行权风险和汇率风险，不能当作无风险利率。把它写成“每月固定工资”是一种叙事技巧，不是财务事实。</p>
+<h2 id="这套模型的反证与压力测试"><a href="#这套模型的反证与压力测试" class="headerlink" title="这套模型的反证与压力测试"></a>这套模型的反证与压力测试</h2><p>第一个反证是 QQQ 长期横盘甚至下跌。如果 2024 年 2 月以后 QQQ 没有上涨，备兑权利金可能仍然产生一部分现金流，但核心仓会因为价格下跌而缩水。每日 600 元的提款会加速本金消耗，除非现金储备足够覆盖整个低迷周期。</p>
+<p>第二个反证是期权被连续行权。如果 QQQ 多次快速上涨到行权价以上，卖出看涨期权会在上涨过程中不断放弃收益。表面上每周都在收权利金，实际上核心仓的净值可能落后于不卖期权的持有者。因此文章用 25% 和 50% 的上涨让渡来估算，而不是只把权利金加在最终市值上。</p>
+<p>第三个反证是英伟达事件没有按照剧本完成。复职可以被推迟、被否决，或者虽然发生但市场已经提前定价。模型之所以要求只拿 5 万元，是因为这个仓位的合理预期不是“大概率赚 27 倍”，而是“用可承受的全损换取一个非对称事件机会”。如果拿 50 万元去做同样的期权，收益的倍数可能不变，但家庭的生存风险会完全改变。</p>
+<p>第四个反证是叙事偏差。人们会把成功交易写成判断力，把失败交易删掉。看到一个人说“我在 125.53 买、165.05 卖”，很自然会以为他知道底部在哪；但真实交易过程可能只是分批试错，前面几次已经止损，最后一次刚好被记住。本文采用的是事后对齐的价格路径，不能证明当时任何人都能精确抄底。</p>
+<p>第五个反证是成本。外汇价差、跨境交易费用、数据订阅费、税务成本和资金机会成本都没有完全体现在模型的超额收益里。三百万资金如果需要随时应对生活、家庭或职业变化，流动性储备的收益可能低于 QQQ，这也是必须计入组合的真实成本。</p>
+<h2 id="完整时间线"><a href="#完整时间线" class="headerlink" title="完整时间线"></a>完整时间线</h2><p>从 2024 年 2 月 1 日开始，每月的第一个可用交易日投入 17.5 万元。前七期的平均买入价格并不低，2024 年 7 月甚至买在 481.92 美元的阶段高位；但因为后面仍有 8 月、9 月的投入，最终持仓不是单点押注。</p>
+<p>2024 年 9 月 3 日完成第八期后，纳指核心仓从“建仓模式”切换到“权利金模式”。每周只卖三张七到十天到期的 QQQ 看涨期权，权利金低于阈值就跳过，由现金储备支付当周 600 元的日目标。到 2026 年 5 月 29 日，按模型计算累计目标现金流为 26.16 万元。</p>
+<p>2026 年 11 月 12 日，NVIDIA 公告黄仁勋辞任，Colette Kress 任临时 CEO。11 月 20 日，NVDA 跌到 125.53 美元，模型从单独的 5 万元风险预算中买入 124 张 12 月 18 日到期、行权价 150 美元的看涨期权。11 月 23 日，NVIDIA 公告黄仁勋复职，NVDA 收于 165.05 美元，模型按 16.36 美元卖出期权，得到约 135.15 万元人民币。</p>
+<p>这条时间线在价格层面可以闭合，但每一步都必须满足交易前就已经写好的规则。若只是在事后把低点和高点连起来，谁都能做出一条完美曲线；真正可检验的不是曲线本身，而是当时的价格、公告、成交条件和风险边界。</p>
+<h2 id="为什么起点决定叙事可信度"><a href="#为什么起点决定叙事可信度" class="headerlink" title="为什么起点决定叙事可信度"></a>为什么起点决定叙事可信度</h2><p>这篇文章把第一笔投入放在 2024 年 2 月，而不是更早，也不是刻意选一个事后看起来最低的位置。2024 年 2 月 1 日 QQQ 收于 421.88 美元，之后在 3 月、4 月、5 月分别出现 445.61、444.95 和 421.52 美元的价格。如果作者站在 2026 年回看，当然可以挑 2024 年某个阶段低点一次性买入，再宣称自己“有判断力”；但那是用 2026 年的信息改写 2024 年的决策，属于典型的事后偏差。</p>
+<p>固定月份、固定金额、固定规则的定投反而更诚实。它承认买入者事先不知道下一期会更高还是更低，也承认某几期可能买在高位。2024 年 7 月 QQQ 收于 481.92 美元，是八期中的相对高点；8 月又回到 459.66 美元，9 月回到 461.81 美元。若只截取 2 月的低点与 7 月的高点，叙事会完全不同；加入完整八期，才能看见定投的真实含义。</p>
+<p>起点对最终结果影响很大。假设 2024 年 2 月以后 QQQ 先下跌 30%，同样每月投入 17.5 万元，最终份额会更多，但账面回撤也会更长；假设 2024 年 2 月以后 QQQ 快速上涨，定投的平均成本会被抬高，现金流策略也会更早面对期权行权。不能只选择一种路径来证明策略优秀。文章采用一条已经发生的价格路径，是为了让数字可复核，不是为了说明这条路径在事前可以预测。</p>
+<p>从统计上说，单个起点的结果不是策略的期望值。三百万资产在两三年内的路径只包含有限次市场状态，不能代表未来十年的分布。即使模型在 2024 年至 2026 年成立，也不能推出 2027 年以后仍然成立。若把这个样本外推到长期，至少需要用滚动窗口、不同起点、不同汇率和市场波动率做敏感性分析，而不是只展示一个最好看的时间段。</p>
+<h2 id="汇率、成交价与价格口径"><a href="#汇率、成交价与价格口径" class="headerlink" title="汇率、成交价与价格口径"></a>汇率、成交价与价格口径</h2><p>人民币换成美元以后，收益率会同时受到 QQQ 美元价格和美元兑人民币汇率影响。2024 年 2 月 1 日的美元兑人民币约为 7.1822，2026 年 5 月 29 日约为 6.7668，人民币在这一段相对升值；这对人民币计价的 QQQ 收益形成拖累。如果只看 QQQ 从 421.88 涨到 738.31，会以为收益率是 75% 左右；叠加汇率以后，买入持有模型的收益率是 54.30%。</p>
+<p>这正是为什么跨境策略不能只用美元涨跌幅讲故事。美元资产上涨，人民币计价未必同比例上涨；美元汇率下跌会吞掉一部分收益，汇率上涨又会放大收益。本文没有对汇率做主动交易，也没有把汇率变化当成独立收益来源。每一期的换汇价格和期末估值都单独计算，目的就是避免把美元价格的表现误写成人民币到手收益。</p>
+<p>另一个价格口径问题是收盘价与成交价。历史数据提供收盘价，不代表模型可以在收盘时精确成交。定投日的实际执行时间可能早于或晚于收盘，真实成交价会有佣金和滑点。期权的差别更大：模型使用理论价格和限价，真实盘口则可能因为买卖价差、成交量和事件波动而偏离。</p>
+<p>文章忽略 QQQ 分红，是一种保守处理。若期间收到分红，再投入会增加份额；若不投入，分红会成为现金。不同处理方式会改变最终市值。忽略分红使模型更容易检查，也避免把分红重复计入现金流；但在真实账户中，分红、预扣税和再投资日期都必须记录。</p>
+<h2 id="分批建仓背后的路径依赖"><a href="#分批建仓背后的路径依赖" class="headerlink" title="分批建仓背后的路径依赖"></a>分批建仓背后的路径依赖</h2><p>定投的核心不是“每月买一点”这个动作，而是买入规则在不同价格下产生的自动调整。价格高时固定金额买到更少份额，价格低时买到更多份额。2024 年 2 月的 421.88 美元对应约 57.67 份，7 月的 481.92 美元只对应约 49.89 份；同样的 17.5 万元，在高位买到的份额少了接近 14%。这并不保证赚钱，但它降低了单点判断错误的集中度。</p>
+<p>固定金额定投也有自己的反例。如果资产长期下跌，定投会持续把现金投入一个不断缩水的资产；如果交易成本很高，每次小额投入会被费用侵蚀；如果换汇成本在短期内剧烈波动，月末和月初的差别可能超过指数本身的日内变化。文章用 0.15% 作为摩擦成本，是便于建模的假设，真实账户的摩擦可能更高或更低。</p>
+<p>定投结束以后，策略才进入第二阶段。这一点很重要：2024 年 2 月到 9 月的目标只是建仓，不是每天产生 600 元。把建仓期的 QQQ 浮盈当成“日入”，或者把未投入的 155 万元现金利息当成“纳指收益”，都会重复计算。严格来说，600 元现金流只在核心仓完成建仓、且备兑规则开始执行以后才成立。</p>
+<p>如果八期结束时 QQQ 处于亏损状态，情况会怎样？模型不会强行卖出核心仓来补现金流。备兑期权仍然可以卖，但权利金通常不能抵消全部下跌；现金储备会承担一段时间的生活支出。真正危险的是在低位卖出核心仓，再把卖出所得当作“安全现金”，最后错过反弹。策略必须提前规定核心仓的最低规模、最大提款比例和停止卖出备兑的条件。</p>
+<h2 id="备兑期权的时间与波动率成本"><a href="#备兑期权的时间与波动率成本" class="headerlink" title="备兑期权的时间与波动率成本"></a>备兑期权的时间与波动率成本</h2><p>备兑看涨期权表面上只是“用股票换权利金”，实际上同时交易了三个变量：方向、时间和波动率。到期日越近，期权的时间价值衰减越快；隐含波动率越高，权利金越贵；行权价越接近现货，被行权的概率越高。任何一个变量变化，都可能把看起来稳定的每周 600 元变成无法维持的现金流。</p>
+<p>在平稳市场里，卖出一周后到期、行权价高于现货 2% 的看涨期权，可能收到不大的权利金。市场若没有突破行权价，到期作废，权利金留下；市场若突破行权价，持股者需要在现货上涨和卖出义务之间做选择。若直接让期权行权，股票会按行权价卖出；若想保留股票，则需要买回期权或向上滚动，成本可能吞噬已经收到的权利金。</p>
+<p>假设 QQQ 在开仓时是 600 美元，三张 612 美元行权价的周看涨期权每张收到 1.45 美元。到周五，QQQ 仍在 612 美元以下，三张合约作废，账户留下 435 美元。若 QQQ 涨到 620 美元，612 美元行权价的期权内在价值至少是 8 美元，之前的 1.45 美元权利金并不能抵消股价上涨带来的机会成本；若回补期权，可能需要支付远高于初始权利金的金额。</p>
+<p>因此，备兑策略经常出现一种看似矛盾的结果：每周都收到现金，年度总收益却可能落后于单纯持有。权利金是现金流，不是无风险收益；它的经济对价是把行权价以上的上涨卖掉。把现金流展示出来、把机会成本藏起来，正是许多高收益叙事最常见的剪辑方式。</p>
+<p>波动率也会改变权利金。事件前的隐含波动率上升，会让卖方收到更厚的权利金；事件结束后波动率下降，权利金又会迅速变薄。卖期权的人并不能控制市场给多少溢价。如果某个星期 QQQ 的隐含波动率极低，强行卖到 1.45 美元可能意味着把行权价压得太近，下一次上涨就容易被行权。模型因此设置跳过规则：低于阈值就不交易，让现金储备承担当周目标。</p>
+<h2 id="逐周执行与风险控制"><a href="#逐周执行与风险控制" class="headerlink" title="逐周执行与风险控制"></a>逐周执行与风险控制</h2><p>把每日 600 元当作目标以后，最容易犯的错误是每天都需要一个交易动作。事实上，美国股票和 ETF 的周期权并不需要每天交易；更合理的做法是每周建立一次或两次仓位，按照固定的到期日、行权价和权利金阈值执行。每天查看市场是为了管理风险，不是为了制造 600 元现金。</p>
+<p>可以把这个策略写成一个简单的流程：周一开盘后观察 QQQ 的隐含波动率和一周内的隐含波动区间；若权利金达到阈值，卖出三张约 2% 虚值的看涨期权；若不到阈值，跳过；若 QQQ 快速接近行权价，提前买回或向上滚动；若因行权卖出了股票，记录实际卖出价和份额变化，等下一次规则满足时再决定是否补回。每个动作都要留下理由，而不是只记录赚了多少钱。</p>
+<p>现金储备在流程中承担两个功能。第一，当某周权利金不足时，仍然可以支付 600 元的生活现金流，避免因为市场环境不好而强行交易。第二，当 QQQ 下跌、核心仓出现回撤时，储备可以提供心理和财务缓冲，防止在低点卖出。储备本身应该放在低波动、可快速变现的资产中，不能因为追逐收益又把它投回同一个高波动仓位。</p>
+<p>期权行权以后，账户结构会发生变化。卖出 300 份 QQQ 意味着三张合约对应的备兑仓消失，核心仓剩余 132.38 份左右；现金增加，但上涨弹性下降。策略不能把这笔现金默认为“利润”，它只是资产从股票换成了现金。若想恢复原来的 QQQ 暴露，必须按新的价格重新买入，买入价可能已经高于行权价，等于用实际亏损换来了现金流。</p>
+<h2 id="现金流目标的分层账本"><a href="#现金流目标的分层账本" class="headerlink" title="现金流目标的分层账本"></a>现金流目标的分层账本</h2><p>如果只用一张总收益表，很容易把本金、浮盈和现金流混为一谈。更清楚的做法是把三百万分成四个账本：初始本金、纳指核心仓、期权权利金账户、英伟达风险账户。每个账本记录流入、流出、期末市值和未实现收益；任何一笔 600 元提款都必须从某个账本扣出，而不是在总表里凭空增加。</p>
+<p>纳指核心仓的流入是八期定投，流出是卖出 QQQ 或行权导致的份额减少。期权权利金账户的流入是卖出看涨期权收到的权利金，流出是买回、行权损失、佣金和提款。英伟达风险账户的流入是 5 万元预算，流出是期权权利金和佣金；事件结束以后，剩余现金回到流动性账户。现金账户则只承担储备、换汇、税务和提款，不把未实现浮盈算成可消费现金。</p>
+<p>按这个账本，2024 年 9 月之前的 600 元不是来自 QQQ，而是来自储备或尚未动用的现金；2024 年 9 月以后如果没有卖出期权，也没有足够权利金，600 元仍然由储备支付。只有权利金账户实际收到并扣除交易成本之后，才能说这部分现金流来自备兑策略。这种记账方式会让文章显得没那么神奇，却能让模型经得起追问。</p>
+<p>账本还可以帮助识别“收益重复计算”。如果 QQQ 市值已经按 216.02 万元估值，那么再把同一段时间的权利金加进去会得到总经济价值，但不能把 216.02 万元和权利金分别当成两个独立本金；如果已经取出 26.16 万元，则核心仓市值应该相应降低或在资产表上体现为现金流出。表格不清晰时，最容易出现“本金没少、现金又多了”的假象。</p>
+<h2 id="事件研究的证据等级"><a href="#事件研究的证据等级" class="headerlink" title="事件研究的证据等级"></a>事件研究的证据等级</h2><p>英伟达 CEO 离任与复职是真实事件，但“真实事件”不等于“所有关于事件的交易故事都真实”。证据至少可以分成四层：第一层是公司公告、SEC 文件和交易所历史价格；第二层是公司新闻稿、财报电话会和政府公开表态；第三层是媒体报道与分析；第四层是社交媒体截图、个人信息流和无法核验的账户收益。文章的策略只能建立在第一层数据上，第二、第三层用于解释背景，第四层不能直接当成成交证据。</p>
+<p>离任公告出现市场反应，可能是治理风险、战略不确定性、监管风险或流动性共同作用的结果。不能因为股价在 11 月 20 日下跌，就断言下跌完全由黄仁勋离任造成，也不能因为 11 月 23 日反弹，就断言涨停式的收益完全由复职造成。事件研究要区分同期指数、行业、利率和波动率变化，否则会把宏观因素误归因给单条新闻。</p>
+<p>这也是为什么文章把股票的 31.5% 反弹和期权的 27 倍分成两个独立步骤。股票反弹是可观测的市场价格变化；期权倍数是对路径、行权价、期限和波动率建模后的结果。把两者混在一起，容易让人以为买入股票本身就会自动产生 27 倍，而真实情况是正股只贡献了 1.315 倍。</p>
+<p>如果要做更严格的研究，应该找到事件窗口内 NVDA 期权的逐笔成交和隐含波动率，而不是只用一个理论价格。本文没有声称拥有逐笔数据，因此在表格里明确标出“模型入场”和“模型出场”。这种区分不会削弱推演价值，反而让读者知道哪些数字可以复制，哪些数字只是参数。</p>
+<h2 id="英伟达期权的价格敏感性"><a href="#英伟达期权的价格敏感性" class="headerlink" title="英伟达期权的价格敏感性"></a>英伟达期权的价格敏感性</h2><p>把行权价固定为 150 美元，假设剩余 25 天、事件后波动率为 33%，可以看到底层价格变化对期权价值的影响并不是线性的。下面这张表只是理论敏感性，不是实际盘口报价：</p>
+<table>
+<thead>
+<tr>
+<th align="right">NVDA 理论价格</th>
+<th align="right">150 美元看涨期权理论价值</th>
+<th align="right">相对 0.56 美元入场的倍数</th>
+<th>交易含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">115 美元</td>
+<td align="right">约 0 美元</td>
+<td align="right">约 0 倍</td>
+<td>本金接近全部损失</td>
+</tr>
+<tr>
+<td align="right">125.53 美元</td>
+<td align="right">约 0.09 美元</td>
+<td align="right">约 0.16 倍</td>
+<td>即使未下跌太多，期权也会因时间价值被消耗</td>
+</tr>
+<tr>
+<td align="right">135 美元</td>
+<td align="right">约 0.71 美元</td>
+<td align="right">约 1.27 倍</td>
+<td>方向对了但幅度不足，仍可能亏钱</td>
+</tr>
+<tr>
+<td align="right">145 美元</td>
+<td align="right">约 3.11 美元</td>
+<td align="right">约 5.55 倍</td>
+<td>开始出现明显的杠杆收益</td>
+</tr>
+<tr>
+<td align="right">150 美元</td>
+<td align="right">约 5.38 美元</td>
+<td align="right">约 9.61 倍</td>
+<td>到达行权价，仍包含时间价值</td>
+</tr>
+<tr>
+<td align="right">155 美元</td>
+<td align="right">约 8.40 美元</td>
+<td align="right">约 15 倍</td>
+<td>进入实值区，收益加速</td>
+</tr>
+<tr>
+<td align="right">165.05 美元</td>
+<td align="right">约 16.34 美元</td>
+<td align="right">约 29.18 倍</td>
+<td>接近文章模型的兑现位置</td>
+</tr>
+<tr>
+<td align="right">175 美元</td>
+<td align="right">约 25.62 美元</td>
+<td align="right">约 45.75 倍</td>
+<td>上涨进一步放大，但实际 IV 和买卖价差会改变结果</td>
+</tr>
+</tbody></table>
+<p>这张表说明，27 倍不是“股票上涨 27 倍”，而是“标的上涨约 31.5%，期权从虚值变成实值，同时时间价值和波动率发生重新定价”。如果到期日更远、行权价更低，期权价格会更贵，倍数更低；如果行权价更高、到期日更短，期权更便宜，但归零概率也更高。杠杆不是免费的，它只是把结果的分布拉得更极端。</p>
+<p>在真实市场里，期权报价还会受到买卖价差影响。开仓时的 0.56 美元可能是中间价，实际买入可能需要 0.60 美元；退出时的 16.36 美元可能是理论价值，实际卖出可能只有 15.80 美元。模型故意使用接近理论值的限价，是为了让算术闭合；若读者把这当成可复制成交，便会忽略真实流动性。</p>
+<h2 id="如果事件延迟或失败"><a href="#如果事件延迟或失败" class="headerlink" title="如果事件延迟或失败"></a>如果事件延迟或失败</h2><p>假设 11 月 23 日没有复职公告，而是继续调查，NVDA 在 125 美元附近横盘。距离到期只剩 25 天，150 美元看涨期权的理论价值可能从 0.56 美元降到 0.09 美元，5 万元风险预算只剩不到一万元。若股价跌到 115 美元，期权可能接近零，且由于剩余期限太短，反弹也未必能把权利金恢复到入场水平。</p>
+<p>假设复职公告推迟一周，但 NVDA 已经涨到 145 美元。期权可能值 3 美元左右，表面上是五倍收益，但如果交易者没有卖出，随后波动率下降、股价回落到 130 美元，期权又会迅速缩水。期权交易最怕的不是“没有方向”，而是“方向对了但兑现晚了”。时间是买方每天都要支付的成本。</p>
+<p>假设复职发生，但市场提前知道，11 月 20 日的期权已经被大量买盘推高。0.56 美元可能买不到，实际成本变成 1.50 美元；同样的 165 美元出场，倍数只剩不到十一倍。新闻是否“新鲜”比新闻是否“重要”更能决定事件交易收益。公开信息也能交易，但公开信息不等于未被定价。</p>
+<h2 id="复利、提款与再投资的选择"><a href="#复利、提款与再投资的选择" class="headerlink" title="复利、提款与再投资的选择"></a>复利、提款与再投资的选择</h2><p>每天的 600 元一旦被提走，就不再参与后续复利。若把 26.16 万元留在账户里继续投资，2026 年 5 月的期末资产会更高；但文章的目标是现金流，不是最大化期末净值。提款与再投资的选择必须和真实生活目标一致：如果 600 元用于生活，就不能把它同时算进复利本金；如果暂时不用，就应该把它放回现金或短债，并在账本里标记为“可再投资”。</p>
+<p>期权的权利金也有类似问题。卖出一周期权获得的 435 美元，是已经实现还是尚未实现的收入？如果当天买回，收入会被交易成本抵消；如果持有到期作废，才是完整权利金；如果被行权，权利金要并入股票卖出价一起计算。文章在现金流表里把权利金视为已实现，是一种简化；真实账户需要逐笔记录开仓、平仓、行权和手续费。</p>
+<p>复利并不是本文的亮点。140 万元核心仓的最终变化主要来自 QQQ 价格和汇率，26.16 万元现金流只是减少了对本金的依赖。真正把总资产从三百万推到更高数量级的，是英伟达期权这笔高度幸存的事件交易。若不把这两部分分开，读者会误以为每天 600 元的稳定现金流可以自然长成 27 倍收益。</p>
+<h2 id="账户、税务与合规边界"><a href="#账户、税务与合规边界" class="headerlink" title="账户、税务与合规边界"></a>账户、税务与合规边界</h2><p>跨境投资首先需要合法的账户和外汇路径。不同地区对境外证券账户、资金汇出、年度申报和税务处理有不同要求；阅读本文的人不能把模型当成规避监管的方案。文章只讨论价格与风险，不提供开户、换汇或税务规避建议。真实执行前应当向持牌机构、税务专业人士或法律顾问核对当地规则。</p>
+<p>期权交易还涉及额外的市场规则。美式期权可以在到期前被行权，ETF 期权通常有实物交割和行权后的股票交割安排；卖出看涨期权可能被提前指派，尤其是接近分红日或深度实值时。买入看涨期权虽然最大亏损是权利金，但如果使用融资、保证金或卖出其他期权，亏损可能超过账户现金。</p>
+<p>税务成本也不能忽略。不同税务居民身份、账户所在地和交易品种可能适用不同税率、申报表格和预扣规则。模型没有把个人税务纳入收益率，因此 135 万元的模型收入不是最终可支配收入。把税前数字写成到手收入，是另一种常见的叙事误差。</p>
+<h2 id="这个模型能否被复制"><a href="#这个模型能否被复制" class="headerlink" title="这个模型能否被复制"></a>这个模型能否被复制</h2><p>如果只看操作步骤，模型可以被写得很短：定投 QQQ、卖备兑、等事件、买虚值看涨、反弹卖出。问题是每一步都需要事先的风险边界。QQQ 买入时不知道自己会经历 2024 年到 2026 年的上涨；卖出备兑时不知道下一周会不会出现大幅突破；买入 NVDA 期权时不知道董事会会不会复职。操作步骤并不等于可复制策略。</p>
+<p>可复制性至少需要满足三点：规则事前固定，风险预算与本金的承受能力匹配，结果可以逐笔核验。文章给出了规则和模型，但没有券商流水，因此不能证明某个具体账户执行过；文章给出了公开价格和理论定价，但不能证明未来同一事件会重复。可复制的是分析方法，不是收益数字。</p>
+<p>如果把模型用于真实资金，第一步应该是缩小风险预算，而不是先追求每天 600 元。先用小额账户验证换汇、下单、期权行权、记账和税务流程，再考虑扩大核心仓。因为模型的最大风险不在数学，而在执行细节：一个错误的期权代码、一次没有注意的到期日、一次误以为“权利金就是利润”的行权，都可能让表格里的漂亮结果变成另一条路径。</p>
+<h2 id="事件窗口里的市场微观结构"><a href="#事件窗口里的市场微观结构" class="headerlink" title="事件窗口里的市场微观结构"></a>事件窗口里的市场微观结构</h2><p>英伟达在 2026 年 11 月 20 日至 11 月 23 日之间的价格变化，不能只用“收盘到收盘”解释。交易者还面对开盘跳空、盘前消息、买卖价差、隐含波动率曲面、期权流动性、做市商对冲和保证金要求。模型使用收盘价是为了计算简单，但真实成交发生在盘中，任何一分钟的延迟都可能改变结果。</p>
+<p>买入看涨期权时，交易者支付的不只是方向判断，还包括对事件发生时间和波动率的判断。复职公告前，市场可能已经给“调查结束”或“董事会支持”一定概率，虚值看涨期权的价格包含了这部分概率。若公告被市场视为比预期更确定，隐含波动率会上升；公告落地后，不确定性消失，隐含波动率又会下降。模型中的入场价格为 0.56 美元，出场价格为 16.36 美元，二者不是同一个波动率环境。</p>
+<p>期权也有流动性分层。平值合约通常成交最活跃，深度虚值合约的买卖价差更宽，124 张订单可能分成多笔成交。若在事件前情绪最恐慌的时候买入，卖方的报价可能迅速抬高；若在复职公告后追买，价格又可能已经包含大量预期。事件交易的核心不是知道新闻，而是知道新闻相对于价格包含了多少信息。</p>
+<p>收盘价还有一个隐含假设：模型可以在收盘时按最后价格成交。现实里，收盘集合竞价、盘后交易和做市商风险控制会让大额期权订单出现滑点。把出场设为 16.36 美元，而不是直接使用理论最高值，已经是对滑点的一部分保守处理；但若真正下单时期权只有 14 美元买价，模型倍数会立刻下降。所有事件交易都应该先用限价单验证市场深度，再决定是否扩大规模。</p>
+<p>市场微观结构还会影响止损。虚值期权在事件前的价格很低，日内跳动却可能非常大；同样的权利金从 0.56 跌到 0.30，看起来只差 26 美分，实际上是本金损失约 46%。如果没有事先定义止损、仓位和退出条件，交易者很容易在最大不确定性时凭情绪加仓，把本来可以控制的风险变成不可控制的损失。</p>
+<h2 id="公司治理事件为什么会产生非对称收益"><a href="#公司治理事件为什么会产生非对称收益" class="headerlink" title="公司治理事件为什么会产生非对称收益"></a>公司治理事件为什么会产生非对称收益</h2><p>英伟达这类公司治理事件同时影响多个变量：管理层能力、战略连续性、政府关系、供应链信任、员工稳定性和监管风险。市场在公告前只能给这些变量分配概率，公告后概率会快速重估。由于股票价格是连续变量，而期权价格会把未来分布的变化压缩成权利金，治理事件就可能在短期内产生极高的期权倍数。</p>
+<p>但非对称收益也意味着非对称风险。复职消息可能让股价上涨，辞职消息可能让股价下跌，调查消息可能让波动率上升，董事会延期可能让时间价值消失。交易者不是买了一个“必然发生的结果”，而是买了一个“市场正在重新定价的概率分布”。期权价格之所以便宜，是因为它在入场时看起来很难兑现。</p>
+<p>董事会、政府和公司管理层的决策不是可观测的连续变量，而是离散事件。离散事件可能突然发生，也可能无限期推迟。这种不确定性会增加事件前权利金，也会增加事件后波动率崩塌的速度。模型选择 28 天期限而不是三天期限，正是为了给“离散事件”的延迟留出缓冲；但如果延期超过市场愿意支付的时间价值，缓冲仍然不够。</p>
+<p>从信息角度看，公开公告是所有人都能看到的事实，但市场对公告的理解并不一致。有人把它看作治理风险，有人把它看作董事会纠错，有人把它看作买入机会，有人把它看作流动性事件。正是这些不同理解形成了交易。但任何基于非公开信息的提前交易都会改变性质，不能用“事件驱动”作为合理化内幕交易的理由。</p>
+<h2 id="为什么不能把三百万全押在期权上"><a href="#为什么不能把三百万全押在期权上" class="headerlink" title="为什么不能把三百万全押在期权上"></a>为什么不能把三百万全押在期权上</h2><p>5 万元变成 135 万元很吸引人，但把同样的策略扩大到 150 万元，风险结构会完全不同。5 万元全损只占三百万资产的 1.67%，仍保留绝大部分本金；150 万元全损会直接损失一半资产，恢复难度和心理压力都不可同日而语。收益倍数相同，不代表风险可承受度相同。</p>
+<p>期权收益分布具有明显的右偏特征：大多数交易可能亏损或归零，少数交易贡献极高的收益。事前知道赔率不等于事前知道概率。假设一笔虚值期权成功时有 27 倍回报，失败时归零，看起来只要成功概率高于约 3.7% 就有正期望；但真实概率、隐含波动率、成本和时间价值都不是常数，单次交易可能连续亏损，心理和资金曲线都可能无法承受。</p>
+<p>用固定风险预算还有一个实际好处：它强迫策略把“事件判断”和“生活资产”分开。155 万元流动性储备和 140 万元纳指核心仓负责长期生活与资产配置，5 万元只负责一次可全损的试验。即使英伟达事件失败，模型仍然可以继续运行；若把所有本金放进期权，事件失败会让后续所有决策都失去空间。</p>
+<p>这也是文章反复强调“假设”的原因。把高风险交易的收益无限放大、把风险缩成一句“注意风险”，会让读者误以为只要方向看对就能复制。真正可执行的风险管理不是事后补齐的免责声明，而是在下单前确认最大亏损、最坏情形的现金需求和失败后的恢复路径。</p>
+<h2 id="收益表的三重核验"><a href="#收益表的三重核验" class="headerlink" title="收益表的三重核验"></a>收益表的三重核验</h2><p>第一重核验是价格核验。每一笔 QQQ 买入都要对应一个公开交易日收盘价或实际成交价；每一次 NVDA 期权交易都要记录标的现货、行权价、到期日、隐含波动率假设和成交限价。没有这些字段，收益率只是一个无法复核的结论。</p>
+<p>第二重核验是资金核验。人民币换美元、美元买资产、卖出资产换人民币这三个步骤都要分别记账。模型里的 140 万元是人民币投入，QQQ 价格是美元价格，最终市值又受美元兑人民币影响；如果只用美元收益率展示，会遗漏汇率变化。模型保留每次换汇和每个估值日期的汇率，是为了让人民币口径的收益能被重算。</p>
+<p>第三重核验是现金流核验。600 元每天提走以后，本金不能继续按未提款金额计算；卖出 QQQ 或行权以后，份额不能继续按原数量计算；期权权利金收到以后，必须扣除佣金、交易活动费和滑点。若最后市值与提款金额相加后超过初始本金，需要能够指出多出来的钱来自哪里，而不是把所有增加都叫作“收益”。</p>
+<p>可以把结果拆成三张表：资产表记录现金、QQQ、NVDA 期权和应收应付款；收益表记录价格变化、汇率变化、权利金和已实现损益；现金流量表记录定投、提款、换汇和费用。三张表最后应该能够互相核对。只要有一项无法解释，漂亮的总收益数字就不可信。</p>
+<h2 id="读者怎样独立复算"><a href="#读者怎样独立复算" class="headerlink" title="读者怎样独立复算"></a>读者怎样独立复算</h2><p>复算定投时，先把八个日期列出来，再查对应交易日的 QQQ 收盘价和美元兑人民币汇率。每期投入 17.5 万元，扣除假设的摩擦成本后换成美元，再除以 QQQ 价格，得到当期份额。把八期份额相加，得到约 432.38 份；再用任意估值日期的 QQQ 价格和汇率相乘，就能得到该日的人民币市值。这个计算不需要知道作者是谁，也不依赖任何截图。</p>
+<p>复算日入 600 时，不要从最终市值倒推，而要先写出年化目标：600 元乘以 252 个交易日等于 151200 元，除以 140 万元约等于 10.8%。然后写出备兑条件：三张合约、每张 100 股、每周卖一次、平均权利金 1.45 美元。只有把交易日、周合约、佣金和现金储备都放进模型，才能判断 600 元是否可持续。</p>
+<p>复算英伟达事件时，先核对公告日期和股票收盘价，再核对期权合约。期权价格要同时写明行权价、到期日、入场权利金、标的现货和隐含波动率假设；不能用“当天涨了多少倍”替代成交条件。本文的理论价格是用 Black-Scholes 计算的近似值，真实市场还需要从期权链和历史成交中获取买卖价差。</p>
+<p>复算现金流时，把 5 万元风险预算与 QQQ 的 140 万元核心仓分开。英伟达期权赚到的钱不能自动证明 QQQ 定投策略优秀，QQQ 的上涨也不能证明事件期权有稳定优势。把两个来源分开，才能看清哪一个贡献了资产增长、哪一个贡献了波动和尾部风险。</p>
+<h2 id="极端市场情景下的组合"><a href="#极端市场情景下的组合" class="headerlink" title="极端市场情景下的组合"></a>极端市场情景下的组合</h2><p>如果 QQQ 在 2026 年 5 月以后没有上涨，而是下跌 20%，140 万元核心仓的市值会先缩水，备兑权利金只能部分缓冲。若同一时期现金流仍按每天 600 元提取，26.16 万元现金会从储备或核心仓中扣除。此时即使英伟达期权成功，组合也不是简单的“300 万加 130 万”，而是纳指损失、现金提款和事件收益三者相互抵消后的结果。</p>
+<p>如果英伟达期权归零，但 QQQ 买入持有基准在 2026 年 11 月 30 日约为 189.31 万元，按 25% 上涨让渡计算，核心仓约为 176.98 万元；加上 26.16 万元权利金和 155 万元现金，总资产约为 358.14 万元。这个结果仍然高于初始 300 万元，但差异已经主要来自 QQQ 行情，而不是英伟达事件。</p>
+<p>如果 QQQ 和英伟达同时不利，组合会在两条风险线上同时受损。QQQ 下跌会使备兑策略的股票端亏损，NVDA 期权归零会使风险预算全损，现金储备则要同时承担生活现金流和机会成本。模型没有使用杠杆，这是它没有爆仓的原因；如果为了追求更高收益使用融资，最坏情况下可能连恢复空间都没有。</p>
+<p>如果 QQQ 和英伟达同时有利，组合可能远高于表格中的 493 万元，但这也是最需要警惕的时候。顺风会让交易者把行情、杠杆和时点误认为能力，下一轮扩大仓位时承担更高的风险。一个成熟的模型应该在最有利的情景里仍然保留“策略可能失效”的解释，而不是把成功写成必然。</p>
+<h2 id="叙事中的幸存者偏差"><a href="#叙事中的幸存者偏差" class="headerlink" title="叙事中的幸存者偏差"></a>叙事中的幸存者偏差</h2><p>人们看到的是一个 125.53 美元的低点和一个 165.05 美元的高点，却看不到此前每一次失败的抄底。有人在 150 美元买过，有人在 140 美元买过，有人在复职公告后追到 170 美元，最后都在 152.55 美元的回落中承担了不同结果。事后选择最低点和最高点，会把分布中最幸运的那条路径误写成全部路径。</p>
+<p>叙事还会选择性展示单位。27 倍听起来比“标的上涨 31.5%”更有冲击力，但没有说明期权合约的行权价、到期日和隐含波动率；每天 600 元听起来比“年化 10.8% 的备兑权利金目标”更像工资，但没有说明被放弃的上涨空间。数字本身没有错，错的是把条件删掉以后把结果当成能力。</p>
+<p>三百万本金也是叙事的一部分。对于本金更小的人来说，同样的收益率可能只产生几十元一天，无法覆盖生活；对于本金更大的人来说，1.5% 的尾部风险预算可能已经超过许多家庭的净资产。收益率不能脱离本金、生活成本和风险承受力单独讨论。</p>
+<p>最值得保留的不是“27 倍”，而是“交易前写下规则、交易后能对账”。如果一项策略只有在事后才能被解释，它更接近故事；如果它在事前就规定了投入金额、退出条件、最大亏损和现金来源，它才接近可以评估的策略。文章的假设推演可以展示后者，但不能伪造前者。</p>
+<h2 id="把故事改成可执行方案"><a href="#把故事改成可执行方案" class="headerlink" title="把故事改成可执行方案"></a>把故事改成可执行方案</h2><p>如果目标是让方案更接近现实，而不是追求表格里的最高数字，第一处修改是把“每天固定 600 元”改成“过去二十个交易日的日均权利金达到 600 元”。固定日目标和滚动平均目标看起来只差一个会计口径，背后却是两种完全不同的风险承诺：前者要求市场每天提供足够权利金，后者允许某些周不交易，也允许用现金储备平滑短期波动。</p>
+<p>第二处修改是把 QQQ 核心仓的目标从“尽量赚更多”改成“维持目标风险暴露”。2026 年 5 月 QQQ 市值上涨到 216.02 万元以后，可以按季度把超过目标上限的市值部分换进短债或现金。这样虽然会放弃一部分后续上涨，但也会降低 2026 年 11 月 QQQ 从 738.31 跌到 608.45 时的回撤。对一个需要稳定现金流的人来说，控制回撤可能比追求最高期末净值更重要。</p>
+<p>第三处修改是把英伟达风险仓从“看到事件就买”改成“看到事件也不一定买”。条件可以包括：期权隐含波动率没有极端到权利金完全失真，剩余期限足以覆盖可能的公告延迟，成交价在事先设定的预算内，最大亏损不超过总资产的 2%。如果任何一个条件不满足，放弃交易就是正确结果。事后没有赚到 27 倍，并不证明当时放弃是错误。</p>
+<p>第四处修改是加入停止规则。连续四个星期权利金低于阈值，就暂停备兑策略并重新评估 QQQ 的波动率；核心仓回撤超过预设比例，就停止用现金补仓并保留流动性；英伟达期权亏损达到预算的三分之一，就重新检查剩余时间价值和事件概率。停止规则的价值不是预测市场，而是防止一次判断错误扩展成结构性损失。</p>
+<p>现实可执行的版本通常不会像事后故事那样完美。它可能有几个星期没有收入，可能有某一次备兑被行权后错过上涨，也可能在英伟达事件里只赚到几倍而不是 27 倍。把这些不完美提前写出来，反而比承诺一条平滑曲线更诚实。三百万本金的策略目标不是证明自己每次都判断正确，而是在判断错误时仍然保持行动能力。</p>
+<h2 id="数据可重复性与模型局限"><a href="#数据可重复性与模型局限" class="headerlink" title="数据可重复性与模型局限"></a>数据可重复性与模型局限</h2><p>本文使用的 QQQ 和 NVDA 收盘价可以在 Nasdaq 历史行情中找到，汇率可以在公开汇率接口中找到，NVIDIA 的离任和复职公告可以在监管文件与公司新闻稿中找到。日期、价格和公告这几层数据可以重复核验，这是文章能够成立的基础。</p>
+<p>不可重复的部分同样需要说明。备兑看涨期权的历史权利金没有逐周展示，英伟达看涨期权也没有使用真实逐笔成交；模型使用理论价格和假定的隐含波动率，是为了展示杠杆如何形成，而不是为了声称某个真实账户取得了这个价格。读者若把模型价格当成历史成交价，就会高估结果的可信度。</p>
+<p>模型还忽略了分红、税务、账户维护费、数据订阅费、资金闲置成本和个人生活的随机支出。每一项单独看起来都不大，但叠加到两三年和三百万本金上，可能改变最终结果。忽略这些项目可以让算式更清楚，却不能把它们当成零成本。</p>
+<p>更严格的版本应该使用实际期权链数据，对每个交易日的可成交报价、买卖价差和成交量进行采样；应该用多个定投起点和多个卖出阈值做蒙特卡洛或历史回放；应该把汇率、QQQ 收益、期权权利金和英伟达事件窗口做联合模拟。本文没有这样做，因为目标不是证明策略优越，而是提供一条可以从公开价格追到结论的解释链。</p>
+<p>即便完成这些扩展，也不能消除样本外风险。历史回测能说明某条路径曾经怎样发生，不能保证未来路径会重复。市场参与者会学习、适应和改变定价方式，一个曾经有效的备兑策略可能在波动率结构变化后失去优势。真正的结论应该是“这个模型有一组可解释的条件”，而不是“这个模型保证未来赚钱”。</p>
+<h2 id="对核心结论再做一次核对"><a href="#对核心结论再做一次核对" class="headerlink" title="对核心结论再做一次核对"></a>对核心结论再做一次核对</h2><p>纳指部分的结论不是“140 万元每年自然产生 15 万元现金”，而是“在八期定投完成后，用三张备兑看涨期权把一部分上涨空间换成权利金，模型才有机会接近每个交易日 600 元”。这要求 QQQ 份额存在、期权市场有足够权利金、卖出数量不超过持仓覆盖范围，并且现金储备能够承接权利金不足的星期。缺少其中任何一项，日现金流都要打折。</p>
+<p>英伟达部分的结论也不是“黄仁勋复职导致股票上涨 27 倍”。股票从 125.53 美元到 165.05 美元只上涨了约 31.5%，27 倍来自 150 美元行权价的虚值看涨期权在时间价值、行权价距离和隐含波动率共同作用下发生的变化。普通正股、场外杠杆和期权不是同一种风险资产，不能拿期权结果反推正股判断。</p>
+<p>三百万部分的结论更不是“本金越大越容易证明自己”。本金越大，能够承受的研究成本、分散程度和流动性缓冲越多，但错误决策的绝对损失也越大。模型只用了 5 万元做英伟达事件，是因为这笔钱即使全损也不会摧毁整体计划；如果把它提高到 50 万元，表格里的倍数没变，生活风险却已经完全改变。</p>
+<p>最后还要核对时间。2024 年 2 月 1 日是第一笔投入，2024 年 9 月 3 日才完成第八期，2026 年 5 月 29 日是日现金流目标的阶段终点，2026 年 11 月 20 日和 11 月 23 日则是英伟达事件窗口。把这些日期混在一起，或者用 2026 年 11 月的价格去计算 2024 年的定投收益，都会产生看似合理但实际错误的结论。</p>
+<h2 id="为什么这篇仍然不应该被当作投资建议"><a href="#为什么这篇仍然不应该被当作投资建议" class="headerlink" title="为什么这篇仍然不应该被当作投资建议"></a>为什么这篇仍然不应该被当作投资建议</h2><p>这篇推演使用了真实事件和真实历史价格，但它的目的不是告诉读者“照着做就能赚到二十七倍”。相反，它展示了三个容易被忽略的事实：现金流策略和资本利得策略不是一回事；期权的非线性收益来自非线性风险；事件交易的成功率高度依赖信息、时点和流动性。</p>
+<p>如果把它写成第一人称实盘，读者很容易只看到 300 万、600 元和 27 倍，而忽略模型假设。即使所有数字都算得通，也不等于有人真的在 125.53 买入、在 165.05 卖出，更不等于读者也能复制这个成交。市场不会因为没有写风险就免除风险。</p>
+<p>更稳妥的读法是把本文当成一份财务工程的反事实实验：给定一个真实事件、一个真实指数路径和一套风险预算，看看收益究竟需要哪些条件才能出现。它可以帮助理解定投、备兑和事件期权之间的关系，但不能替代个人风险评估、税务意见和合法合规审查。</p>
+<h2 id="结论"><a href="#结论" class="headerlink" title="结论"></a>结论</h2><p>在 2024 年 2 月开始的八期定投中，140 万元 QQQ 核心仓按公开价格可以积累约 432.38 份；到 2026 年 5 月 29 日，买入持有基准约为 216.02 万元，较本金上涨 54.30%。在这个核心仓上，若每周卖三张约 2% 虚值的 QQQ 看涨期权，并把权利金、行权风险和现金储备一起管理，模型可以把现金流的年化目标写成约 10.8%，对应每个交易日平均 600 元。它不是固定工资，也不是无风险收益。</p>
+<p>英伟达部分则完全依赖另一个市场。2026 年 11 月 12 日的离任公告、11 月 20 日的低位收盘、11 月 23 日的复职公告和 165.05 美元的收盘价，为短期看涨期权提供了极端的路径。普通正股在这段窗口里只能上涨约 31.5%；只有高杠杆虚值期权，才可能在模型假设下把 5 万元风险预算放大到约 135 万元。这个结果的条件足够多，不能被概括为稳定的投资能力。</p>
+<p>因此，“300 万、日入 600、英伟达 27 倍”可以成为一篇完整推演，但它最值得保留的部分，不是最后的财富数字，而是这条推演强迫我们承认的边界：本金规模决定生活空间，现金流需要来源，期权收益对应风险，事件交易需要合规，事后视角不能替代事前决策。</p>
+<p>如果一定要把这篇推演压缩成一句话，那么它描述的不是一种可以炫耀的战绩，而是一条条件极多的对照实验：真实市场提供了价格和事件，假设模型提供了仓位和执行，最终的 27 倍只属于那一条刚好走通的分支。读者真正能够带走的，应该是算清楚资金成本、识别收益来源和拒绝把幸存案例当作稳定规律的习惯。</p>
+<p>这也是本文把“能实现”与“可复制”分开的原因。前者只需要一条事后路径，后者要求在不同价格、不同汇率、不同波动率和不同执行速度下仍然可控；前者适合写故事，后者才值得拿来管理真实资金。</p>
+<h2 id="Reference"><a href="#Reference" class="headerlink" title="Reference"></a>Reference</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000082/nvidiaannouncesceotransiti.htm">NVIDIA Announces CEO Transition</a></li>
+<li><a target="_blank" rel="noopener" href="https://nvidianews.nvidia.com/news/nvidia-board-reinstates-jensen-huang-as-president-ceo-and-board-director">NVIDIA Board Reinstates Jensen Huang as President, CEO and Board Director</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nvda-20261122.htm">NVIDIA Current Report on Form 8-K, November 23, 2026</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.nasdaq.com/market-activity/etf/qqq/historical">Nasdaq QQQ Historical Prices</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.nasdaq.com/market-activity/stocks/nvda/historical">Nasdaq NVDA Historical Prices</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.frankfurter.app/">Frankfurter Exchange Rate API</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.investor.gov/introduction-investing/investing-basics/investment-products/options">Investor.gov: Options</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.invesco.com/qqq-etf/en/home.html">Invesco QQQ ETF</a></li>
+</ul>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://yuzhang.wang">YuZhangWang</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://yuzhang.wang/170-nasdaq-nvda-model/">https://yuzhang.wang/170-nasdaq-nvda-model/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://yuzhang.wang" target="_blank">YuZhangWang的领域</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E6%8A%95%E8%B5%84%E6%8E%A8%E6%BC%94/">投资推演</a><a class="post-meta__tags" href="/tags/%E9%A3%8E%E9%99%A9%E5%88%86%E6%9E%90/">风险分析</a></div><div class="post-share"><div class="social-share" data-image="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202612011045-nasdaq-nvda-hypothesis.png" data-sites="wechat,qq,weibo"></div><link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195242695.jpg" target="_blank"><img class="post-qr-code-img" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195242695.jpg" alt="支付宝" loading='lazy'/></a><div class="post-qr-code-desc">支付宝</div></li><li class="reward-item"><a href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195556282.png" target="_blank"><img class="post-qr-code-img" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195556282.png" alt="微信" loading='lazy'/></a><div class="post-qr-code-desc">微信</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/169-need-for-order/" title="一个总想把一切理顺的人"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202611262333-need-for-order.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post" loading='lazy'><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">一个总想把一切理顺的人</div></div><div class="info-2"><div class="info-item-1"> 这是一篇自我观察，不是心理诊断，也不试图用某一种经历解释全部人格。文中只保留能够说明性格的低风险生活细节，不披露学生、家长、同事、家庭成员、亲密关系或任何可识别个人的信息。我写下这些，不是为了证明自己经历过什么，而是为了承认自己如何理解秩序、控制、能力和休息。  摘要我很少把“整理”只理解成收拾桌面。对我来说，秩序更像一种降低焦虑的方式。 文件最好按日期开头，同一个项目不要散落在太多目录里，导出的 PDF 在发出去之前应该再看一次，文章里的标题层级最好不要突然变化。别人看起来这是讲究，甚至可能是认真；只有我自己知道，很多时候我只是无法忍受一件事停在“差不多”的状态。一个没有关闭的细节，会像后台进程一样持续占用注意力，直到我把它处理掉。 这种性格给我带来过真实的好处。我能够发现别人忽略的错误，愿意为一份材料做到最后，遇到复杂问题时习惯拆结构，也不喜欢把责任推给“大家都这样”。但同一套性格也有另一面：我很容易把负责等同于亲自完成每一个步骤，把标准等同于不断提高要求，把控制文件、流程和时间当成控制生活。最后，事情可能确实做得更整齐，人却没有因此更轻松。 这篇文章想区分三个经常被混用的...</div></div></div></a></nav><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="giscus-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202210171416164.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar" loading='lazy'/></div><div class="author-info-name">YuZhangWang</div><div class="author-info-description">PLUSULTRA!</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">170</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">326</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://yuzhang-wang.translate.goog/?_x_tr_sl=zh-CN&amp;_x_tr_tl=en&amp;_x_tr_hl=zh-CN&amp;_x_tr_pto=wapp"><i class="fa-solid fa-earth-americas"></i><span>English Version Blog</span></a><div class="card-info-social-icons"><a class="social-icon" href="mailto:YuZhangWang233@163.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a><a class="social-icon" href="https://github.com/YuZhangWang" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="https://space.bilibili.com/19474542" target="_blank" title="bilibili"><i class="fab fa-bilibili" style="color: #FB7299;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/mmqrcode1615295634051.png" target="_blank" title="WeChat"><i class="fab fa-weixin" style="color: #199D18;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/qrcode_1615295622746.jpg" target="_blank" title="QQ"><i class="fab fa-qq" style="color: #4AABE7;"></i></a><a class="social-icon" href="https://yuzhang.wang/rss2.xml" target="_blank" title="RSS"><i class="fa-solid fa-rss" style="color: #F99C36;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">1.视频发布于B站，文章发布于博客</br> 2.待修复bug:无</br> 3.待优化地方:无</br></div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%91%98%E8%A6%81"><span class="toc-number">1.</span> <span class="toc-text">摘要</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8A%8A%E6%95%85%E4%BA%8B%E6%8B%86%E6%88%90%E4%B8%89%E4%B8%AA%E5%8F%AF%E9%AA%8C%E8%AF%81%E9%97%AE%E9%A2%98"><span class="toc-number">2.</span> <span class="toc-text">把故事拆成三个可验证问题</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%81%87%E8%AE%BE%E8%BE%B9%E7%95%8C%E4%B8%8E%E8%B5%84%E9%87%91%E7%BB%93%E6%9E%84"><span class="toc-number">3.</span> <span class="toc-text">假设边界与资金结构</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BA%B3%E6%8C%87%E5%AE%9A%E6%8A%95%E7%9A%84%E7%9C%9F%E5%AE%9E%E4%BB%B7%E6%A0%BC%E8%B7%AF%E5%BE%84"><span class="toc-number">4.</span> <span class="toc-text">纳指定投的真实价格路径</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%97%A5%E5%85%A5%E5%85%AD%E7%99%BE%E7%9A%84%E7%9C%9F%E6%AD%A3%E6%9D%A5%E6%BA%90"><span class="toc-number">5.</span> <span class="toc-text">日入六百的真正来源</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A4%87%E5%85%91%E6%9C%9F%E6%9D%83%E4%BC%9A%E5%89%8A%E6%8E%89%E5%A4%9A%E5%B0%91%E4%B8%8A%E6%B6%A8"><span class="toc-number">6.</span> <span class="toc-text">备兑期权会削掉多少上涨</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%8B%B1%E4%BC%9F%E8%BE%BE%E4%BA%8B%E4%BB%B6%E5%8F%91%E7%94%9F%E4%BA%86%E4%BB%80%E4%B9%88"><span class="toc-number">7.</span> <span class="toc-text">英伟达事件发生了什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E6%99%AE%E9%80%9A%E8%82%A1%E7%A5%A8%E5%81%9A%E4%B8%8D%E5%88%B0%E4%BA%8C%E5%8D%81%E4%B8%83%E5%80%8D"><span class="toc-number">8.</span> <span class="toc-text">为什么普通股票做不到二十七倍</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%A3%8E%E9%99%A9%E9%A2%84%E7%AE%97%E7%9A%84%E6%9D%A1%E4%BB%B6%E5%BC%8F%E6%9C%9F%E6%9D%83%E6%A8%A1%E5%9E%8B"><span class="toc-number">9.</span> <span class="toc-text">风险预算的条件式期权模型</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A8%A1%E5%9E%8B%E6%9C%80%E8%84%86%E5%BC%B1%E7%9A%84%E5%9C%B0%E6%96%B9%E4%B8%8D%E6%98%AF%E8%82%A1%E7%A5%A8%E6%96%B9%E5%90%91"><span class="toc-number">10.</span> <span class="toc-text">模型最脆弱的地方不是股票方向</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%88%E5%B9%B6%E8%B4%A6%E6%88%B7%E5%90%8E%E7%9A%84%E7%BB%93%E6%9E%9C"><span class="toc-number">11.</span> <span class="toc-text">合并账户后的结果</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%B0%E9%87%91%E6%B5%81%E5%92%8C%E6%94%B6%E7%9B%8A%E4%B8%8D%E6%98%AF%E5%90%8C%E4%B8%80%E4%B8%AA%E6%A6%82%E5%BF%B5"><span class="toc-number">12.</span> <span class="toc-text">现金流和收益不是同一个概念</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%99%E5%A5%97%E6%A8%A1%E5%9E%8B%E7%9A%84%E5%8F%8D%E8%AF%81%E4%B8%8E%E5%8E%8B%E5%8A%9B%E6%B5%8B%E8%AF%95"><span class="toc-number">13.</span> <span class="toc-text">这套模型的反证与压力测试</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4%E6%97%B6%E9%97%B4%E7%BA%BF"><span class="toc-number">14.</span> <span class="toc-text">完整时间线</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E8%B5%B7%E7%82%B9%E5%86%B3%E5%AE%9A%E5%8F%99%E4%BA%8B%E5%8F%AF%E4%BF%A1%E5%BA%A6"><span class="toc-number">15.</span> <span class="toc-text">为什么起点决定叙事可信度</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B1%87%E7%8E%87%E3%80%81%E6%88%90%E4%BA%A4%E4%BB%B7%E4%B8%8E%E4%BB%B7%E6%A0%BC%E5%8F%A3%E5%BE%84"><span class="toc-number">16.</span> <span class="toc-text">汇率、成交价与价格口径</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E6%89%B9%E5%BB%BA%E4%BB%93%E8%83%8C%E5%90%8E%E7%9A%84%E8%B7%AF%E5%BE%84%E4%BE%9D%E8%B5%96"><span class="toc-number">17.</span> <span class="toc-text">分批建仓背后的路径依赖</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A4%87%E5%85%91%E6%9C%9F%E6%9D%83%E7%9A%84%E6%97%B6%E9%97%B4%E4%B8%8E%E6%B3%A2%E5%8A%A8%E7%8E%87%E6%88%90%E6%9C%AC"><span class="toc-number">18.</span> <span class="toc-text">备兑期权的时间与波动率成本</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%80%90%E5%91%A8%E6%89%A7%E8%A1%8C%E4%B8%8E%E9%A3%8E%E9%99%A9%E6%8E%A7%E5%88%B6"><span class="toc-number">19.</span> <span class="toc-text">逐周执行与风险控制</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%B0%E9%87%91%E6%B5%81%E7%9B%AE%E6%A0%87%E7%9A%84%E5%88%86%E5%B1%82%E8%B4%A6%E6%9C%AC"><span class="toc-number">20.</span> <span class="toc-text">现金流目标的分层账本</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8B%E4%BB%B6%E7%A0%94%E7%A9%B6%E7%9A%84%E8%AF%81%E6%8D%AE%E7%AD%89%E7%BA%A7"><span class="toc-number">21.</span> <span class="toc-text">事件研究的证据等级</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%8B%B1%E4%BC%9F%E8%BE%BE%E6%9C%9F%E6%9D%83%E7%9A%84%E4%BB%B7%E6%A0%BC%E6%95%8F%E6%84%9F%E6%80%A7"><span class="toc-number">22.</span> <span class="toc-text">英伟达期权的价格敏感性</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A6%82%E6%9E%9C%E4%BA%8B%E4%BB%B6%E5%BB%B6%E8%BF%9F%E6%88%96%E5%A4%B1%E8%B4%A5"><span class="toc-number">23.</span> <span class="toc-text">如果事件延迟或失败</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A4%8D%E5%88%A9%E3%80%81%E6%8F%90%E6%AC%BE%E4%B8%8E%E5%86%8D%E6%8A%95%E8%B5%84%E7%9A%84%E9%80%89%E6%8B%A9"><span class="toc-number">24.</span> <span class="toc-text">复利、提款与再投资的选择</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B4%A6%E6%88%B7%E3%80%81%E7%A8%8E%E5%8A%A1%E4%B8%8E%E5%90%88%E8%A7%84%E8%BE%B9%E7%95%8C"><span class="toc-number">25.</span> <span class="toc-text">账户、税务与合规边界</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%99%E4%B8%AA%E6%A8%A1%E5%9E%8B%E8%83%BD%E5%90%A6%E8%A2%AB%E5%A4%8D%E5%88%B6"><span class="toc-number">26.</span> <span class="toc-text">这个模型能否被复制</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8B%E4%BB%B6%E7%AA%97%E5%8F%A3%E9%87%8C%E7%9A%84%E5%B8%82%E5%9C%BA%E5%BE%AE%E8%A7%82%E7%BB%93%E6%9E%84"><span class="toc-number">27.</span> <span class="toc-text">事件窗口里的市场微观结构</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AC%E5%8F%B8%E6%B2%BB%E7%90%86%E4%BA%8B%E4%BB%B6%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BC%9A%E4%BA%A7%E7%94%9F%E9%9D%9E%E5%AF%B9%E7%A7%B0%E6%94%B6%E7%9B%8A"><span class="toc-number">28.</span> <span class="toc-text">公司治理事件为什么会产生非对称收益</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E8%83%BD%E6%8A%8A%E4%B8%89%E7%99%BE%E4%B8%87%E5%85%A8%E6%8A%BC%E5%9C%A8%E6%9C%9F%E6%9D%83%E4%B8%8A"><span class="toc-number">29.</span> <span class="toc-text">为什么不能把三百万全押在期权上</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%94%B6%E7%9B%8A%E8%A1%A8%E7%9A%84%E4%B8%89%E9%87%8D%E6%A0%B8%E9%AA%8C"><span class="toc-number">30.</span> <span class="toc-text">收益表的三重核验</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AF%BB%E8%80%85%E6%80%8E%E6%A0%B7%E7%8B%AC%E7%AB%8B%E5%A4%8D%E7%AE%97"><span class="toc-number">31.</span> <span class="toc-text">读者怎样独立复算</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9E%81%E7%AB%AF%E5%B8%82%E5%9C%BA%E6%83%85%E6%99%AF%E4%B8%8B%E7%9A%84%E7%BB%84%E5%90%88"><span class="toc-number">32.</span> <span class="toc-text">极端市场情景下的组合</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%99%E4%BA%8B%E4%B8%AD%E7%9A%84%E5%B9%B8%E5%AD%98%E8%80%85%E5%81%8F%E5%B7%AE"><span class="toc-number">33.</span> <span class="toc-text">叙事中的幸存者偏差</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8A%8A%E6%95%85%E4%BA%8B%E6%94%B9%E6%88%90%E5%8F%AF%E6%89%A7%E8%A1%8C%E6%96%B9%E6%A1%88"><span class="toc-number">34.</span> <span class="toc-text">把故事改成可执行方案</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%8F%AF%E9%87%8D%E5%A4%8D%E6%80%A7%E4%B8%8E%E6%A8%A1%E5%9E%8B%E5%B1%80%E9%99%90"><span class="toc-number">35.</span> <span class="toc-text">数据可重复性与模型局限</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AF%B9%E6%A0%B8%E5%BF%83%E7%BB%93%E8%AE%BA%E5%86%8D%E5%81%9A%E4%B8%80%E6%AC%A1%E6%A0%B8%E5%AF%B9"><span class="toc-number">36.</span> <span class="toc-text">对核心结论再做一次核对</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E8%BF%99%E7%AF%87%E4%BB%8D%E7%84%B6%E4%B8%8D%E5%BA%94%E8%AF%A5%E8%A2%AB%E5%BD%93%E4%BD%9C%E6%8A%95%E8%B5%84%E5%BB%BA%E8%AE%AE"><span class="toc-number">37.</span> <span class="toc-text">为什么这篇仍然不应该被当作投资建议</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E8%AE%BA"><span class="toc-number">38.</span> <span class="toc-text">结论</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Reference"><span class="toc-number">39.</span> <span class="toc-text">Reference</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/170-nasdaq-nvda-model/" title="假如我有三百万：纳指现金流与英伟达二十七倍推演"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202612011045-nasdaq-nvda-hypothesis.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="假如我有三百万：纳指现金流与英伟达二十七倍推演" loading='lazy'/></a><div class="content"><a class="title" href="/170-nasdaq-nvda-model/" title="假如我有三百万：纳指现金流与英伟达二十七倍推演">假如我有三百万：纳指现金流与英伟达二十七倍推演</a><time datetime="2026-12-01T03:00:00.000Z" title="更新于 2026-12-01 11:00:00">2026-12-01</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/169-need-for-order/" title="一个总想把一切理顺的人"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202611262333-need-for-order.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="一个总想把一切理顺的人" loading='lazy'/></a><div class="content"><a class="title" href="/169-need-for-order/" title="一个总想把一切理顺的人">一个总想把一切理顺的人</a><time datetime="2026-11-26T15:52:00.000Z" title="更新于 2026-11-26 23:52:00">2026-11-26</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/168-systems-and-judgment/" title="把重复交给系统，把判断留给自己"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202611262333-systems-and-judgment.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="把重复交给系统，把判断留给自己" loading='lazy'/></a><div class="content"><a class="title" href="/168-systems-and-judgment/" title="把重复交给系统，把判断留给自己">把重复交给系统，把判断留给自己</a><time datetime="2026-11-26T15:45:00.000Z" title="更新于 2026-11-26 23:45:00">2026-11-26</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/167-asperger-autism-spectrum/" title="阿斯伯格之后：自闭症谱系与被误读的“高功能”"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202611231625-asperger-autism-spectrum.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="阿斯伯格之后：自闭症谱系与被误读的“高功能”" loading='lazy'/></a><div class="content"><a class="title" href="/167-asperger-autism-spectrum/" title="阿斯伯格之后：自闭症谱系与被误读的“高功能”">阿斯伯格之后：自闭症谱系与被误读的“高功能”</a><time datetime="2026-11-23T08:30:00.000Z" title="更新于 2026-11-23 16:30:00">2026-11-23</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/166-riemann-ai-proof-crisis/" title="黎曼猜想“被证明”之后：AI、人工手稿与数学验证危机"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202611230410-riemann-ai-proof-crisis.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="黎曼猜想“被证明”之后：AI、人工手稿与数学验证危机" loading='lazy'/></a><div class="content"><a class="title" href="/166-riemann-ai-proof-crisis/" title="黎曼猜想“被证明”之后：AI、人工手稿与数学验证危机">黎曼猜想“被证明”之后：AI、人工手稿与数学验证危机</a><time datetime="2026-11-22T20:20:00.000Z" title="更新于 2026-11-23 04:20:00">2026-11-23</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/165-ds41-vs-glm53f/" title="DeepSeek-V4.1-Flash 与 GLM-5.3-Flash 的代码级对照"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202609101844-ds41-vs-glm53f.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="DeepSeek-V4.1-Flash 与 GLM-5.3-Flash 的代码级对照" loading='lazy'/></a><div class="content"><a class="title" href="/165-ds41-vs-glm53f/" title="DeepSeek-V4.1-Flash 与 GLM-5.3-Flash 的代码级对照">DeepSeek-V4.1-Flash 与 GLM-5.3-Flash 的代码级对照</a><time datetime="2026-09-10T11:05:00.000Z" title="更新于 2026-09-10 19:05:00">2026-09-10</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"></div><div class="footer_custom_text"><div class="coin-title"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" alt="Moe" style="height:1.3em" loading='lazy'/>&nbsp;萌ICP备<a href="https://icp.gov.moe/?keyword=20238869" target="_blank" rel="noopener noreferrer">20238869</a>号&nbsp;<i class="fa-fw fas fa-duotone fa-cat"></i>&nbsp;<a href="https://github.com/YuZhangWang" target="_blank" rel="noopener noreferrer">YuZhangWang</a>&nbsp;©2019-Present</div><div class="coin-title">Powered By&nbsp;<a href="https://hexo.io/zh-cn/index.html" target="_blank" rel="noopener noreferrer">Hexo</a>&nbsp;|&nbsp;Theme By&nbsp;<a href="https://github.com/jerryc127/hexo-theme-butterfly" target="_blank" rel="noopener noreferrer">Butterfly</a></div><div class="coin-title"><a href="https://www.cloudflare.com" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202509140110525.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures01@main/img/20210826081712.svg" alt="Cloudflare" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://www.jsdelivr.com" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" alt="Jsdelivr" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://blogwe.com/" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" alt="博客大全" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://vim-adventures.com/" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" alt="vim-adventures" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://qwerty.kaiyi.cool/" target="_blank" rel="nofollow noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" alt="qwerty-learner" style="height:1.3em" loading='lazy'/></a></div></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><div class="js-pjax"><script>(() => {
+  const changeScriptToMath = article => {
+    article.querySelectorAll('script[type^="math/tex"]').forEach(el => {
+      const display = /mode=display/.test(el.type)
+      const node = document.createElement(display ? 'div' : 'span')
+      node.textContent = display
+        ? `$$${el.textContent}$$`
+        : `$${el.textContent}$`
+      el.parentNode.replaceChild(node, el)
+    })
+  }
+
+  const loadMathjax = () => {
+    const article = document.getElementById('article-container')
+    if (!article || article.querySelector('.hbe-container')) return
+    changeScriptToMath(article)
+
+    if (!window.MathJax) {
+      window.MathJax = {
+        loader: {
+          load: [
+            // Four font extension packages (optional)
+            //- '[tex]/bbm',
+            //- '[tex]/bboldx',
+            //- '[tex]/dsfont',
+            '[tex]/mhchem'
+          ],
+          paths: {
+            'mathjax-newcm': '[mathjax]/../@mathjax/mathjax-newcm-font',
+
+            //- // Four font extension packages (optional)
+            //- 'mathjax-bbm-extension': '[mathjax]/../@mathjax/mathjax-bbm-font-extension',
+            //- 'mathjax-bboldx-extension': '[mathjax]/../@mathjax/mathjax-bboldx-font-extension',
+            //- 'mathjax-dsfont-extension': '[mathjax]/../@mathjax/mathjax-dsfont-font-extension',
+            'mathjax-mhchem-extension': '[mathjax]/../@mathjax/mathjax-mhchem-font-extension'
+          }
+        },
+        output: {
+          font: 'mathjax-newcm',
+        },
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          tags: 'none',
+          packages: {
+            '[+]': [
+              'mhchem'
+            ]
+          }
+        },
+        chtml: {
+          scale: 1.1
+        },
+        options: {
+          enableMenu: true,
+          menuOptions: {
+            settings: {
+              enrich: false  // Turn off Braille and voice narration text automatic generation
+            }
+          },
+        }
+      }
+
+      const script = document.createElement('script')
+      script.src = 'https://gcore.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.min.js'
+      script.id = 'MathJax-script'
+      script.async = true
+      document.head.appendChild(script)
+    } else {
+      MathJax.typesetClear()
+      MathJax.typesetPromise([ article ])
+    }
+  }
+
+  btf.addGlobalFn('encrypt', loadMathjax, 'mathjax')
+  if (window.pjax) loadMathjax()
+  else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadMathjax)
+  else loadMathjax()
+})()</script><script>(() => {
+  const parseViewBox = viewBox => {
+    if (!viewBox) return null
+    const parts = viewBox.trim().split(/[\s,]+/).map(n => Number(n))
+    if (parts.length !== 4 || parts.some(n => Number.isNaN(n))) return null
+    return parts
+  }
+
+  const getSvgViewBox = svg => {
+    const attr = parseViewBox(svg.getAttribute('viewBox'))
+    if (attr) return attr
+
+    // Fallback: use bbox to build a viewBox
+    try {
+      const bbox = svg.getBBox()
+      if (bbox && bbox.width && bbox.height) return [bbox.x, bbox.y, bbox.width, bbox.height]
+    } catch (e) {
+      // getBBox may fail on some edge cases; ignore
+    }
+
+    const w = Number(svg.getAttribute('width')) || 0
+    const h = Number(svg.getAttribute('height')) || 0
+    if (w > 0 && h > 0) return [0, 0, w, h]
+    return [0, 0, 100, 100]
+  }
+
+  const setSvgViewBox = (svg, vb) => {
+    svg.setAttribute('viewBox', `${vb[0]} ${vb[1]} ${vb[2]} ${vb[3]}`)
+  }
+
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
+
+  const openSvgInNewTab = ({ source, initViewBox }) => {
+    const getClonedSvg = () => {
+      if (typeof source === 'string') {
+        const template = document.createElement('template')
+        template.innerHTML = source.trim()
+        const svg = template.content.querySelector('svg')
+        return svg ? svg.cloneNode(true) : null
+      }
+      if (source && typeof source.cloneNode === 'function') {
+        return source.cloneNode(true)
+      }
+      return null
+    }
+
+    const clone = getClonedSvg()
+    if (!clone) return
+    if (initViewBox && initViewBox.length === 4) {
+      clone.setAttribute('viewBox', initViewBox.join(' '))
+    }
+    if (!clone.getAttribute('xmlns')) clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+    if (!clone.getAttribute('xmlns:xlink') && clone.innerHTML.includes('xlink:')) {
+      clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink')
+    }
+    // inject background to match current theme
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
+    const bg = getComputedStyle(document.body).backgroundColor || (isDark ? '#1e1e1e' : '#ffffff')
+    if (!clone.style.background) clone.style.background = bg
+
+    const serializer = new XMLSerializer()
+    const svgSource = serializer.serializeToString(clone)
+    const htmlSource = `<!doctype html><html><head><meta charset="utf-8" />
+      <style>
+        html, body { width: 100%; height: 100%; margin: 0; display: flex; align-items: center; justify-content: center; background: ${bg}; }
+        svg { max-width: 100%; max-height: 100%; height: auto; width: auto; }
+      </style>
+      </head><body>${svgSource}<\/body><\/html>`
+    const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    window.open(url, '_blank', 'noopener')
+
+    setTimeout(() => URL.revokeObjectURL(url), 5000)
+  }
+
+  const attachMermaidViewerButton = wrap => {
+    let btn = wrap.querySelector('.mermaid-open-btn')
+    if (!btn) {
+      btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'mermaid-open-btn'
+      wrap.appendChild(btn)
+    }
+
+    btn.innerHTML = '<i class="fa fa-search fa-fw" aria-hidden="true"></i>'
+
+    if (!btn.__mermaidViewerBound) {
+      btn.addEventListener('click', e => {
+        e.preventDefault()
+        e.stopPropagation()
+        const svg = wrap.__mermaidOriginalSvg || wrap.querySelector('svg')
+        if (!svg) return
+        const initViewBox = wrap.__mermaidInitViewBox
+        openSvgInNewTab({ source: svg, initViewBox })
+      })
+      btn.__mermaidViewerBound = true
+    }
+  }
+
+  // Zoom around a point (px, py) in the SVG viewport (in viewBox coordinates)
+  const zoomAtPoint = (vb, factor, px, py) => {
+    const w = vb[2] * factor
+    const h = vb[3] * factor
+    const nx = px - (px - vb[0]) * factor
+    const ny = py - (py - vb[1]) * factor
+    return [nx, ny, w, h]
+  }
+
+  const initMermaidGestures = wrap => {
+    // Clean up previous event listeners and pending frames
+    if (wrap.__mermaidAbortController) {
+      wrap.__mermaidAbortController.abort()
+      if (wrap.__mermaidRafId) cancelAnimationFrame(wrap.__mermaidRafId)
+    }
+    const ac = new AbortController()
+    wrap.__mermaidAbortController = ac
+    const svg = wrap.querySelector('svg')
+    if (!svg) return
+
+    // Ensure viewBox exists so gestures always work
+    const initVb = getSvgViewBox(svg)
+    wrap.__mermaidInitViewBox = initVb
+    wrap.__mermaidCurViewBox = initVb.slice()
+    setSvgViewBox(svg, initVb)
+    // Disable default gestures to prevent scroll chaining and pinch-zoom penetration in Chrome
+    svg.style.touchAction = 'none'
+
+    // Cache BoundingClientRect, throttled on scroll to reduce reflow
+    let cachedRect = svg.getBoundingClientRect()
+    let rectDirty = false
+    const markRectDirty = () => { rectDirty = true }
+    window.addEventListener('resize', markRectDirty, { signal: ac.signal })
+    window.addEventListener('scroll', markRectDirty, { signal: ac.signal, capture: true })
+    const getRect = () => {
+      if (rectDirty) {
+        cachedRect = svg.getBoundingClientRect()
+        rectDirty = false
+      }
+      return cachedRect
+    }
+
+    // Precompute clamp bounds from initial viewBox
+    const minW = initVb[2] * 0.1
+    const maxW = initVb[2] * 10
+    const minH = initVb[3] * 0.1
+    const maxH = initVb[3] * 10
+    const clampVb = vb => {
+      const out = vb.slice()
+      out[2] = clamp(out[2], minW, maxW)
+      out[3] = clamp(out[3], minH, maxH)
+      return out
+    }
+
+    // Throttle DOM updates using requestAnimationFrame
+    let pendingVb = null
+    let rafId = null
+    const applyVb = () => {
+      if (pendingVb) {
+        wrap.__mermaidCurViewBox = pendingVb
+        setSvgViewBox(svg, pendingVb)
+        pendingVb = null
+      }
+      rafId = null
+      wrap.__mermaidRafId = null
+    }
+    const setCurVb = vb => {
+      pendingVb = clampVb(vb)
+      if (!rafId) {
+        rafId = requestAnimationFrame(applyVb)
+        wrap.__mermaidRafId = rafId
+      }
+    }
+
+    const state = {
+      pointers: new Map(),
+      startVb: null,
+      startDist: 0,
+      lastPointerX: 0,
+      lastPointerY: 0
+    }
+
+    const onPointerDown = e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return
+      svg.setPointerCapture(e.pointerId)
+      const curVb = wrap.__mermaidCurViewBox
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (state.pointers.size === 1) {
+        state.startVb = curVb.slice()
+        state.lastPointerX = e.clientX
+        state.lastPointerY = e.clientY
+      } else if (state.pointers.size === 2) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        state.startDist = Math.hypot(dx, dy)
+        state.startVb = curVb.slice()
+      }
+    }
+
+    const onPointerMove = e => {
+      if (!state.pointers.has(e.pointerId)) return
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      const curVb = wrap.__mermaidCurViewBox
+      const rect = getRect()
+      if (state.pointers.size === 1 && state.startVb) {
+        const p = state.pointers.values().next().value
+        const dxClient = p.x - state.lastPointerX
+        const dyClient = p.y - state.lastPointerY
+        state.lastPointerX = p.x
+        state.lastPointerY = p.y
+        const dx = dxClient * (curVb[2] / rect.width)
+        const dy = dyClient * (curVb[3] / rect.height)
+        setCurVb([curVb[0] - dx, curVb[1] - dy, curVb[2], curVb[3]])
+        return
+      }
+      if (state.pointers.size === 2 && state.startVb && state.startDist > 0) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        const dist = Math.hypot(dx, dy)
+        if (!dist) return
+        const factor = state.startDist / dist
+        const cx = (pts[0].x + pts[1].x) / 2
+        const cy = (pts[0].y + pts[1].y) / 2
+        const px = curVb[0] + (cx - rect.left) * (curVb[2] / rect.width)
+        const py = curVb[1] + (cy - rect.top) * (curVb[3] / rect.height)
+        setCurVb(zoomAtPoint(state.startVb, factor, px, py))
+      }
+    }
+
+    const onPointerUpOrCancel = e => {
+      // Release PointerCapture to avoid event capture anomalies
+      if (svg.hasPointerCapture && svg.hasPointerCapture(e.pointerId)) {
+        svg.releasePointerCapture(e.pointerId)
+      }
+      state.pointers.delete(e.pointerId)
+      if (state.pointers.size === 0) {
+        state.startVb = null
+        state.startDist = 0
+      } else if (state.pointers.size === 1) {
+        const p = state.pointers.values().next().value
+        state.lastPointerX = p.x
+        state.lastPointerY = p.y
+      }
+    }
+
+    const onWheel = e => {
+      // Prevent event bubbling from triggering external scroll
+      e.preventDefault()
+      e.stopPropagation()
+      // Normalize deltaY across deltaMode (Chrome uses pixels, Safari uses lines)
+      let delta = e.deltaY
+      if (e.deltaMode === 1) delta *= 16
+      else if (e.deltaMode === 2) delta *= 400
+
+      // Continuous zoom factor: smoother than fixed 1.1/0.9 steps
+      const zoomFactor = Math.pow(1.001, delta)
+
+      const curVb = wrap.__mermaidCurViewBox
+      const rect = getRect()
+      const px = curVb[0] + (e.clientX - rect.left) * (curVb[2] / rect.width)
+      const py = curVb[1] + (e.clientY - rect.top) * (curVb[3] / rect.height)
+      setCurVb(zoomAtPoint(curVb, zoomFactor, px, py))
+    }
+
+    const onDblClick = () => {
+      const init = wrap.__mermaidInitViewBox
+      if (init) setCurVb(init)
+    }
+
+    svg.addEventListener('pointerdown', onPointerDown, { signal: ac.signal })
+    svg.addEventListener('pointermove', onPointerMove, { signal: ac.signal })
+    svg.addEventListener('pointerup', onPointerUpOrCancel, { signal: ac.signal })
+    svg.addEventListener('pointercancel', onPointerUpOrCancel, { signal: ac.signal })
+    svg.addEventListener('wheel', onWheel, { passive: false, signal: ac.signal })
+    svg.addEventListener('dblclick', onDblClick, { signal: ac.signal })
+  }
+
+  const runMermaid = ele => {
+    window.loadMermaid = true
+    const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default'
+    ele.forEach((item, index) => {
+      const mermaidSrc = item.firstElementChild
+      // Clean up event listeners and stale content before re-rendering
+      if (item.__mermaidAbortController) {
+        item.__mermaidAbortController.abort()
+      }
+      const oldSvg = item.querySelector('svg')
+      if (oldSvg) oldSvg.remove()
+      const oldError = item.querySelector('.mermaid-error')
+      if (oldError) oldError.remove()
+      let config = {}
+      try {
+        config = mermaidSrc.dataset.config ? JSON.parse(mermaidSrc.dataset.config) : {}
+      } catch (e) {
+        console.warn('[mermaid] failed to parse dataset.config:', e)
+      }
+      if (!config.theme) {
+        config.theme = theme
+      }
+      const mermaidThemeConfig = `%%{init: ${JSON.stringify(config)}}%%\n`
+      const mermaidID = `mermaid-${index}`
+      const mermaidDefinition = mermaidThemeConfig + mermaidSrc.textContent
+
+      const renderMermaid = svg => {
+        mermaidSrc.insertAdjacentHTML('afterend', svg)
+        const renderedSvg = item.querySelector('svg')
+        const renderedViewBox = renderedSvg && getSvgViewBox(renderedSvg)
+        if (renderedViewBox && renderedViewBox[2] / renderedViewBox[3] > 12) {
+          item.classList.add('mermaid-panorama')
+        }
+        if (true) initMermaidGestures(item)
+        item.__mermaidOriginalSvg = svg
+        if (true) attachMermaidViewerButton(item)
+      }
+
+      const handleError = err => {
+        console.error(`[mermaid] render failed for block #${index}:`, err)
+        const errorEl = document.createElement('div')
+        errorEl.className = 'mermaid-error'
+        errorEl.textContent = `Mermaid render error: ${err.message || err}`
+        mermaidSrc.insertAdjacentElement('afterend', errorEl)
+      }
+
+      try {
+        const renderFn = mermaid.render(mermaidID, mermaidDefinition)
+        // mermaid v9 and v10 compatibility
+        if (typeof renderFn === 'string') {
+          renderMermaid(renderFn)
+        } else {
+          renderFn.then(({ svg }) => renderMermaid(svg)).catch(handleError)
+        }
+      } catch (err) {
+        handleError(err)
+      }
+    })
+  }
+
+  const codeToMermaid = $article => {
+    const codeMermaidEle = $article.querySelectorAll('pre > code.mermaid')
+    if (codeMermaidEle.length === 0) return
+
+    codeMermaidEle.forEach(ele => {
+      const preEle = document.createElement('pre')
+      preEle.className = 'mermaid-src'
+      preEle.hidden = true
+      preEle.textContent = ele.textContent
+      const newEle = document.createElement('div')
+      newEle.className = 'mermaid-wrap'
+      newEle.appendChild(preEle)
+      ele.parentNode.replaceWith(newEle)
+    })
+  }
+
+  const loadMermaid = () => {
+    const $article = document.getElementById('article-container')
+    if (!$article) return
+
+    if (true) codeToMermaid($article)
+    const $mermaid = $article.querySelectorAll('.mermaid-wrap')
+    if ($mermaid.length === 0) return
+
+    const runMermaidFn = () => runMermaid($mermaid)
+    btf.addGlobalFn('themeChange', runMermaidFn, 'mermaid')
+    window.loadMermaid ? runMermaidFn() : btf.getScript('/js/mermaid.min.js').then(runMermaidFn)
+  }
+
+  btf.addGlobalFn('encrypt', loadMermaid, 'mermaid')
+  window.pjax ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid)
+})()</script><script>(() => {
+  const hasShuoshuoData = false
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo' && hasShuoshuoData
+  const option = {"data-mapping":"title","data-strict":1,"data-reactions-enabled":1,"data-emit-metadata":0,"data-input-position":"top","data-lang":"zh-CN"}
+
+  const getGiscusTheme = theme => theme === 'dark' ? 'dark' : 'light'
+
+  const createScriptElement = config => {
+    const ele = document.createElement('script')
+    Object.entries(config).forEach(([key, value]) => {
+      ele.setAttribute(key, value)
+    })
+    return ele
+  }
+
+  const loadGiscus = (el = document, key) => {
+    const mappingConfig = isShuoshuo
+      ? { 'data-mapping': 'specific', 'data-term': key }
+      : { 'data-mapping': (option && option['data-mapping']) || 'pathname' }
+
+    const giscusConfig = {
+      src: 'https://giscus.app/client.js',
+      'data-repo': 'YuZhangWang/YuZhangWang.github.io',
+      'data-repo-id': 'MDEwOlJlcG9zaXRvcnkzNDY4MTQyNjE=',
+      'data-category-id': 'DIC_kwDOFKv3Nc4CQ6NC',
+      'data-theme': getGiscusTheme(document.documentElement.getAttribute('data-theme')),
+      'data-reactions-enabled': '1',
+      crossorigin: 'anonymous',
+      async: true,
+      ...option,
+      ...mappingConfig
+    }
+
+    const scriptElement = createScriptElement(giscusConfig)
+
+    el.querySelector('#giscus-wrap').appendChild(scriptElement)
+
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyGiscus = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+  }
+
+  const changeGiscusTheme = theme => {
+    const iframe = document.querySelector('#giscus-wrap iframe')
+    if (iframe) {
+      const message = {
+        giscus: {
+          setConfig: {
+            theme: getGiscusTheme(theme)
+          }
+        }
+      }
+      iframe.contentWindow.postMessage(message, 'https://giscus.app')
+    }
+  }
+
+  btf.addGlobalFn('themeChange', changeGiscusTheme, 'giscus')
+
+  if (isShuoshuo) {
+    'Giscus' === 'Giscus'
+      ? window.shuoshuoComment = { loadComment: loadGiscus }
+      : window.loadOtherComment = loadGiscus
+    return
+  }
+
+  if ('Giscus' === 'Giscus' || !true) {
+    if (true) btf.loadComment(document.getElementById('giscus-wrap'), loadGiscus)
+    else loadGiscus()
+  } else {
+    window.loadOtherComment = loadGiscus
+  }
+})()</script></div><script defer src="/js/air-conditioner-cache-cleanup.js?v=20261201"></script><script defer="defer" id="ribbon" src="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/dist/canvas-ribbon.min.js" size="150" alpha="0.6" zIndex="-1" mobile="false" data-click="true"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js"></script></div></div><!-- hexo injector body_end start --> <script data-pjax>if(document.getElementById('recent-posts') && (location.pathname ==='/'|| '/' ==='all')){
+    var parent = document.getElementById('recent-posts');
+    var child = '<div class="recent-post-item" style="width:100%;height: auto"><div id="catalog_magnet"><div class="magnet_item"><a class="magnet_link" href="https://yuzhang.wang/categories/学术研究/"><div class="magnet_link_context" style=""><span style="font-weight:500;flex:1">🎓 Academic Research (39)</span><span style="padding:0px 4px;border-radius: 8px;"><i class="fas fa-arrow-circle-right"></i></span></div></a></div><div class="magnet_item"><a class="magnet_link" href="https://yuzhang.wang/categories/项目展示/"><div class="magnet_link_context" style=""><span style="font-weight:500;flex:1">💾 Project Showcase (16)</span><span style="padding:0px 4px;border-radius: 8px;"><i class="fas fa-arrow-circle-right"></i></span></div></a></div><div class="magnet_item"><a class="magnet_link" href="https://yuzhang.wang/categories/技能学习记录/"><div class="magnet_link_context" style=""><span style="font-weight:500;flex:1">🔨 Skills Learning (46)</span><span style="padding:0px 4px;border-radius: 8px;"><i class="fas fa-arrow-circle-right"></i></span></div></a></div><div class="magnet_item"><a class="magnet_link" href="https://yuzhang.wang/categories/生活感悟/"><div class="magnet_link_context" style=""><span style="font-weight:500;flex:1">♥️ Life Insights (25)</span><span style="padding:0px 4px;border-radius: 8px;"><i class="fas fa-arrow-circle-right"></i></span></div></a></div><a class="magnet_link_more"  href="https://yuzhang.wang/categories" style="flex:1;text-align: center;margin-bottom: 10px;">查看更多...</a></div></div>';
+    console.log('已挂载magnet')
+    parent.insertAdjacentHTML("afterbegin",child)}
+     </script><style>#catalog_magnet{flex-wrap: wrap;display: flex;width:100%;justify-content:space-between;padding: 10px 10px 0 10px;align-content: flex-start;}.magnet_item{flex-basis: calc(50% - 5px);background: #f2f2f2;margin-bottom: 10px;border-radius: 8px;transition: all 0.2s ease-in-out;}.magnet_item:hover{background: rgb(127, 199, 244)}.magnet_link_more{color:#555}.magnet_link{color:black}.magnet_link:hover{color:white}@media screen and (max-width: 600px) {.magnet_item {flex-basis: 100%;}}.magnet_link_context{display:flex;padding: 10px;font-size:16px;transition: all 0.2s ease-in-out;}.magnet_link_context:hover{padding: 10px 20px;}</style>
+    <style></style><script data-pjax>function history_calendar_injector_config(){
+                var parent_div_git = document.getElementsByClassName('sticky_layout')[0];
+                var item_html = '<div class="card-widget card-history"><div class="card-content"><div class="item-headline"><i class="fas fa-clock fa-spin"></i><span>历史上的今天</span></div><div id="history-baidu" style="min-height:180px;height:180px;overflow:hidden"><div class="history_swiper-container" id="history-container" style="width: 100%;height:180px"><div class="swiper-wrapper" id="history_container_wrapper" style="height:100%"></div></div></div></div>';
+                console.log('已挂载history_calendar')
+                // parent_div_git.innerHTML=item_html+parent_div_git.innerHTML // 无报错，但不影响使用(支持pjax跳转)
+                parent_div_git.insertAdjacentHTML("afterbegin",item_html) // 有报错，但不影响使用(支持pjax跳转)
+            }if( document.getElementsByClassName('sticky_layout')[0] && (location.pathname ==='/'|| '/' ==='all')){
+
+            history_calendar_injector_config()
+        } </script><script data-pjax  src="/js/swiper-bundle.min.js"></script><script data-pjax src="/js/history-calendar.js"></script><!-- hexo injector body_end end --><script src="/live2dw/lib/L2Dwidget.min.js"></script>
+<script data-butterfly-live2d>L2Dwidget.init({"model":{"jsonPath":"/live2dw/assets/wanko.model.json"},"display":{"position":"left","width":150,"height":300},"mobile":{"show":false},"log":false,"pluginJsPath":"lib/","pluginModelPath":"assets/","pluginRootPath":"live2dw/","tagMode":false});</script>
+</body></html>
