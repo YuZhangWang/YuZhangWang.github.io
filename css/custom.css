@@ -662,7 +662,7 @@ html {
 
 .page.type-project .project-category-index a {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) auto;
+  grid-template-columns: 42px minmax(0, 1fr);
   align-items: center;
   gap: 10px;
   min-height: 64px;
@@ -679,8 +679,7 @@ html {
   color: var(--project-accent-soft);
 }
 
-.page.type-project .project-category-index span,
-.page.type-project .project-category-index em {
+.page.type-project .project-category-index span {
   color: var(--project-muted);
   font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
   font-size: 10px;
