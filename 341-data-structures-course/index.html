@@ -1,0 +1,1031 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>数据结构讲义：抽象类型、算法不变量与复杂度 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="课程材料：原始材料是 101 张数据结构代码截图，包含顺序表、链表、栈、队列、树、图和基础排序。课程重写为抽象数据类型、表示不变量、操作、复杂度与验证五部分。  课程范围与符号约定已经写过链表或排序作业，但说不清 ADT 与实现区别、复杂度来源、不变量和边界条件的读者。 本文按正式讲义编写：每个主题都给出对象、定义、命题或机制、推导、例题和反例。代码与公式服务于验证，不作为装饰。 先修要求掌握一">
+<meta property="og:type" content="article">
+<meta property="og:title" content="数据结构讲义：抽象类型、算法不变量与复杂度">
+<meta property="og:url" content="https://yuzhang.wang/341-data-structures-course/index.html">
+<meta property="og:site_name" content="YuZhangWang的领域">
+<meta property="og:description" content="课程材料：原始材料是 101 张数据结构代码截图，包含顺序表、链表、栈、队列、树、图和基础排序。课程重写为抽象数据类型、表示不变量、操作、复杂度与验证五部分。  课程范围与符号约定已经写过链表或排序作业，但说不清 ADT 与实现区别、复杂度来源、不变量和边界条件的读者。 本文按正式讲义编写：每个主题都给出对象、定义、命题或机制、推导、例题和反例。代码与公式服务于验证，不作为装饰。 先修要求掌握一">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/data-structures-course-cover.svg">
+<meta property="article:published_time" content="2026-12-02T23:28:23.000Z">
+<meta property="article:modified_time" content="2026-12-02T23:28:23.000Z">
+<meta property="article:author" content="YuZhangWang">
+<meta property="article:tag" content="数据结构">
+<meta property="article:tag" content="算法分析">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/data-structures-course-cover.svg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "数据结构讲义：抽象类型、算法不变量与复杂度",
+  "url": "https://yuzhang.wang/341-data-structures-course/",
+  "image": "https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/data-structures-course-cover.svg",
+  "datePublished": "2026-12-02T23:28:23.000Z",
+  "dateModified": "2026-12-02T23:28:23.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "YuZhangWang",
+      "url": "https://yuzhang.wang"
+    }
+  ]
+}</script><link rel="shortcut icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202210171416164.png"><link rel="canonical" href="https://yuzhang.wang/341-data-structures-course/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.1.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const mediaQueryDark = window.matchMedia('(prefers-color-scheme: dark)')
+          const mediaQueryLight = window.matchMedia('(prefers-color-scheme: light)')
+
+          if (theme === undefined) {
+            if (mediaQueryLight.matches) activateLightMode()
+            else if (mediaQueryDark.matches) activateDarkMode()
+            else {
+              const hour = new Date().getHours()
+              const start = 6
+              const end = 18
+              const isNight =
+                start < end
+                    ? hour < start || hour >= end
+                    : hour >= start || hour < end
+              isNight ? activateDarkMode() : activateLightMode()
+            }
+            mediaQueryDark.addEventListener('change', e => {
+              if (saveToLocal.get('theme') === undefined) {
+                e.matches ? activateDarkMode() : activateLightMode()
+              }
+            })
+          } else {
+            theme === 'light' ? activateLightMode() : activateDarkMode()
+          }
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":400,"highlightFullpage":true,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: {"limitCount":500,"languages":{"author":"作者: YuZhangWang","link":"链接: ","source":"来源: YuZhangWang的领域","info":"著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。"}},
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://gcore.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: true,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: true
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '数据结构讲义：抽象类型、算法不变量与复杂度',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/critical-mobile-nav.css?v=2"><link rel="stylesheet" href="/css/custom.css?v=20261201-2"><link rel="stylesheet" href="/css/font.css"><!-- hexo injector head_end start --><link rel="stylesheet" href="/css/swiper-bundle.min.css"><link rel="stylesheet" href="/css/history-calendar.css"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/rss2.xml" title="YuZhangWang的领域" type="application/rss+xml">
+</head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202210171416164.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar" loading='lazy'/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">341</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">361</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202210171416164.png" alt="Logo" loading='lazy'><span class="site-name">YuZhangWang的领域</span></a><a class="nav-page-title" href="/"><span class="site-name">数据结构讲义：抽象类型、算法不变量与复杂度</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">数据结构讲义：抽象类型、算法不变量与复杂度</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="fa-fw post-meta-icon fas fa-history"></i><span class="post-meta-label">更新于</span><time datetime="2026-12-02T23:28:23.000Z" title="更新于 2026-12-03 07:28:23">2026-12-03</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">数据结构学习笔记</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">2.3w</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>84 分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:365,&quot;messagePrev&quot;:&quot;距离上次更新已经过去&quot;,&quot;messageNext&quot;:&quot;天,文章内容可能与实际操作有一定出入&quot;,&quot;postUpdate&quot;:&quot;2026-12-03 07:28:23&quot;}" hidden></div><blockquote>
+<p>课程材料：原始材料是 101 张数据结构代码截图，包含顺序表、链表、栈、队列、树、图和基础排序。课程重写为抽象数据类型、表示不变量、操作、复杂度与验证五部分。</p>
+</blockquote>
+<h2 id="课程范围与符号约定"><a href="#课程范围与符号约定" class="headerlink" title="课程范围与符号约定"></a>课程范围与符号约定</h2><p>已经写过链表或排序作业，但说不清 ADT 与实现区别、复杂度来源、不变量和边界条件的读者。 本文按正式讲义编写：每个主题都给出对象、定义、命题或机制、推导、例题和反例。代码与公式服务于验证，不作为装饰。</p>
+<h3 id="先修要求"><a href="#先修要求" class="headerlink" title="先修要求"></a>先修要求</h3><p>掌握一种编程语言、数组、函数和基本离散数学。</p>
+<h3 id="完成课程后的能力"><a href="#完成课程后的能力" class="headerlink" title="完成课程后的能力"></a>完成课程后的能力</h3><ul>
+<li>从 ADT 契约设计数据结构，而不是从代码背实现。</li>
+<li>用循环&#x2F;结构不变量证明操作正确性。</li>
+<li>分析时间、空间、均摊与最坏复杂度。</li>
+<li>独立实现数组、链表、栈队列、树、哈希与图算法。</li>
+</ul>
+<h3 id="课程结构"><a href="#课程结构" class="headerlink" title="课程结构"></a>课程结构</h3><p><img src="/images/college-notes/data-structures-course-map.svg" alt="课程知识地图" loading='lazy'></p>
+<p><img src="/images/college-notes/data-structures-course-figure.svg" alt="核心结构图" loading='lazy'></p>
+<h2 id="核心公式索引"><a href="#核心公式索引" class="headerlink" title="核心公式索引"></a>核心公式索引</h2><h3 id="数组访问"><a href="#数组访问" class="headerlink" title="数组访问"></a>数组访问</h3><p>$$<br>a[i]:O(1)<br>$$</p>
+<p>该式在课程中的用途是提供可检验的计算或结构约束；使用前必须核对符号、定义域与成立条件。</p>
+<h3 id="动态数组均摊"><a href="#动态数组均摊" class="headerlink" title="动态数组均摊"></a>动态数组均摊</h3><p>$$<br>amortized(add_{tail})&#x3D;O(1)<br>$$</p>
+<p>该式在课程中的用途是提供可检验的计算或结构约束；使用前必须核对符号、定义域与成立条件。</p>
+<h3 id="链表不变量"><a href="#链表不变量" class="headerlink" title="链表不变量"></a>链表不变量</h3><p>$$<br>node_i.next&#x3D;node_{i+1}\land node_{i+1}.prev&#x3D;node_i<br>$$</p>
+<p>该式在课程中的用途是提供可检验的计算或结构约束；使用前必须核对符号、定义域与成立条件。</p>
+<h3 id="环形队列"><a href="#环形队列" class="headerlink" title="环形队列"></a>环形队列</h3><p>$$<br>insert(i)&#x3D;(front+size)\bmod capacity<br>$$</p>
+<p>该式在课程中的用途是提供可检验的计算或结构约束；使用前必须核对符号、定义域与成立条件。</p>
+<h3 id="树结构关系"><a href="#树结构关系" class="headerlink" title="树结构关系"></a>树结构关系</h3><p>$$<br>|E|&#x3D;|V|-1<br>$$</p>
+<p>该式在课程中的用途是提供可检验的计算或结构约束；使用前必须核对符号、定义域与成立条件。</p>
+<h3 id="BST-成本"><a href="#BST-成本" class="headerlink" title="BST 成本"></a>BST 成本</h3><p>$$<br>T_{operation}&#x3D;O(h)<br>$$</p>
+<p>该式在课程中的用途是提供可检验的计算或结构约束；使用前必须核对符号、定义域与成立条件。</p>
+<h3 id="堆高度"><a href="#堆高度" class="headerlink" title="堆高度"></a>堆高度</h3><p>$$<br>h&#x3D;\lfloor\log_2 n\rfloor<br>$$</p>
+<p>该式在课程中的用途是提供可检验的计算或结构约束；使用前必须核对符号、定义域与成立条件。</p>
+<h3 id="哈希负载"><a href="#哈希负载" class="headerlink" title="哈希负载"></a>哈希负载</h3><p>$$<br>\alpha&#x3D;n&#x2F;m<br>$$</p>
+<p>该式在课程中的用途是提供可检验的计算或结构约束；使用前必须核对符号、定义域与成立条件。</p>
+<h3 id="最短路"><a href="#最短路" class="headerlink" title="最短路"></a>最短路</h3><p>$$<br>T_{Dijkstra}&#x3D;O((V+E)\log V)<br>$$</p>
+<p>该式在课程中的用途是提供可检验的计算或结构约束；使用前必须核对符号、定义域与成立条件。</p>
+<h3 id="比较排序下界"><a href="#比较排序下界" class="headerlink" title="比较排序下界"></a>比较排序下界</h3><p>$$<br>T_{comparison}&#x3D;\Omega(n\log n)<br>$$</p>
+<p>该式在课程中的用途是提供可检验的计算或结构约束；使用前必须核对符号、定义域与成立条件。</p>
+<h2 id="主公式与适用条件"><a href="#主公式与适用条件" class="headerlink" title="主公式与适用条件"></a>主公式与适用条件</h2><p>复杂度递推常见形式为：</p>
+<p>$$<br>T(n)&#x3D;2T(n&#x2F;2)+O(n)&#x3D;O(n\log n)<br>$$</p>
+<p>散列表平均成功查找在负载因子 α 下近似为常数：</p>
+<p>$$<br>E[T]&#x3D;O(1+\alpha)<br>$$</p>
+<p>比较排序下界来自决策树：</p>
+<p>$$<br>h\ge\lceil\log_2(n!)\rceil&#x3D;\Omega(n\log n)<br>$$</p>
+<h2 id="核心运行示例"><a href="#核心运行示例" class="headerlink" title="核心运行示例"></a>核心运行示例</h2><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cassert&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;vector&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">MinHeap</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">push</span><span class="params">(<span class="type">int</span> value)</span> </span>&#123;</span><br><span class="line">        data_.<span class="built_in">push_back</span>(value);</span><br><span class="line">        <span class="built_in">sift_up</span>(data_.<span class="built_in">size</span>() - <span class="number">1</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">int</span> <span class="title">pop</span><span class="params">()</span> </span>&#123;</span><br><span class="line">        <span class="built_in">assert</span>(!data_.<span class="built_in">empty</span>());</span><br><span class="line">        <span class="type">int</span> result = data_.<span class="built_in">front</span>();</span><br><span class="line">        data_.<span class="built_in">front</span>() = data_.<span class="built_in">back</span>();</span><br><span class="line">        data_.<span class="built_in">pop_back</span>();</span><br><span class="line">        <span class="keyword">if</span> (!data_.<span class="built_in">empty</span>()) <span class="built_in">sift_down</span>(<span class="number">0</span>);</span><br><span class="line">        <span class="keyword">return</span> result;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    std::vector&lt;<span class="type">int</span>&gt; data_;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">sift_up</span><span class="params">(std::<span class="type">size_t</span> i)</span> </span>&#123;</span><br><span class="line">        <span class="keyword">while</span> (i &gt; <span class="number">0</span>) &#123;</span><br><span class="line">            std::<span class="type">size_t</span> parent = (i - <span class="number">1</span>) / <span class="number">2</span>;</span><br><span class="line">            <span class="keyword">if</span> (data_[parent] &lt;= data_[i]) <span class="keyword">break</span>;</span><br><span class="line">            std::<span class="built_in">swap</span>(data_[parent], data_[i]);</span><br><span class="line">            i = parent;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">sift_down</span><span class="params">(std::<span class="type">size_t</span> i)</span> </span>&#123;</span><br><span class="line">        <span class="keyword">while</span> (<span class="literal">true</span>) &#123;</span><br><span class="line">            std::<span class="type">size_t</span> left = <span class="number">2</span> * i + <span class="number">1</span>;</span><br><span class="line">            std::<span class="type">size_t</span> right = left + <span class="number">1</span>;</span><br><span class="line">            std::<span class="type">size_t</span> best = i;</span><br><span class="line">            <span class="keyword">if</span> (left &lt; data_.<span class="built_in">size</span>() &amp;&amp; data_[left] &lt; data_[best]) best = left;</span><br><span class="line">            <span class="keyword">if</span> (right &lt; data_.<span class="built_in">size</span>() &amp;&amp; data_[right] &lt; data_[best]) best = right;</span><br><span class="line">            <span class="keyword">if</span> (best == i) <span class="keyword">break</span>;</span><br><span class="line">            std::<span class="built_in">swap</span>(data_[i], data_[best]);</span><br><span class="line">            i = best;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+
+
+
+
+<h2 id="抽象数据类型与算法正确性"><a href="#抽象数据类型与算法正确性" class="headerlink" title="抽象数据类型与算法正确性"></a>抽象数据类型与算法正确性</h2><h3 id="问题的形式化"><a href="#问题的形式化" class="headerlink" title="问题的形式化"></a>问题的形式化</h3><p>本节处理的问题是：<strong>为什么先定义操作契约，再决定内部表示？</strong> 把程序看成状态转换系统：每个入口状态满足前置条件，每条语句改变机器状态，出口必须满足后置条件。资源、引用和未定义行为都属于状态的一部分。</p>
+<h3 id="严格定义"><a href="#严格定义" class="headerlink" title="严格定义"></a>严格定义</h3><p>ADT 由值域和操作语义组成，表示是实现 ADT 的具体内存结构，不变量约束合法状态。 上述界定给出了对象与约束。若把条件中的任意一项删除，后续命题可能仍然偶然成立，但证明链已经断裂；因此本文在每个推导中明确引用定义，而不以“显然”替代条件检查。</p>
+<h3 id="命题"><a href="#命题" class="headerlink" title="命题"></a>命题</h3><p>本节的中心命题可表述为：在满足前述条件时，每个操作需满足前置条件、后置条件和复杂度契约。这一表述包含对象、条件和结论三部分；其中任何一项变化，都必须重新验证结论。</p>
+<p>对应的形式表达为：</p>
+<p>$$<br>a[i]:O(1)<br>$$</p>
+<p>这里引用的是“数组访问”。公式中的每个符号都必须在本题语境中重新解释，不能只把符号替换成数字而略去条件。</p>
+<h3 id="推导或证明"><a href="#推导或证明" class="headerlink" title="推导或证明"></a>推导或证明</h3><p>每个操作需满足前置条件、后置条件和复杂度契约；循环不变量连接初始、保持与终止。 正确性证明先写不变量。初始化后不变量成立，每轮操作保持它，循环退出时由“不变量且退出条件”推出结果；递归算法还需写出递推关系与终止度量。</p>
+<h3 id="例题"><a href="#例题" class="headerlink" title="例题"></a>例题</h3><p>栈 ADT 只暴露 push&#x2F;pop&#x2F;top，内部可用数组或链表；调用方不依赖具体布局。 例题同时追踪控制流和数据流。对关键对象检查别名、所有权、容量、迭代器有效性和失败路径；最后用小输入、空输入和极端输入执行。</p>
+<h3 id="反例与条件"><a href="#反例与条件" class="headerlink" title="反例与条件"></a>反例与条件</h3><p>以类名代替规格说明，导致换实现就破坏所有调用方。 区分语言标准、运行库实现和编译器优化导致的行为。越界、悬垂引用等问题的危险在于标准不保证任何可依赖结果。</p>
+<h2 id="顺序表、动态数组与均摊分析"><a href="#顺序表、动态数组与均摊分析" class="headerlink" title="顺序表、动态数组与均摊分析"></a>顺序表、动态数组与均摊分析</h2><h3 id="问题的形式化-1"><a href="#问题的形式化-1" class="headerlink" title="问题的形式化"></a>问题的形式化</h3><p>本节处理的问题是：<strong>为什么尾部追加均摊 O(1)，但某一次仍可能 O(n)？</strong> 先区分接口契约与内部表示。接口规定可观察行为，表示决定内存与算法；优化表示不能改变契约，除非文档明确说明性能或稳定性限制。</p>
+<h3 id="严格定义-1"><a href="#严格定义-1" class="headerlink" title="严格定义"></a>严格定义</h3><p>动态数组连续存储在扩容时搬运元素；均摊分析把高成本操作分摊到一系列低成本操作。 上述界定给出了对象与约束。若把条件中的任意一项删除，后续命题可能仍然偶然成立，但证明链已经断裂；因此本文在每个推导中明确引用定义，而不以“显然”替代条件检查。</p>
+<h3 id="命题-1"><a href="#命题-1" class="headerlink" title="命题"></a>命题</h3><p>本节的中心命题可表述为：在满足前述条件时，倍增扩容保证容量至多常数倍于元素数。这一表述包含对象、条件和结论三部分；其中任何一项变化，都必须重新验证结论。</p>
+<p>对应的形式表达为：</p>
+<p>$$<br>amortized(add_{tail})&#x3D;O(1)<br>$$</p>
+<p>这里引用的是“动态数组均摊”。公式中的每个符号都必须在本题语境中重新解释，不能只把符号替换成数字而略去条件。</p>
+<h3 id="推导或证明-1"><a href="#推导或证明-1" class="headerlink" title="推导或证明"></a>推导或证明</h3><p>倍增扩容保证容量至多常数倍于元素数；插入中间需要移动后续元素，因此 O(n)。 复杂度分析从基本操作次数出发，明确最坏、平均、均摊或空间哪一种指标。递推式必须写边界；均摊分析不能冒充单次最坏界。</p>
+<h3 id="例题-1"><a href="#例题-1" class="headerlink" title="例题"></a>例题</h3><p>从空 vector 追加 n 项，总复制次数小于 2n，因此均摊 O(1)，单次最坏 O(n)。 示例代码先看类型与生命周期，再看控制流。若对象可被多个名字引用，必须检查修改是否共享；若容器会扩容，必须检查旧引用是否失效。</p>
+<h3 id="反例与条件-1"><a href="#反例与条件-1" class="headerlink" title="反例与条件"></a>反例与条件</h3><p>把均摊复杂度当成每次操作的最坏复杂度。 测试失败时缩小输入，不要先猜修复。最小复现能区分错误来自接口误用、实现错误还是环境配置。</p>
+<h2 id="链表、哨兵节点与指针不变量"><a href="#链表、哨兵节点与指针不变量" class="headerlink" title="链表、哨兵节点与指针不变量"></a>链表、哨兵节点与指针不变量</h2><h3 id="问题的形式化-2"><a href="#问题的形式化-2" class="headerlink" title="问题的形式化"></a>问题的形式化</h3><p>本节处理的问题是：<strong>链表操作时如何保证没有断链和泄漏？</strong> 把问题拆成数据表示、操作集合、失败方式和验证方式。选择语言机制时先看语义要求，再看性能；语法简洁不等于契约清楚。</p>
+<h3 id="严格定义-2"><a href="#严格定义-2" class="headerlink" title="严格定义"></a>严格定义</h3><p>链表用节点指针连接元素；单链表只能前进，双链表保存前驱，哨兵统一边界操作。 上述界定给出了对象与约束。若把条件中的任意一项删除，后续命题可能仍然偶然成立，但证明链已经断裂；因此本文在每个推导中明确引用定义，而不以“显然”替代条件检查。</p>
+<h3 id="命题-2"><a href="#命题-2" class="headerlink" title="命题"></a>命题</h3><p>本节的中心命题可表述为：在满足前述条件时，插入需要先让新节点连接后继，再改前驱指针。这一表述包含对象、条件和结论三部分；其中任何一项变化，都必须重新验证结论。</p>
+<p>对应的形式表达为：</p>
+<p>$$<br>node_i.next&#x3D;node_{i+1}\land node_{i+1}.prev&#x3D;node_i<br>$$</p>
+<p>这里引用的是“链表不变量”。公式中的每个符号都必须在本题语境中重新解释，不能只把符号替换成数字而略去条件。</p>
+<h3 id="推导或证明-2"><a href="#推导或证明-2" class="headerlink" title="推导或证明"></a>推导或证明</h3><p>插入需要先让新节点连接后继，再改前驱指针；删除需要保存目标邻居，再释放目标。 对算法给出三元组：前置条件、操作步骤、后置条件。若操作可能失败，必须说明抛出异常、返回错误码还是返回可选值，以及调用者如何处理。</p>
+<h3 id="例题-2"><a href="#例题-2" class="headerlink" title="例题"></a>例题</h3><p>在双链表头哨兵后插入，可避免空表特判；不变量是首尾哨兵互通且每个内节点双向对应。 例题中列出变量表，与代码逐行对应。可执行版本应包含断言或测试，把隐含假设变成机器可以检查的条件。</p>
+<h3 id="反例与条件-2"><a href="#反例与条件-2" class="headerlink" title="反例与条件"></a>反例与条件</h3><p>先覆盖唯一指向剩余链的指针，再尝试继续访问。 避免把未定义行为当成“也许能跑”。测试通过只覆盖有限输入，接口不变量和静态约束才能覆盖更大范围。</p>
+<h2 id="栈、队列、双端队列与应用"><a href="#栈、队列、双端队列与应用" class="headerlink" title="栈、队列、双端队列与应用"></a>栈、队列、双端队列与应用</h2><h3 id="问题的形式化-3"><a href="#问题的形式化-3" class="headerlink" title="问题的形式化"></a>问题的形式化</h3><p>本节处理的问题是：<strong>数组和链表实现同一 ADT 的复杂度差异在哪里？</strong> 先确定所有权与生命周期，再确定算法。谁创建对象、谁负责释放、谁可以修改，是比循环写法更早的设计问题。</p>
+<h3 id="严格定义-3"><a href="#严格定义-3" class="headerlink" title="严格定义"></a>严格定义</h3><p>栈后进先出，队列先进先出，双端队列两端插删；环形缓冲复用数组空间。 上述界定给出了对象与约束。若把条件中的任意一项删除，后续命题可能仍然偶然成立，但证明链已经断裂；因此本文在每个推导中明确引用定义，而不以“显然”替代条件检查。</p>
+<h3 id="命题-3"><a href="#命题-3" class="headerlink" title="命题"></a>命题</h3><p>本节的中心命题可表述为：在满足前述条件时，栈用于括号匹配、表达式求值和 DFS。这一表述包含对象、条件和结论三部分；其中任何一项变化，都必须重新验证结论。</p>
+<p>对应的形式表达为：</p>
+<p>$$<br>insert(i)&#x3D;(front+size)\bmod capacity<br>$$</p>
+<p>这里引用的是“环形队列”。公式中的每个符号都必须在本题语境中重新解释，不能只把符号替换成数字而略去条件。</p>
+<h3 id="推导或证明-3"><a href="#推导或证明-3" class="headerlink" title="推导或证明"></a>推导或证明</h3><p>栈用于括号匹配、表达式求值和 DFS；队列用于 BFS 和调度；单调队列维护滑动窗口极值。 若无法直接证明整个算法，先用小规模情形寻找不变量。把每轮结束时应保持的事实写出来，再逐一检查初始化与推进步骤。</p>
+<h3 id="例题-3"><a href="#例题-3" class="headerlink" title="例题"></a>例题</h3><p>环形队列用 front、size、capacity 表达逻辑区间，入队位置为 (front+size) mod capacity。 给出正常路径后再给出失败路径。资源在异常、超时或提前返回时必须正确释放，文件、网络和锁都要作为生命周期对象处理。</p>
+<h3 id="反例与条件-3"><a href="#反例与条件-3" class="headerlink" title="反例与条件"></a>反例与条件</h3><p>用可达最大下标配环形数组，忽略空队列 front 的循环归零。 性能问题要用测量确认，不凭代码长度推断。不同数据规模、缓存局部性和输入分布会改变实际表现。</p>
+<h2 id="树、遍历与递归结构证明"><a href="#树、遍历与递归结构证明" class="headerlink" title="树、遍历与递归结构证明"></a>树、遍历与递归结构证明</h2><h3 id="问题的形式化-4"><a href="#问题的形式化-4" class="headerlink" title="问题的形式化"></a>问题的形式化</h3><p>本节处理的问题是：<strong>为什么树算法天然适合归纳？</strong> 把程序看成状态转换系统：每个入口状态满足前置条件，每条语句改变机器状态，出口必须满足后置条件。资源、引用和未定义行为都属于状态的一部分。</p>
+<h3 id="严格定义-4"><a href="#严格定义-4" class="headerlink" title="严格定义"></a>严格定义</h3><p>树是无环连通图；有根二叉树递归定义为空树或根加左右子树，高度是根到最深叶的边数。 上述界定给出了对象与约束。若把条件中的任意一项删除，后续命题可能仍然偶然成立，但证明链已经断裂；因此本文在每个推导中明确引用定义，而不以“显然”替代条件检查。</p>
+<h3 id="命题-4"><a href="#命题-4" class="headerlink" title="命题"></a>命题</h3><p>本节的中心命题可表述为：在满足前述条件时，前中后序遍历区别在处理根的时机。这一表述包含对象、条件和结论三部分；其中任何一项变化，都必须重新验证结论。</p>
+<p>对应的形式表达为：</p>
+<p>$$<br>|E|&#x3D;|V|-1<br>$$</p>
+<p>这里引用的是“树结构关系”。公式中的每个符号都必须在本题语境中重新解释，不能只把符号替换成数字而略去条件。</p>
+<h3 id="推导或证明-4"><a href="#推导或证明-4" class="headerlink" title="推导或证明"></a>推导或证明</h3><p>前中后序遍历区别在处理根的时机；递归证明对树高或节点数归纳，显式栈把递归转成状态机。 正确性证明先写不变量。初始化后不变量成立，每轮操作保持它，循环退出时由“不变量且退出条件”推出结果；递归算法还需写出递推关系与终止度量。</p>
+<h3 id="例题-4"><a href="#例题-4" class="headerlink" title="例题"></a>例题</h3><p>表达式树的后序遍历得到后缀表达式；节点数关系满二叉树 n&#x3D;2h+1。 例题同时追踪控制流和数据流。对关键对象检查别名、所有权、容量、迭代器有效性和失败路径；最后用小输入、空输入和极端输入执行。</p>
+<h3 id="反例与条件-4"><a href="#反例与条件-4" class="headerlink" title="反例与条件"></a>反例与条件</h3><p>混淆二叉树高度、层数与节点数，导致递归边界错一层。 区分语言标准、运行库实现和编译器优化导致的行为。越界、悬垂引用等问题的危险在于标准不保证任何可依赖结果。</p>
+<h2 id="搜索树与平衡结构"><a href="#搜索树与平衡结构" class="headerlink" title="搜索树与平衡结构"></a>搜索树与平衡结构</h2><h3 id="问题的形式化-5"><a href="#问题的形式化-5" class="headerlink" title="问题的形式化"></a>问题的形式化</h3><p>本节处理的问题是：<strong>BST 的查找为什么可能退化成链表？</strong> 先区分接口契约与内部表示。接口规定可观察行为，表示决定内存与算法；优化表示不能改变契约，除非文档明确说明性能或稳定性限制。</p>
+<h3 id="严格定义-5"><a href="#严格定义-5" class="headerlink" title="严格定义"></a>严格定义</h3><p>BST 左子树键小于根、右子树键大于根；中序遍历有序，操作成本与树高成正比。 上述界定给出了对象与约束。若把条件中的任意一项删除，后续命题可能仍然偶然成立，但证明链已经断裂；因此本文在每个推导中明确引用定义，而不以“显然”替代条件检查。</p>
+<h3 id="命题-5"><a href="#命题-5" class="headerlink" title="命题"></a>命题</h3><p>本节的中心命题可表述为：在满足前述条件时，删除双子节点时用后继或前驱替换，再递归删除。这一表述包含对象、条件和结论三部分；其中任何一项变化，都必须重新验证结论。</p>
+<p>对应的形式表达为：</p>
+<p>$$<br>T_{operation}&#x3D;O(h)<br>$$</p>
+<p>这里引用的是“BST 成本”。公式中的每个符号都必须在本题语境中重新解释，不能只把符号替换成数字而略去条件。</p>
+<h3 id="推导或证明-5"><a href="#推导或证明-5" class="headerlink" title="推导或证明"></a>推导或证明</h3><p>删除双子节点时用后继或前驱替换，再递归删除；插入和删除可能破坏平衡。 复杂度分析从基本操作次数出发，明确最坏、平均、均摊或空间哪一种指标。递推式必须写边界；均摊分析不能冒充单次最坏界。</p>
+<h3 id="例题-5"><a href="#例题-5" class="headerlink" title="例题"></a>例题</h3><p>顺序插入 1..n 形成高度 n-1 的退化树，查找 O(n)；AVL 或红黑树通过旋转限制高度。 示例代码先看类型与生命周期，再看控制流。若对象可被多个名字引用，必须检查修改是否共享；若容器会扩容，必须检查旧引用是否失效。</p>
+<h3 id="反例与条件-5"><a href="#反例与条件-5" class="headerlink" title="反例与条件"></a>反例与条件</h3><p>只检查父节点关系，没有保证整棵子树都在允许区间内。 测试失败时缩小输入，不要先猜修复。最小复现能区分错误来自接口误用、实现错误还是环境配置。</p>
+<h2 id="堆、优先队列与堆操作证明"><a href="#堆、优先队列与堆操作证明" class="headerlink" title="堆、优先队列与堆操作证明"></a>堆、优先队列与堆操作证明</h2><h3 id="问题的形式化-6"><a href="#问题的形式化-6" class="headerlink" title="问题的形式化"></a>问题的形式化</h3><p>本节处理的问题是：<strong>堆为什么只保证局部父子序却能得到全局最小？</strong> 把问题拆成数据表示、操作集合、失败方式和验证方式。选择语言机制时先看语义要求，再看性能；语法简洁不等于契约清楚。</p>
+<h3 id="严格定义-6"><a href="#严格定义-6" class="headerlink" title="严格定义"></a>严格定义</h3><p>二叉堆是满足父节点不大于子节点的完全二叉树，用数组层序存储。 上述界定给出了对象与约束。若把条件中的任意一项删除，后续命题可能仍然偶然成立，但证明链已经断裂；因此本文在每个推导中明确引用定义，而不以“显然”替代条件检查。</p>
+<h3 id="命题-6"><a href="#命题-6" class="headerlink" title="命题"></a>命题</h3><p>本节的中心命题可表述为：在满足前述条件时，插入上滤和删除堆顶下滤都在高度 O(log n) 内完成。这一表述包含对象、条件和结论三部分；其中任何一项变化，都必须重新验证结论。</p>
+<p>对应的形式表达为：</p>
+<p>$$<br>h&#x3D;\lfloor\log_2 n\rfloor<br>$$</p>
+<p>这里引用的是“堆高度”。公式中的每个符号都必须在本题语境中重新解释，不能只把符号替换成数字而略去条件。</p>
+<h3 id="推导或证明-6"><a href="#推导或证明-6" class="headerlink" title="推导或证明"></a>推导或证明</h3><p>插入上滤和删除堆顶下滤都在高度 O(log n) 内完成；建堆自底向上总成本 O(n)。 对算法给出三元组：前置条件、操作步骤、后置条件。若操作可能失败，必须说明抛出异常、返回错误码还是返回可选值，以及调用者如何处理。</p>
+<h3 id="例题-6"><a href="#例题-6" class="headerlink" title="例题"></a>例题</h3><p>最小堆插入后与父比较交换直到有序；删除堆顶把末元素放到根再下滤到叶。 例题中列出变量表，与代码逐行对应。可执行版本应包含断言或测试，把隐含假设变成机器可以检查的条件。</p>
+<h3 id="反例与条件-6"><a href="#反例与条件-6" class="headerlink" title="反例与条件"></a>反例与条件</h3><p>把堆等同于全排序结构，错误使用非极值位置。 避免把未定义行为当成“也许能跑”。测试通过只覆盖有限输入，接口不变量和静态约束才能覆盖更大范围。</p>
+<h2 id="哈希表、冲突与负载因子"><a href="#哈希表、冲突与负载因子" class="headerlink" title="哈希表、冲突与负载因子"></a>哈希表、冲突与负载因子</h2><h3 id="问题的形式化-7"><a href="#问题的形式化-7" class="headerlink" title="问题的形式化"></a>问题的形式化</h3><p>本节处理的问题是：<strong>平均 O(1) 查找依赖哪些前提？</strong> 先确定所有权与生命周期，再确定算法。谁创建对象、谁负责释放、谁可以修改，是比循环写法更早的设计问题。</p>
+<h3 id="严格定义-7"><a href="#严格定义-7" class="headerlink" title="严格定义"></a>严格定义</h3><p>哈希函数把键映射到桶，冲突由链地址或开放寻址解决，负载因子衡量元素数与容量之比。 上述界定给出了对象与约束。若把条件中的任意一项删除，后续命题可能仍然偶然成立，但证明链已经断裂；因此本文在每个推导中明确引用定义，而不以“显然”替代条件检查。</p>
+<h3 id="命题-7"><a href="#命题-7" class="headerlink" title="命题"></a>命题</h3><p>本节的中心命题可表述为：在满足前述条件时，查找先定位桶，再按相等比较确认。这一表述包含对象、条件和结论三部分；其中任何一项变化，都必须重新验证结论。</p>
+<p>对应的形式表达为：</p>
+<p>$$<br>\alpha&#x3D;n&#x2F;m<br>$$</p>
+<p>这里引用的是“哈希负载”。公式中的每个符号都必须在本题语境中重新解释，不能只把符号替换成数字而略去条件。</p>
+<h3 id="推导或证明-7"><a href="#推导或证明-7" class="headerlink" title="推导或证明"></a>推导或证明</h3><p>查找先定位桶，再按相等比较确认；扩容重哈希降低冲突，但会产生一次 O(n) 成本。 若无法直接证明整个算法，先用小规模情形寻找不变量。把每轮结束时应保持的事实写出来，再逐一检查初始化与推进步骤。</p>
+<h3 id="例题-7"><a href="#例题-7" class="headerlink" title="例题"></a>例题</h3><p>字符串到桶号的映射可能冲突；若 equals 相等且 hashCode 不同，哈希集合无法可靠找到键。 给出正常路径后再给出失败路径。资源在异常、超时或提前返回时必须正确释放，文件、网络和锁都要作为生命周期对象处理。</p>
+<h3 id="反例与条件-7"><a href="#反例与条件-7" class="headerlink" title="反例与条件"></a>反例与条件</h3><p>给出恶意冲突键，导致所有操作退化到 O(n)。 性能问题要用测量确认，不凭代码长度推断。不同数据规模、缓存局部性和输入分布会改变实际表现。</p>
+<h2 id="图表示、遍历与最短路"><a href="#图表示、遍历与最短路" class="headerlink" title="图表示、遍历与最短路"></a>图表示、遍历与最短路</h2><h3 id="问题的形式化-8"><a href="#问题的形式化-8" class="headerlink" title="问题的形式化"></a>问题的形式化</h3><p>本节处理的问题是：<strong>BFS、DFS 和 Dijkstra 各自利用了图的什么性质？</strong> 把程序看成状态转换系统：每个入口状态满足前置条件，每条语句改变机器状态，出口必须满足后置条件。资源、引用和未定义行为都属于状态的一部分。</p>
+<h3 id="严格定义-8"><a href="#严格定义-8" class="headerlink" title="严格定义"></a>严格定义</h3><p>邻接表存储稀疏图，邻接矩阵适合稠密图；BFS 按层访问无权最短路径，DFS 探索路径与回溯。 上述界定给出了对象与约束。若把条件中的任意一项删除，后续命题可能仍然偶然成立，但证明链已经断裂；因此本文在每个推导中明确引用定义，而不以“显然”替代条件检查。</p>
+<h3 id="命题-8"><a href="#命题-8" class="headerlink" title="命题"></a>命题</h3><p>本节的中心命题可表述为：在满足前述条件时，Dijkstra 要求非负边权，每次确定当前最小暂定距离顶点。这一表述包含对象、条件和结论三部分；其中任何一项变化，都必须重新验证结论。</p>
+<p>对应的形式表达为：</p>
+<p>$$<br>T_{Dijkstra}&#x3D;O((V+E)\log V)<br>$$</p>
+<p>这里引用的是“最短路”。公式中的每个符号都必须在本题语境中重新解释，不能只把符号替换成数字而略去条件。</p>
+<h3 id="推导或证明-8"><a href="#推导或证明-8" class="headerlink" title="推导或证明"></a>推导或证明</h3><p>Dijkstra 要求非负边权，每次确定当前最小暂定距离顶点；负权需 Bellman-Ford。 正确性证明先写不变量。初始化后不变量成立，每轮操作保持它，循环退出时由“不变量且退出条件”推出结果；递归算法还需写出递推关系与终止度量。</p>
+<h3 id="例题-8"><a href="#例题-8" class="headerlink" title="例题"></a>例题</h3><p>无权图 BFS 从源点按距离层展开；带非负权图用优先队列维护暂定距离。 例题同时追踪控制流和数据流。对关键对象检查别名、所有权、容量、迭代器有效性和失败路径；最后用小输入、空输入和极端输入执行。</p>
+<h3 id="反例与条件-8"><a href="#反例与条件-8" class="headerlink" title="反例与条件"></a>反例与条件</h3><p>把 Dijkstra 用于负权边，或用访问标记阻止必要松弛。 区分语言标准、运行库实现和编译器优化导致的行为。越界、悬垂引用等问题的危险在于标准不保证任何可依赖结果。</p>
+<h2 id="排序、选择与比较下界"><a href="#排序、选择与比较下界" class="headerlink" title="排序、选择与比较下界"></a>排序、选择与比较下界</h2><h3 id="问题的形式化-9"><a href="#问题的形式化-9" class="headerlink" title="问题的形式化"></a>问题的形式化</h3><p>本节处理的问题是：<strong>排序算法为什么不能普遍低于 O(n log n)？</strong> 先区分接口契约与内部表示。接口规定可观察行为，表示决定内存与算法；优化表示不能改变契约，除非文档明确说明性能或稳定性限制。</p>
+<h3 id="严格定义-9"><a href="#严格定义-9" class="headerlink" title="严格定义"></a>严格定义</h3><p>比较排序的判定树有 n! 个叶，深度至少 ⌈log₂ n!⌉&#x3D;Ω(n log n)；非比较排序利用键域约束。 上述界定给出了对象与约束。若把条件中的任意一项删除，后续命题可能仍然偶然成立，但证明链已经断裂；因此本文在每个推导中明确引用定义，而不以“显然”替代条件检查。</p>
+<h3 id="命题-9"><a href="#命题-9" class="headerlink" title="命题"></a>命题</h3><p>本节的中心命题可表述为：在满足前述条件时，归并排序稳定且 O(n log n)，快速排序平均 O(n log n)、最坏 O(n²)，堆排序最坏 O(n log n) 但不稳定。这一表述包含对象、条件和结论三部分；其中任何一项变化，都必须重新验证结论。</p>
+<p>对应的形式表达为：</p>
+<p>$$<br>T_{comparison}&#x3D;\Omega(n\log n)<br>$$</p>
+<p>这里引用的是“比较排序下界”。公式中的每个符号都必须在本题语境中重新解释，不能只把符号替换成数字而略去条件。</p>
+<h3 id="推导或证明-9"><a href="#推导或证明-9" class="headerlink" title="推导或证明"></a>推导或证明</h3><p>归并排序稳定且 O(n log n)，快速排序平均 O(n log n)、最坏 O(n²)，堆排序最坏 O(n log n) 但不稳定。 复杂度分析从基本操作次数出发，明确最坏、平均、均摊或空间哪一种指标。递推式必须写边界；均摊分析不能冒充单次最坏界。</p>
+<h3 id="例题-9"><a href="#例题-9" class="headerlink" title="例题"></a>例题</h3><p>归并合并阶段比较两有序前缀；快速分区使用枢轴把元素分成两侧。 示例代码先看类型与生命周期，再看控制流。若对象可被多个名字引用，必须检查修改是否共享；若容器会扩容，必须检查旧引用是否失效。</p>
+<h3 id="反例与条件-9"><a href="#反例与条件-9" class="headerlink" title="反例与条件"></a>反例与条件</h3><p>只背复杂度，忽略稳定性、缓存局部性、额外空间和输入分布。 测试失败时缩小输入，不要先猜修复。最小复现能区分错误来自接口误用、实现错误还是环境配置。</p>
+<h2 id="数据结构证明示例"><a href="#数据结构证明示例" class="headerlink" title="数据结构证明示例"></a>数据结构证明示例</h2><h3 id="动态数组的均摊界"><a href="#动态数组的均摊界" class="headerlink" title="动态数组的均摊界"></a>动态数组的均摊界</h3><p>若容量从 c 倍增到 2c，插入 n 个元素时发生的复制总量至多为</p>
+<p>$$<br>1+2+4+\cdots+2^{\lfloor\log_2 n\rfloor}&lt;2n.<br>$$</p>
+<p>因此 n 次尾部插入的总代价为 O(n)，每次操作的均摊代价为 O(1)。若某次扩容正好发生，单次操作仍需复制 O(n) 个元素，所以均摊界不能写成最坏界。</p>
+<h3 id="最小堆的下滤正确性"><a href="#最小堆的下滤正确性" class="headerlink" title="最小堆的下滤正确性"></a>最小堆的下滤正确性</h3><p>删除堆顶后，将末元素放到根，并沿较小孩子方向下滤。循环不变量是：除当前节点可能违反父子顺序外，其余位置均满足堆性质。每轮若当前节点大于较小孩子，就与孩子交换；交换后该子树恢复，问题只可能下移到新位置。位置深度严格增加，故算法终止，终止时整棵树满足最小堆性质。</p>
+<h3 id="BST-的区间不变量"><a href="#BST-的区间不变量" class="headerlink" title="BST 的区间不变量"></a>BST 的区间不变量</h3><p>仅检查左孩子小于父、右孩子大于父不足以保证 BST。更强的不变量是：遍历到某个节点时，其键值必须位于祖先传递下来的开区间 <code>(low,high)</code>。进入左子树时把上界改为当前键，进入右子树时把下界改为当前键。按该区间插入或验证，才能排除“深层右子树出现小于祖父”的非法结构。</p>
+<h3 id="哈希表最坏情况"><a href="#哈希表最坏情况" class="headerlink" title="哈希表最坏情况"></a>哈希表最坏情况</h3><p>链地址哈希表的平均查找与负载因子 α 有关，但极端冲突可让所有键进入同一桶，查找退化为 O(n)。开放寻址在负载过高时探测长度增加，也需扩容。因而“哈希表 O(1)”是平均或均摊语义，必须说明哈希质量、扩容策略和最坏情况。</p>
+<h2 id="习题与答案"><a href="#习题与答案" class="headerlink" title="习题与答案"></a>习题与答案</h2><h3 id="习题-1·抽象数据类型与算法正确性"><a href="#习题-1·抽象数据类型与算法正确性" class="headerlink" title="习题 1·抽象数据类型与算法正确性"></a>习题 1·抽象数据类型与算法正确性</h3><p><strong>题目甲（定义检查）</strong> 用不超过 150 字重新表述“抽象数据类型与算法正确性”的讨论对象、前提和结论，并指出哪一个条件不能被删除。<br><strong>答案甲</strong> 应围绕“ADT 由值域和操作语义组成，表示是实现 ADT 的具体内存结构，不变量约束合法状态。”展开；若答案只复述标题而没有把对象和条件分开，说明定义尚未掌握。</p>
+<p><strong>题目乙（推导）</strong> 根据“每个操作需满足前置条件、后置条件和复杂度契约；循环不变量连接初始、保持与终止。”完成证明或推导，并在每一步标明依据。<br><strong>答案乙</strong> 证明应从前提开始，经过可追溯的变形或状态转移到达结论；栈 ADT 只暴露 push&#x2F;pop&#x2F;top，内部可用数组或链表；调用方不依赖具体布局。 可作为中间检查。特别要避开“以类名代替规格说明，导致换实现就破坏所有调用方。”。</p>
+<p><strong>题目丙（反例）</strong> 改动本节一个条件，判断结论是否仍成立；若失效，请给出反例。<br><strong>答案丙</strong> 优先破坏前提最弱的一环，并验证反例确实满足其余条件。若结论仍成立，应尝试说明新增假设如何恢复证明。</p>
+<h3 id="习题-2·顺序表、动态数组与均摊分析"><a href="#习题-2·顺序表、动态数组与均摊分析" class="headerlink" title="习题 2·顺序表、动态数组与均摊分析"></a>习题 2·顺序表、动态数组与均摊分析</h3><p><strong>题目甲（定义检查）</strong> 用不超过 150 字重新表述“顺序表、动态数组与均摊分析”的讨论对象、前提和结论，并指出哪一个条件不能被删除。<br><strong>答案甲</strong> 应围绕“动态数组连续存储在扩容时搬运元素；均摊分析把高成本操作分摊到一系列低成本操作。”展开；若答案只复述标题而没有把对象和条件分开，说明定义尚未掌握。</p>
+<p><strong>题目乙（推导）</strong> 根据“倍增扩容保证容量至多常数倍于元素数；插入中间需要移动后续元素，因此 O(n)。”完成证明或推导，并在每一步标明依据。<br><strong>答案乙</strong> 证明应从前提开始，经过可追溯的变形或状态转移到达结论；从空 vector 追加 n 项，总复制次数小于 2n，因此均摊 O(1)，单次最坏 O(n)。 可作为中间检查。特别要避开“把均摊复杂度当成每次操作的最坏复杂度。”。</p>
+<p><strong>题目丙（反例）</strong> 改动本节一个条件，判断结论是否仍成立；若失效，请给出反例。<br><strong>答案丙</strong> 优先破坏前提最弱的一环，并验证反例确实满足其余条件。若结论仍成立，应尝试说明新增假设如何恢复证明。</p>
+<h3 id="习题-3·链表、哨兵节点与指针不变量"><a href="#习题-3·链表、哨兵节点与指针不变量" class="headerlink" title="习题 3·链表、哨兵节点与指针不变量"></a>习题 3·链表、哨兵节点与指针不变量</h3><p><strong>题目甲（定义检查）</strong> 用不超过 150 字重新表述“链表、哨兵节点与指针不变量”的讨论对象、前提和结论，并指出哪一个条件不能被删除。<br><strong>答案甲</strong> 应围绕“链表用节点指针连接元素；单链表只能前进，双链表保存前驱，哨兵统一边界操作。”展开；若答案只复述标题而没有把对象和条件分开，说明定义尚未掌握。</p>
+<p><strong>题目乙（推导）</strong> 根据“插入需要先让新节点连接后继，再改前驱指针；删除需要保存目标邻居，再释放目标。”完成证明或推导，并在每一步标明依据。<br><strong>答案乙</strong> 证明应从前提开始，经过可追溯的变形或状态转移到达结论；在双链表头哨兵后插入，可避免空表特判；不变量是首尾哨兵互通且每个内节点双向对应。 可作为中间检查。特别要避开“先覆盖唯一指向剩余链的指针，再尝试继续访问。”。</p>
+<p><strong>题目丙（反例）</strong> 改动本节一个条件，判断结论是否仍成立；若失效，请给出反例。<br><strong>答案丙</strong> 优先破坏前提最弱的一环，并验证反例确实满足其余条件。若结论仍成立，应尝试说明新增假设如何恢复证明。</p>
+<h3 id="习题-4·栈、队列、双端队列与应用"><a href="#习题-4·栈、队列、双端队列与应用" class="headerlink" title="习题 4·栈、队列、双端队列与应用"></a>习题 4·栈、队列、双端队列与应用</h3><p><strong>题目甲（定义检查）</strong> 用不超过 150 字重新表述“栈、队列、双端队列与应用”的讨论对象、前提和结论，并指出哪一个条件不能被删除。<br><strong>答案甲</strong> 应围绕“栈后进先出，队列先进先出，双端队列两端插删；环形缓冲复用数组空间。”展开；若答案只复述标题而没有把对象和条件分开，说明定义尚未掌握。</p>
+<p><strong>题目乙（推导）</strong> 根据“栈用于括号匹配、表达式求值和 DFS；队列用于 BFS 和调度；单调队列维护滑动窗口极值。”完成证明或推导，并在每一步标明依据。<br><strong>答案乙</strong> 证明应从前提开始，经过可追溯的变形或状态转移到达结论；环形队列用 front、size、capacity 表达逻辑区间，入队位置为 (front+size) mod capacity。 可作为中间检查。特别要避开“用可达最大下标配环形数组，忽略空队列 front 的循环归零。”。</p>
+<p><strong>题目丙（反例）</strong> 改动本节一个条件，判断结论是否仍成立；若失效，请给出反例。<br><strong>答案丙</strong> 优先破坏前提最弱的一环，并验证反例确实满足其余条件。若结论仍成立，应尝试说明新增假设如何恢复证明。</p>
+<h3 id="习题-5·树、遍历与递归结构证明"><a href="#习题-5·树、遍历与递归结构证明" class="headerlink" title="习题 5·树、遍历与递归结构证明"></a>习题 5·树、遍历与递归结构证明</h3><p><strong>题目甲（定义检查）</strong> 用不超过 150 字重新表述“树、遍历与递归结构证明”的讨论对象、前提和结论，并指出哪一个条件不能被删除。<br><strong>答案甲</strong> 应围绕“树是无环连通图；有根二叉树递归定义为空树或根加左右子树，高度是根到最深叶的边数。”展开；若答案只复述标题而没有把对象和条件分开，说明定义尚未掌握。</p>
+<p><strong>题目乙（推导）</strong> 根据“前中后序遍历区别在处理根的时机；递归证明对树高或节点数归纳，显式栈把递归转成状态机。”完成证明或推导，并在每一步标明依据。<br><strong>答案乙</strong> 证明应从前提开始，经过可追溯的变形或状态转移到达结论；表达式树的后序遍历得到后缀表达式；节点数关系满二叉树 n&#x3D;2h+1。 可作为中间检查。特别要避开“混淆二叉树高度、层数与节点数，导致递归边界错一层。”。</p>
+<p><strong>题目丙（反例）</strong> 改动本节一个条件，判断结论是否仍成立；若失效，请给出反例。<br><strong>答案丙</strong> 优先破坏前提最弱的一环，并验证反例确实满足其余条件。若结论仍成立，应尝试说明新增假设如何恢复证明。</p>
+<h3 id="习题-6·搜索树与平衡结构"><a href="#习题-6·搜索树与平衡结构" class="headerlink" title="习题 6·搜索树与平衡结构"></a>习题 6·搜索树与平衡结构</h3><p><strong>题目甲（定义检查）</strong> 用不超过 150 字重新表述“搜索树与平衡结构”的讨论对象、前提和结论，并指出哪一个条件不能被删除。<br><strong>答案甲</strong> 应围绕“BST 左子树键小于根、右子树键大于根；中序遍历有序，操作成本与树高成正比。”展开；若答案只复述标题而没有把对象和条件分开，说明定义尚未掌握。</p>
+<p><strong>题目乙（推导）</strong> 根据“删除双子节点时用后继或前驱替换，再递归删除；插入和删除可能破坏平衡。”完成证明或推导，并在每一步标明依据。<br><strong>答案乙</strong> 证明应从前提开始，经过可追溯的变形或状态转移到达结论；顺序插入 1..n 形成高度 n-1 的退化树，查找 O(n)；AVL 或红黑树通过旋转限制高度。 可作为中间检查。特别要避开“只检查父节点关系，没有保证整棵子树都在允许区间内。”。</p>
+<p><strong>题目丙（反例）</strong> 改动本节一个条件，判断结论是否仍成立；若失效，请给出反例。<br><strong>答案丙</strong> 优先破坏前提最弱的一环，并验证反例确实满足其余条件。若结论仍成立，应尝试说明新增假设如何恢复证明。</p>
+<h3 id="习题-7·堆、优先队列与堆操作证明"><a href="#习题-7·堆、优先队列与堆操作证明" class="headerlink" title="习题 7·堆、优先队列与堆操作证明"></a>习题 7·堆、优先队列与堆操作证明</h3><p><strong>题目甲（定义检查）</strong> 用不超过 150 字重新表述“堆、优先队列与堆操作证明”的讨论对象、前提和结论，并指出哪一个条件不能被删除。<br><strong>答案甲</strong> 应围绕“二叉堆是满足父节点不大于子节点的完全二叉树，用数组层序存储。”展开；若答案只复述标题而没有把对象和条件分开，说明定义尚未掌握。</p>
+<p><strong>题目乙（推导）</strong> 根据“插入上滤和删除堆顶下滤都在高度 O(log n) 内完成；建堆自底向上总成本 O(n)。”完成证明或推导，并在每一步标明依据。<br><strong>答案乙</strong> 证明应从前提开始，经过可追溯的变形或状态转移到达结论；最小堆插入后与父比较交换直到有序；删除堆顶把末元素放到根再下滤到叶。 可作为中间检查。特别要避开“把堆等同于全排序结构，错误使用非极值位置。”。</p>
+<p><strong>题目丙（反例）</strong> 改动本节一个条件，判断结论是否仍成立；若失效，请给出反例。<br><strong>答案丙</strong> 优先破坏前提最弱的一环，并验证反例确实满足其余条件。若结论仍成立，应尝试说明新增假设如何恢复证明。</p>
+<h3 id="习题-8·哈希表、冲突与负载因子"><a href="#习题-8·哈希表、冲突与负载因子" class="headerlink" title="习题 8·哈希表、冲突与负载因子"></a>习题 8·哈希表、冲突与负载因子</h3><p><strong>题目甲（定义检查）</strong> 用不超过 150 字重新表述“哈希表、冲突与负载因子”的讨论对象、前提和结论，并指出哪一个条件不能被删除。<br><strong>答案甲</strong> 应围绕“哈希函数把键映射到桶，冲突由链地址或开放寻址解决，负载因子衡量元素数与容量之比。”展开；若答案只复述标题而没有把对象和条件分开，说明定义尚未掌握。</p>
+<p><strong>题目乙（推导）</strong> 根据“查找先定位桶，再按相等比较确认；扩容重哈希降低冲突，但会产生一次 O(n) 成本。”完成证明或推导，并在每一步标明依据。<br><strong>答案乙</strong> 证明应从前提开始，经过可追溯的变形或状态转移到达结论；字符串到桶号的映射可能冲突；若 equals 相等且 hashCode 不同，哈希集合无法可靠找到键。 可作为中间检查。特别要避开“给出恶意冲突键，导致所有操作退化到 O(n)。”。</p>
+<p><strong>题目丙（反例）</strong> 改动本节一个条件，判断结论是否仍成立；若失效，请给出反例。<br><strong>答案丙</strong> 优先破坏前提最弱的一环，并验证反例确实满足其余条件。若结论仍成立，应尝试说明新增假设如何恢复证明。</p>
+<h3 id="习题-9·图表示、遍历与最短路"><a href="#习题-9·图表示、遍历与最短路" class="headerlink" title="习题 9·图表示、遍历与最短路"></a>习题 9·图表示、遍历与最短路</h3><p><strong>题目甲（定义检查）</strong> 用不超过 150 字重新表述“图表示、遍历与最短路”的讨论对象、前提和结论，并指出哪一个条件不能被删除。<br><strong>答案甲</strong> 应围绕“邻接表存储稀疏图，邻接矩阵适合稠密图；BFS 按层访问无权最短路径，DFS 探索路径与回溯。”展开；若答案只复述标题而没有把对象和条件分开，说明定义尚未掌握。</p>
+<p><strong>题目乙（推导）</strong> 根据“Dijkstra 要求非负边权，每次确定当前最小暂定距离顶点；负权需 Bellman-Ford。”完成证明或推导，并在每一步标明依据。<br><strong>答案乙</strong> 证明应从前提开始，经过可追溯的变形或状态转移到达结论；无权图 BFS 从源点按距离层展开；带非负权图用优先队列维护暂定距离。 可作为中间检查。特别要避开“把 Dijkstra 用于负权边，或用访问标记阻止必要松弛。”。</p>
+<p><strong>题目丙（反例）</strong> 改动本节一个条件，判断结论是否仍成立；若失效，请给出反例。<br><strong>答案丙</strong> 优先破坏前提最弱的一环，并验证反例确实满足其余条件。若结论仍成立，应尝试说明新增假设如何恢复证明。</p>
+<h3 id="习题-10·排序、选择与比较下界"><a href="#习题-10·排序、选择与比较下界" class="headerlink" title="习题 10·排序、选择与比较下界"></a>习题 10·排序、选择与比较下界</h3><p><strong>题目甲（定义检查）</strong> 用不超过 150 字重新表述“排序、选择与比较下界”的讨论对象、前提和结论，并指出哪一个条件不能被删除。<br><strong>答案甲</strong> 应围绕“比较排序的判定树有 n! 个叶，深度至少 ⌈log₂ n!⌉&#x3D;Ω(n log n)；非比较排序利用键域约束。”展开；若答案只复述标题而没有把对象和条件分开，说明定义尚未掌握。</p>
+<p><strong>题目乙（推导）</strong> 根据“归并排序稳定且 O(n log n)，快速排序平均 O(n log n)、最坏 O(n²)，堆排序最坏 O(n log n) 但不稳定。”完成证明或推导，并在每一步标明依据。<br><strong>答案乙</strong> 证明应从前提开始，经过可追溯的变形或状态转移到达结论；归并合并阶段比较两有序前缀；快速分区使用枢轴把元素分成两侧。 可作为中间检查。特别要避开“只背复杂度，忽略稳定性、缓存局部性、额外空间和输入分布。”。</p>
+<p><strong>题目丙（反例）</strong> 改动本节一个条件，判断结论是否仍成立；若失效，请给出反例。<br><strong>答案丙</strong> 优先破坏前提最弱的一环，并验证反例确实满足其余条件。若结论仍成立，应尝试说明新增假设如何恢复证明。</p>
+<h2 id="证明与推导详解"><a href="#证明与推导详解" class="headerlink" title="证明与推导详解"></a>证明与推导详解</h2><h3 id="“抽象数据类型与算法正确性”的推理复核"><a href="#“抽象数据类型与算法正确性”的推理复核" class="headerlink" title="“抽象数据类型与算法正确性”的推理复核"></a>“抽象数据类型与算法正确性”的推理复核</h3><p>设题设条件全部成立。由定义部分可知：ADT 由值域和操作语义组成，表示是实现 ADT 的具体内存结构，不变量约束合法状态。 要得到本模块的中心结论，需要把“每个操作需满足前置条件、后置条件和复杂度契约；循环不变量连接初始、保持与终止。”落实为一条不跳步的推理链。第一步固定对象与符号，第二步说明所用命题的适用条件，第三步执行变形、构造或状态转移，第四步把结果与目标逐项对应。</p>
+<p>以“栈 ADT 只暴露 push&#x2F;pop&#x2F;top，内部可用数组或链表；调用方不依赖具体布局。”作为检查实例时，先不要把答案直接代入结论，而应独立写出条件与目标，再观察推理是否覆盖了所有情形。若某一步只对特殊值成立，必须补上一般性证明；若某一步依赖额外假设，就把该假设显式写入命题。</p>
+<p>最后检验“以类名代替规格说明，导致换实现就破坏所有调用方。”这一风险。构造反例时尽量保留其余条件，只破坏一个关键前提；若结论在边界处失效，应把定理改写成带限制的版本。复核时分别检查静态类型或编译条件、运行期状态和复杂度。若程序在某个边界输入上违反后置条件，就把该输入缩成最小失败样例，再定位破坏不变量的第一条语句。</p>
+<h3 id="“顺序表、动态数组与均摊分析”的推理复核"><a href="#“顺序表、动态数组与均摊分析”的推理复核" class="headerlink" title="“顺序表、动态数组与均摊分析”的推理复核"></a>“顺序表、动态数组与均摊分析”的推理复核</h3><p>设题设条件全部成立。由定义部分可知：动态数组连续存储在扩容时搬运元素；均摊分析把高成本操作分摊到一系列低成本操作。 要得到本模块的中心结论，需要把“倍增扩容保证容量至多常数倍于元素数；插入中间需要移动后续元素，因此 O(n)。”落实为一条不跳步的推理链。第一步固定对象与符号，第二步说明所用命题的适用条件，第三步执行变形、构造或状态转移，第四步把结果与目标逐项对应。</p>
+<p>以“从空 vector 追加 n 项，总复制次数小于 2n，因此均摊 O(1)，单次最坏 O(n)。”作为检查实例时，先不要把答案直接代入结论，而应独立写出条件与目标，再观察推理是否覆盖了所有情形。若某一步只对特殊值成立，必须补上一般性证明；若某一步依赖额外假设，就把该假设显式写入命题。</p>
+<p>最后检验“把均摊复杂度当成每次操作的最坏复杂度。”这一风险。构造反例时尽量保留其余条件，只破坏一个关键前提；若结论在边界处失效，应把定理改写成带限制的版本。复核时分别检查静态类型或编译条件、运行期状态和复杂度。若程序在某个边界输入上违反后置条件，就把该输入缩成最小失败样例，再定位破坏不变量的第一条语句。</p>
+<h3 id="“链表、哨兵节点与指针不变量”的推理复核"><a href="#“链表、哨兵节点与指针不变量”的推理复核" class="headerlink" title="“链表、哨兵节点与指针不变量”的推理复核"></a>“链表、哨兵节点与指针不变量”的推理复核</h3><p>设题设条件全部成立。由定义部分可知：链表用节点指针连接元素；单链表只能前进，双链表保存前驱，哨兵统一边界操作。 要得到本模块的中心结论，需要把“插入需要先让新节点连接后继，再改前驱指针；删除需要保存目标邻居，再释放目标。”落实为一条不跳步的推理链。第一步固定对象与符号，第二步说明所用命题的适用条件，第三步执行变形、构造或状态转移，第四步把结果与目标逐项对应。</p>
+<p>以“在双链表头哨兵后插入，可避免空表特判；不变量是首尾哨兵互通且每个内节点双向对应。”作为检查实例时，先不要把答案直接代入结论，而应独立写出条件与目标，再观察推理是否覆盖了所有情形。若某一步只对特殊值成立，必须补上一般性证明；若某一步依赖额外假设，就把该假设显式写入命题。</p>
+<p>最后检验“先覆盖唯一指向剩余链的指针，再尝试继续访问。”这一风险。构造反例时尽量保留其余条件，只破坏一个关键前提；若结论在边界处失效，应把定理改写成带限制的版本。复核时分别检查静态类型或编译条件、运行期状态和复杂度。若程序在某个边界输入上违反后置条件，就把该输入缩成最小失败样例，再定位破坏不变量的第一条语句。</p>
+<h3 id="“栈、队列、双端队列与应用”的推理复核"><a href="#“栈、队列、双端队列与应用”的推理复核" class="headerlink" title="“栈、队列、双端队列与应用”的推理复核"></a>“栈、队列、双端队列与应用”的推理复核</h3><p>设题设条件全部成立。由定义部分可知：栈后进先出，队列先进先出，双端队列两端插删；环形缓冲复用数组空间。 要得到本模块的中心结论，需要把“栈用于括号匹配、表达式求值和 DFS；队列用于 BFS 和调度；单调队列维护滑动窗口极值。”落实为一条不跳步的推理链。第一步固定对象与符号，第二步说明所用命题的适用条件，第三步执行变形、构造或状态转移，第四步把结果与目标逐项对应。</p>
+<p>以“环形队列用 front、size、capacity 表达逻辑区间，入队位置为 (front+size) mod capacity。”作为检查实例时，先不要把答案直接代入结论，而应独立写出条件与目标，再观察推理是否覆盖了所有情形。若某一步只对特殊值成立，必须补上一般性证明；若某一步依赖额外假设，就把该假设显式写入命题。</p>
+<p>最后检验“用可达最大下标配环形数组，忽略空队列 front 的循环归零。”这一风险。构造反例时尽量保留其余条件，只破坏一个关键前提；若结论在边界处失效，应把定理改写成带限制的版本。复核时分别检查静态类型或编译条件、运行期状态和复杂度。若程序在某个边界输入上违反后置条件，就把该输入缩成最小失败样例，再定位破坏不变量的第一条语句。</p>
+<h3 id="“树、遍历与递归结构证明”的推理复核"><a href="#“树、遍历与递归结构证明”的推理复核" class="headerlink" title="“树、遍历与递归结构证明”的推理复核"></a>“树、遍历与递归结构证明”的推理复核</h3><p>设题设条件全部成立。由定义部分可知：树是无环连通图；有根二叉树递归定义为空树或根加左右子树，高度是根到最深叶的边数。 要得到本模块的中心结论，需要把“前中后序遍历区别在处理根的时机；递归证明对树高或节点数归纳，显式栈把递归转成状态机。”落实为一条不跳步的推理链。第一步固定对象与符号，第二步说明所用命题的适用条件，第三步执行变形、构造或状态转移，第四步把结果与目标逐项对应。</p>
+<p>以“表达式树的后序遍历得到后缀表达式；节点数关系满二叉树 n&#x3D;2h+1。”作为检查实例时，先不要把答案直接代入结论，而应独立写出条件与目标，再观察推理是否覆盖了所有情形。若某一步只对特殊值成立，必须补上一般性证明；若某一步依赖额外假设，就把该假设显式写入命题。</p>
+<p>最后检验“混淆二叉树高度、层数与节点数，导致递归边界错一层。”这一风险。构造反例时尽量保留其余条件，只破坏一个关键前提；若结论在边界处失效，应把定理改写成带限制的版本。复核时分别检查静态类型或编译条件、运行期状态和复杂度。若程序在某个边界输入上违反后置条件，就把该输入缩成最小失败样例，再定位破坏不变量的第一条语句。</p>
+<h3 id="“搜索树与平衡结构”的推理复核"><a href="#“搜索树与平衡结构”的推理复核" class="headerlink" title="“搜索树与平衡结构”的推理复核"></a>“搜索树与平衡结构”的推理复核</h3><p>设题设条件全部成立。由定义部分可知：BST 左子树键小于根、右子树键大于根；中序遍历有序，操作成本与树高成正比。 要得到本模块的中心结论，需要把“删除双子节点时用后继或前驱替换，再递归删除；插入和删除可能破坏平衡。”落实为一条不跳步的推理链。第一步固定对象与符号，第二步说明所用命题的适用条件，第三步执行变形、构造或状态转移，第四步把结果与目标逐项对应。</p>
+<p>以“顺序插入 1..n 形成高度 n-1 的退化树，查找 O(n)；AVL 或红黑树通过旋转限制高度。”作为检查实例时，先不要把答案直接代入结论，而应独立写出条件与目标，再观察推理是否覆盖了所有情形。若某一步只对特殊值成立，必须补上一般性证明；若某一步依赖额外假设，就把该假设显式写入命题。</p>
+<p>最后检验“只检查父节点关系，没有保证整棵子树都在允许区间内。”这一风险。构造反例时尽量保留其余条件，只破坏一个关键前提；若结论在边界处失效，应把定理改写成带限制的版本。复核时分别检查静态类型或编译条件、运行期状态和复杂度。若程序在某个边界输入上违反后置条件，就把该输入缩成最小失败样例，再定位破坏不变量的第一条语句。</p>
+<h3 id="“堆、优先队列与堆操作证明”的推理复核"><a href="#“堆、优先队列与堆操作证明”的推理复核" class="headerlink" title="“堆、优先队列与堆操作证明”的推理复核"></a>“堆、优先队列与堆操作证明”的推理复核</h3><p>设题设条件全部成立。由定义部分可知：二叉堆是满足父节点不大于子节点的完全二叉树，用数组层序存储。 要得到本模块的中心结论，需要把“插入上滤和删除堆顶下滤都在高度 O(log n) 内完成；建堆自底向上总成本 O(n)。”落实为一条不跳步的推理链。第一步固定对象与符号，第二步说明所用命题的适用条件，第三步执行变形、构造或状态转移，第四步把结果与目标逐项对应。</p>
+<p>以“最小堆插入后与父比较交换直到有序；删除堆顶把末元素放到根再下滤到叶。”作为检查实例时，先不要把答案直接代入结论，而应独立写出条件与目标，再观察推理是否覆盖了所有情形。若某一步只对特殊值成立，必须补上一般性证明；若某一步依赖额外假设，就把该假设显式写入命题。</p>
+<p>最后检验“把堆等同于全排序结构，错误使用非极值位置。”这一风险。构造反例时尽量保留其余条件，只破坏一个关键前提；若结论在边界处失效，应把定理改写成带限制的版本。复核时分别检查静态类型或编译条件、运行期状态和复杂度。若程序在某个边界输入上违反后置条件，就把该输入缩成最小失败样例，再定位破坏不变量的第一条语句。</p>
+<h3 id="“哈希表、冲突与负载因子”的推理复核"><a href="#“哈希表、冲突与负载因子”的推理复核" class="headerlink" title="“哈希表、冲突与负载因子”的推理复核"></a>“哈希表、冲突与负载因子”的推理复核</h3><p>设题设条件全部成立。由定义部分可知：哈希函数把键映射到桶，冲突由链地址或开放寻址解决，负载因子衡量元素数与容量之比。 要得到本模块的中心结论，需要把“查找先定位桶，再按相等比较确认；扩容重哈希降低冲突，但会产生一次 O(n) 成本。”落实为一条不跳步的推理链。第一步固定对象与符号，第二步说明所用命题的适用条件，第三步执行变形、构造或状态转移，第四步把结果与目标逐项对应。</p>
+<p>以“字符串到桶号的映射可能冲突；若 equals 相等且 hashCode 不同，哈希集合无法可靠找到键。”作为检查实例时，先不要把答案直接代入结论，而应独立写出条件与目标，再观察推理是否覆盖了所有情形。若某一步只对特殊值成立，必须补上一般性证明；若某一步依赖额外假设，就把该假设显式写入命题。</p>
+<p>最后检验“给出恶意冲突键，导致所有操作退化到 O(n)。”这一风险。构造反例时尽量保留其余条件，只破坏一个关键前提；若结论在边界处失效，应把定理改写成带限制的版本。复核时分别检查静态类型或编译条件、运行期状态和复杂度。若程序在某个边界输入上违反后置条件，就把该输入缩成最小失败样例，再定位破坏不变量的第一条语句。</p>
+<h3 id="“图表示、遍历与最短路”的推理复核"><a href="#“图表示、遍历与最短路”的推理复核" class="headerlink" title="“图表示、遍历与最短路”的推理复核"></a>“图表示、遍历与最短路”的推理复核</h3><p>设题设条件全部成立。由定义部分可知：邻接表存储稀疏图，邻接矩阵适合稠密图；BFS 按层访问无权最短路径，DFS 探索路径与回溯。 要得到本模块的中心结论，需要把“Dijkstra 要求非负边权，每次确定当前最小暂定距离顶点；负权需 Bellman-Ford。”落实为一条不跳步的推理链。第一步固定对象与符号，第二步说明所用命题的适用条件，第三步执行变形、构造或状态转移，第四步把结果与目标逐项对应。</p>
+<p>以“无权图 BFS 从源点按距离层展开；带非负权图用优先队列维护暂定距离。”作为检查实例时，先不要把答案直接代入结论，而应独立写出条件与目标，再观察推理是否覆盖了所有情形。若某一步只对特殊值成立，必须补上一般性证明；若某一步依赖额外假设，就把该假设显式写入命题。</p>
+<p>最后检验“把 Dijkstra 用于负权边，或用访问标记阻止必要松弛。”这一风险。构造反例时尽量保留其余条件，只破坏一个关键前提；若结论在边界处失效，应把定理改写成带限制的版本。复核时分别检查静态类型或编译条件、运行期状态和复杂度。若程序在某个边界输入上违反后置条件，就把该输入缩成最小失败样例，再定位破坏不变量的第一条语句。</p>
+<h3 id="“排序、选择与比较下界”的推理复核"><a href="#“排序、选择与比较下界”的推理复核" class="headerlink" title="“排序、选择与比较下界”的推理复核"></a>“排序、选择与比较下界”的推理复核</h3><p>设题设条件全部成立。由定义部分可知：比较排序的判定树有 n! 个叶，深度至少 ⌈log₂ n!⌉&#x3D;Ω(n log n)；非比较排序利用键域约束。 要得到本模块的中心结论，需要把“归并排序稳定且 O(n log n)，快速排序平均 O(n log n)、最坏 O(n²)，堆排序最坏 O(n log n) 但不稳定。”落实为一条不跳步的推理链。第一步固定对象与符号，第二步说明所用命题的适用条件，第三步执行变形、构造或状态转移，第四步把结果与目标逐项对应。</p>
+<p>以“归并合并阶段比较两有序前缀；快速分区使用枢轴把元素分成两侧。”作为检查实例时，先不要把答案直接代入结论，而应独立写出条件与目标，再观察推理是否覆盖了所有情形。若某一步只对特殊值成立，必须补上一般性证明；若某一步依赖额外假设，就把该假设显式写入命题。</p>
+<p>最后检验“只背复杂度，忽略稳定性、缓存局部性、额外空间和输入分布。”这一风险。构造反例时尽量保留其余条件，只破坏一个关键前提；若结论在边界处失效，应把定理改写成带限制的版本。复核时分别检查静态类型或编译条件、运行期状态和复杂度。若程序在某个边界输入上违反后置条件，就把该输入缩成最小失败样例，再定位破坏不变量的第一条语句。</p>
+<h2 id="结构化扩展题"><a href="#结构化扩展题" class="headerlink" title="结构化扩展题"></a>结构化扩展题</h2><h3 id="扩展题-1·抽象数据类型与算法正确性"><a href="#扩展题-1·抽象数据类型与算法正确性" class="headerlink" title="扩展题 1·抽象数据类型与算法正确性"></a>扩展题 1·抽象数据类型与算法正确性</h3><p><strong>任务</strong> 围绕“为什么先定义操作契约，再决定内部表示？”完成一次“计算”任务，不得只写结论。<br><strong>解题要求</strong> 第一段给出定义和符号；第二段逐步推导或执行算法；第三段给出结果、复杂度或反例；最后一段指出结论依赖的条件。<br><strong>评分要点</strong> 可直接使用的核心关系是“ADT 由值域和操作语义组成，表示是实现 ADT 的具体内存结构，不变量约束合法状态。”；常见失败点是“以类名代替规格说明，导致换实现就破坏所有调用方。”。只有末句结论而没有中间依据，不得分。</p>
+<h3 id="扩展题-2·顺序表、动态数组与均摊分析"><a href="#扩展题-2·顺序表、动态数组与均摊分析" class="headerlink" title="扩展题 2·顺序表、动态数组与均摊分析"></a>扩展题 2·顺序表、动态数组与均摊分析</h3><p><strong>任务</strong> 围绕“为什么尾部追加均摊 O(1)，但某一次仍可能 O(n)？”完成一次“构造模型”任务，不得只写结论。<br><strong>解题要求</strong> 第一段给出定义和符号；第二段逐步推导或执行算法；第三段给出结果、复杂度或反例；最后一段指出结论依赖的条件。<br><strong>评分要点</strong> 可直接使用的核心关系是“动态数组连续存储在扩容时搬运元素；均摊分析把高成本操作分摊到一系列低成本操作。”；常见失败点是“把均摊复杂度当成每次操作的最坏复杂度。”。只有末句结论而没有中间依据，不得分。</p>
+<h3 id="扩展题-3·链表、哨兵节点与指针不变量"><a href="#扩展题-3·链表、哨兵节点与指针不变量" class="headerlink" title="扩展题 3·链表、哨兵节点与指针不变量"></a>扩展题 3·链表、哨兵节点与指针不变量</h3><p><strong>任务</strong> 围绕“链表操作时如何保证没有断链和泄漏？”完成一次“比较边界”任务，不得只写结论。<br><strong>解题要求</strong> 第一段给出定义和符号；第二段逐步推导或执行算法；第三段给出结果、复杂度或反例；最后一段指出结论依赖的条件。<br><strong>评分要点</strong> 可直接使用的核心关系是“链表用节点指针连接元素；单链表只能前进，双链表保存前驱，哨兵统一边界操作。”；常见失败点是“先覆盖唯一指向剩余链的指针，再尝试继续访问。”。只有末句结论而没有中间依据，不得分。</p>
+<h3 id="扩展题-4·栈、队列、双端队列与应用"><a href="#扩展题-4·栈、队列、双端队列与应用" class="headerlink" title="扩展题 4·栈、队列、双端队列与应用"></a>扩展题 4·栈、队列、双端队列与应用</h3><p><strong>任务</strong> 围绕“数组和链表实现同一 ADT 的复杂度差异在哪里？”完成一次“给出算法”任务，不得只写结论。<br><strong>解题要求</strong> 第一段给出定义和符号；第二段逐步推导或执行算法；第三段给出结果、复杂度或反例；最后一段指出结论依赖的条件。<br><strong>评分要点</strong> 可直接使用的核心关系是“栈后进先出，队列先进先出，双端队列两端插删；环形缓冲复用数组空间。”；常见失败点是“用可达最大下标配环形数组，忽略空队列 front 的循环归零。”。只有末句结论而没有中间依据，不得分。</p>
+<h3 id="扩展题-5·树、遍历与递归结构证明"><a href="#扩展题-5·树、遍历与递归结构证明" class="headerlink" title="扩展题 5·树、遍历与递归结构证明"></a>扩展题 5·树、遍历与递归结构证明</h3><p><strong>任务</strong> 围绕“为什么树算法天然适合归纳？”完成一次“证明”任务，不得只写结论。<br><strong>解题要求</strong> 第一段给出定义和符号；第二段逐步推导或执行算法；第三段给出结果、复杂度或反例；最后一段指出结论依赖的条件。<br><strong>评分要点</strong> 可直接使用的核心关系是“树是无环连通图；有根二叉树递归定义为空树或根加左右子树，高度是根到最深叶的边数。”；常见失败点是“混淆二叉树高度、层数与节点数，导致递归边界错一层。”。只有末句结论而没有中间依据，不得分。</p>
+<h3 id="扩展题-6·搜索树与平衡结构"><a href="#扩展题-6·搜索树与平衡结构" class="headerlink" title="扩展题 6·搜索树与平衡结构"></a>扩展题 6·搜索树与平衡结构</h3><p><strong>任务</strong> 围绕“BST 的查找为什么可能退化成链表？”完成一次“计算”任务，不得只写结论。<br><strong>解题要求</strong> 第一段给出定义和符号；第二段逐步推导或执行算法；第三段给出结果、复杂度或反例；最后一段指出结论依赖的条件。<br><strong>评分要点</strong> 可直接使用的核心关系是“BST 左子树键小于根、右子树键大于根；中序遍历有序，操作成本与树高成正比。”；常见失败点是“只检查父节点关系，没有保证整棵子树都在允许区间内。”。只有末句结论而没有中间依据，不得分。</p>
+<h3 id="扩展题-7·堆、优先队列与堆操作证明"><a href="#扩展题-7·堆、优先队列与堆操作证明" class="headerlink" title="扩展题 7·堆、优先队列与堆操作证明"></a>扩展题 7·堆、优先队列与堆操作证明</h3><p><strong>任务</strong> 围绕“堆为什么只保证局部父子序却能得到全局最小？”完成一次“构造模型”任务，不得只写结论。<br><strong>解题要求</strong> 第一段给出定义和符号；第二段逐步推导或执行算法；第三段给出结果、复杂度或反例；最后一段指出结论依赖的条件。<br><strong>评分要点</strong> 可直接使用的核心关系是“二叉堆是满足父节点不大于子节点的完全二叉树，用数组层序存储。”；常见失败点是“把堆等同于全排序结构，错误使用非极值位置。”。只有末句结论而没有中间依据，不得分。</p>
+<h3 id="扩展题-8·哈希表、冲突与负载因子"><a href="#扩展题-8·哈希表、冲突与负载因子" class="headerlink" title="扩展题 8·哈希表、冲突与负载因子"></a>扩展题 8·哈希表、冲突与负载因子</h3><p><strong>任务</strong> 围绕“平均 O(1) 查找依赖哪些前提？”完成一次“比较边界”任务，不得只写结论。<br><strong>解题要求</strong> 第一段给出定义和符号；第二段逐步推导或执行算法；第三段给出结果、复杂度或反例；最后一段指出结论依赖的条件。<br><strong>评分要点</strong> 可直接使用的核心关系是“哈希函数把键映射到桶，冲突由链地址或开放寻址解决，负载因子衡量元素数与容量之比。”；常见失败点是“给出恶意冲突键，导致所有操作退化到 O(n)。”。只有末句结论而没有中间依据，不得分。</p>
+<h3 id="扩展题-9·图表示、遍历与最短路"><a href="#扩展题-9·图表示、遍历与最短路" class="headerlink" title="扩展题 9·图表示、遍历与最短路"></a>扩展题 9·图表示、遍历与最短路</h3><p><strong>任务</strong> 围绕“BFS、DFS 和 Dijkstra 各自利用了图的什么性质？”完成一次“给出算法”任务，不得只写结论。<br><strong>解题要求</strong> 第一段给出定义和符号；第二段逐步推导或执行算法；第三段给出结果、复杂度或反例；最后一段指出结论依赖的条件。<br><strong>评分要点</strong> 可直接使用的核心关系是“邻接表存储稀疏图，邻接矩阵适合稠密图；BFS 按层访问无权最短路径，DFS 探索路径与回溯。”；常见失败点是“把 Dijkstra 用于负权边，或用访问标记阻止必要松弛。”。只有末句结论而没有中间依据，不得分。</p>
+<h3 id="扩展题-10·排序、选择与比较下界"><a href="#扩展题-10·排序、选择与比较下界" class="headerlink" title="扩展题 10·排序、选择与比较下界"></a>扩展题 10·排序、选择与比较下界</h3><p><strong>任务</strong> 围绕“排序算法为什么不能普遍低于 O(n log n)？”完成一次“证明”任务，不得只写结论。<br><strong>解题要求</strong> 第一段给出定义和符号；第二段逐步推导或执行算法；第三段给出结果、复杂度或反例；最后一段指出结论依赖的条件。<br><strong>评分要点</strong> 可直接使用的核心关系是“比较排序的判定树有 n! 个叶，深度至少 ⌈log₂ n!⌉&#x3D;Ω(n log n)；非比较排序利用键域约束。”；常见失败点是“只背复杂度，忽略稳定性、缓存局部性、额外空间和输入分布。”。只有末句结论而没有中间依据，不得分。</p>
+<h2 id="公式核验与适用条件"><a href="#公式核验与适用条件" class="headerlink" title="公式核验与适用条件"></a>公式核验与适用条件</h2><h3 id="数组访问-1"><a href="#数组访问-1" class="headerlink" title="数组访问"></a>数组访问</h3><p>公式写作：</p>
+<p>$$<br>a[i]:O(1)<br>$$</p>
+<p>先把式子中的变量映射到程序对象、状态或操作成本，再检查边界条件是否禁止空对象、越界或未定义行为。如果式子是复杂度命题，还要说明最坏、平均或均摊中的哪一种。 该式在第 1 个知识模块中承担结构性约束；若把某个变量换成不满足前提的对象，就必须重新检查公式是否仍有意义。证明题中不能直接引用本文索引而不写出它在本问题中的实例。</p>
+<h3 id="动态数组均摊-1"><a href="#动态数组均摊-1" class="headerlink" title="动态数组均摊"></a>动态数组均摊</h3><p>公式写作：</p>
+<p>$$<br>amortized(add_{tail})&#x3D;O(1)<br>$$</p>
+<p>先把式子中的变量映射到程序对象、状态或操作成本，再检查边界条件是否禁止空对象、越界或未定义行为。如果式子是复杂度命题，还要说明最坏、平均或均摊中的哪一种。 该式在第 2 个知识模块中承担结构性约束；若把某个变量换成不满足前提的对象，就必须重新检查公式是否仍有意义。证明题中不能直接引用本文索引而不写出它在本问题中的实例。</p>
+<h3 id="链表不变量-1"><a href="#链表不变量-1" class="headerlink" title="链表不变量"></a>链表不变量</h3><p>公式写作：</p>
+<p>$$<br>node_i.next&#x3D;node_{i+1}\land node_{i+1}.prev&#x3D;node_i<br>$$</p>
+<p>先把式子中的变量映射到程序对象、状态或操作成本，再检查边界条件是否禁止空对象、越界或未定义行为。如果式子是复杂度命题，还要说明最坏、平均或均摊中的哪一种。 该式在第 3 个知识模块中承担结构性约束；若把某个变量换成不满足前提的对象，就必须重新检查公式是否仍有意义。证明题中不能直接引用本文索引而不写出它在本问题中的实例。</p>
+<h3 id="环形队列-1"><a href="#环形队列-1" class="headerlink" title="环形队列"></a>环形队列</h3><p>公式写作：</p>
+<p>$$<br>insert(i)&#x3D;(front+size)\bmod capacity<br>$$</p>
+<p>先把式子中的变量映射到程序对象、状态或操作成本，再检查边界条件是否禁止空对象、越界或未定义行为。如果式子是复杂度命题，还要说明最坏、平均或均摊中的哪一种。 该式在第 4 个知识模块中承担结构性约束；若把某个变量换成不满足前提的对象，就必须重新检查公式是否仍有意义。证明题中不能直接引用本文索引而不写出它在本问题中的实例。</p>
+<h3 id="树结构关系-1"><a href="#树结构关系-1" class="headerlink" title="树结构关系"></a>树结构关系</h3><p>公式写作：</p>
+<p>$$<br>|E|&#x3D;|V|-1<br>$$</p>
+<p>先把式子中的变量映射到程序对象、状态或操作成本，再检查边界条件是否禁止空对象、越界或未定义行为。如果式子是复杂度命题，还要说明最坏、平均或均摊中的哪一种。 该式在第 5 个知识模块中承担结构性约束；若把某个变量换成不满足前提的对象，就必须重新检查公式是否仍有意义。证明题中不能直接引用本文索引而不写出它在本问题中的实例。</p>
+<h3 id="BST-成本-1"><a href="#BST-成本-1" class="headerlink" title="BST 成本"></a>BST 成本</h3><p>公式写作：</p>
+<p>$$<br>T_{operation}&#x3D;O(h)<br>$$</p>
+<p>先把式子中的变量映射到程序对象、状态或操作成本，再检查边界条件是否禁止空对象、越界或未定义行为。如果式子是复杂度命题，还要说明最坏、平均或均摊中的哪一种。 该式在第 6 个知识模块中承担结构性约束；若把某个变量换成不满足前提的对象，就必须重新检查公式是否仍有意义。证明题中不能直接引用本文索引而不写出它在本问题中的实例。</p>
+<h3 id="堆高度-1"><a href="#堆高度-1" class="headerlink" title="堆高度"></a>堆高度</h3><p>公式写作：</p>
+<p>$$<br>h&#x3D;\lfloor\log_2 n\rfloor<br>$$</p>
+<p>先把式子中的变量映射到程序对象、状态或操作成本，再检查边界条件是否禁止空对象、越界或未定义行为。如果式子是复杂度命题，还要说明最坏、平均或均摊中的哪一种。 该式在第 7 个知识模块中承担结构性约束；若把某个变量换成不满足前提的对象，就必须重新检查公式是否仍有意义。证明题中不能直接引用本文索引而不写出它在本问题中的实例。</p>
+<h3 id="哈希负载-1"><a href="#哈希负载-1" class="headerlink" title="哈希负载"></a>哈希负载</h3><p>公式写作：</p>
+<p>$$<br>\alpha&#x3D;n&#x2F;m<br>$$</p>
+<p>先把式子中的变量映射到程序对象、状态或操作成本，再检查边界条件是否禁止空对象、越界或未定义行为。如果式子是复杂度命题，还要说明最坏、平均或均摊中的哪一种。 该式在第 8 个知识模块中承担结构性约束；若把某个变量换成不满足前提的对象，就必须重新检查公式是否仍有意义。证明题中不能直接引用本文索引而不写出它在本问题中的实例。</p>
+<h3 id="最短路-1"><a href="#最短路-1" class="headerlink" title="最短路"></a>最短路</h3><p>公式写作：</p>
+<p>$$<br>T_{Dijkstra}&#x3D;O((V+E)\log V)<br>$$</p>
+<p>先把式子中的变量映射到程序对象、状态或操作成本，再检查边界条件是否禁止空对象、越界或未定义行为。如果式子是复杂度命题，还要说明最坏、平均或均摊中的哪一种。 该式在第 9 个知识模块中承担结构性约束；若把某个变量换成不满足前提的对象，就必须重新检查公式是否仍有意义。证明题中不能直接引用本文索引而不写出它在本问题中的实例。</p>
+<h3 id="比较排序下界-1"><a href="#比较排序下界-1" class="headerlink" title="比较排序下界"></a>比较排序下界</h3><p>公式写作：</p>
+<p>$$<br>T_{comparison}&#x3D;\Omega(n\log n)<br>$$</p>
+<p>先把式子中的变量映射到程序对象、状态或操作成本，再检查边界条件是否禁止空对象、越界或未定义行为。如果式子是复杂度命题，还要说明最坏、平均或均摊中的哪一种。 该式在第 10 个知识模块中承担结构性约束；若把某个变量换成不满足前提的对象，就必须重新检查公式是否仍有意义。证明题中不能直接引用本文索引而不写出它在本问题中的实例。</p>
+<h3 id="扩展题-1·抽象数据类型与算法正确性-1"><a href="#扩展题-1·抽象数据类型与算法正确性-1" class="headerlink" title="扩展题 1·抽象数据类型与算法正确性"></a>扩展题 1·抽象数据类型与算法正确性</h3><p><strong>任务</strong> 围绕“为什么先定义操作契约，再决定内部表示？”完成一次“构造模型”任务，不得只写结论。<br><strong>解题要求</strong> 第一段给出定义和符号；第二段逐步推导或执行算法；第三段给出结果、复杂度或反例；最后一段指出结论依赖的条件。<br><strong>评分要点</strong> 可直接使用的核心关系是“ADT 由值域和操作语义组成，表示是实现 ADT 的具体内存结构，不变量约束合法状态。”；常见失败点是“以类名代替规格说明，导致换实现就破坏所有调用方。”。只有末句结论而没有中间依据，不得分。</p>
+<h3 id="扩展题-2·顺序表、动态数组与均摊分析-1"><a href="#扩展题-2·顺序表、动态数组与均摊分析-1" class="headerlink" title="扩展题 2·顺序表、动态数组与均摊分析"></a>扩展题 2·顺序表、动态数组与均摊分析</h3><p><strong>任务</strong> 围绕“为什么尾部追加均摊 O(1)，但某一次仍可能 O(n)？”完成一次“比较边界”任务，不得只写结论。<br><strong>解题要求</strong> 第一段给出定义和符号；第二段逐步推导或执行算法；第三段给出结果、复杂度或反例；最后一段指出结论依赖的条件。<br><strong>评分要点</strong> 可直接使用的核心关系是“动态数组连续存储在扩容时搬运元素；均摊分析把高成本操作分摊到一系列低成本操作。”；常见失败点是“把均摊复杂度当成每次操作的最坏复杂度。”。只有末句结论而没有中间依据，不得分。</p>
+<h3 id="扩展题-3·链表、哨兵节点与指针不变量-1"><a href="#扩展题-3·链表、哨兵节点与指针不变量-1" class="headerlink" title="扩展题 3·链表、哨兵节点与指针不变量"></a>扩展题 3·链表、哨兵节点与指针不变量</h3><p><strong>任务</strong> 围绕“链表操作时如何保证没有断链和泄漏？”完成一次“给出算法”任务，不得只写结论。<br><strong>解题要求</strong> 第一段给出定义和符号；第二段逐步推导或执行算法；第三段给出结果、复杂度或反例；最后一段指出结论依赖的条件。<br><strong>评分要点</strong> 可直接使用的核心关系是“链表用节点指针连接元素；单链表只能前进，双链表保存前驱，哨兵统一边界操作。”；常见失败点是“先覆盖唯一指向剩余链的指针，再尝试继续访问。”。只有末句结论而没有中间依据，不得分。</p>
+<h3 id="扩展题-4·栈、队列、双端队列与应用-1"><a href="#扩展题-4·栈、队列、双端队列与应用-1" class="headerlink" title="扩展题 4·栈、队列、双端队列与应用"></a>扩展题 4·栈、队列、双端队列与应用</h3><p><strong>任务</strong> 围绕“数组和链表实现同一 ADT 的复杂度差异在哪里？”完成一次“证明”任务，不得只写结论。<br><strong>解题要求</strong> 第一段给出定义和符号；第二段逐步推导或执行算法；第三段给出结果、复杂度或反例；最后一段指出结论依赖的条件。<br><strong>评分要点</strong> 可直接使用的核心关系是“栈后进先出，队列先进先出，双端队列两端插删；环形缓冲复用数组空间。”；常见失败点是“用可达最大下标配环形数组，忽略空队列 front 的循环归零。”。只有末句结论而没有中间依据，不得分。</p>
+<h3 id="扩展题-5·树、遍历与递归结构证明-1"><a href="#扩展题-5·树、遍历与递归结构证明-1" class="headerlink" title="扩展题 5·树、遍历与递归结构证明"></a>扩展题 5·树、遍历与递归结构证明</h3><p><strong>任务</strong> 围绕“为什么树算法天然适合归纳？”完成一次“计算”任务，不得只写结论。<br><strong>解题要求</strong> 第一段给出定义和符号；第二段逐步推导或执行算法；第三段给出结果、复杂度或反例；最后一段指出结论依赖的条件。<br><strong>评分要点</strong> 可直接使用的核心关系是“树是无环连通图；有根二叉树递归定义为空树或根加左右子树，高度是根到最深叶的边数。”；常见失败点是“混淆二叉树高度、层数与节点数，导致递归边界错一层。”。只有末句结论而没有中间依据，不得分。</p>
+<h3 id="扩展题-6·搜索树与平衡结构-1"><a href="#扩展题-6·搜索树与平衡结构-1" class="headerlink" title="扩展题 6·搜索树与平衡结构"></a>扩展题 6·搜索树与平衡结构</h3><p><strong>任务</strong> 围绕“BST 的查找为什么可能退化成链表？”完成一次“构造模型”任务，不得只写结论。<br><strong>解题要求</strong> 第一段给出定义和符号；第二段逐步推导或执行算法；第三段给出结果、复杂度或反例；最后一段指出结论依赖的条件。<br><strong>评分要点</strong> 可直接使用的核心关系是“BST 左子树键小于根、右子树键大于根；中序遍历有序，操作成本与树高成正比。”；常见失败点是“只检查父节点关系，没有保证整棵子树都在允许区间内。”。只有末句结论而没有中间依据，不得分。</p>
+<h3 id="扩展题-7·堆、优先队列与堆操作证明-1"><a href="#扩展题-7·堆、优先队列与堆操作证明-1" class="headerlink" title="扩展题 7·堆、优先队列与堆操作证明"></a>扩展题 7·堆、优先队列与堆操作证明</h3><p><strong>任务</strong> 围绕“堆为什么只保证局部父子序却能得到全局最小？”完成一次“比较边界”任务，不得只写结论。<br><strong>解题要求</strong> 第一段给出定义和符号；第二段逐步推导或执行算法；第三段给出结果、复杂度或反例；最后一段指出结论依赖的条件。<br><strong>评分要点</strong> 可直接使用的核心关系是“二叉堆是满足父节点不大于子节点的完全二叉树，用数组层序存储。”；常见失败点是“把堆等同于全排序结构，错误使用非极值位置。”。只有末句结论而没有中间依据，不得分。</p>
+<h3 id="扩展题-8·哈希表、冲突与负载因子-1"><a href="#扩展题-8·哈希表、冲突与负载因子-1" class="headerlink" title="扩展题 8·哈希表、冲突与负载因子"></a>扩展题 8·哈希表、冲突与负载因子</h3><p><strong>任务</strong> 围绕“平均 O(1) 查找依赖哪些前提？”完成一次“给出算法”任务，不得只写结论。<br><strong>解题要求</strong> 第一段给出定义和符号；第二段逐步推导或执行算法；第三段给出结果、复杂度或反例；最后一段指出结论依赖的条件。<br><strong>评分要点</strong> 可直接使用的核心关系是“哈希函数把键映射到桶，冲突由链地址或开放寻址解决，负载因子衡量元素数与容量之比。”；常见失败点是“给出恶意冲突键，导致所有操作退化到 O(n)。”。只有末句结论而没有中间依据，不得分。</p>
+<h3 id="扩展题-9·图表示、遍历与最短路-1"><a href="#扩展题-9·图表示、遍历与最短路-1" class="headerlink" title="扩展题 9·图表示、遍历与最短路"></a>扩展题 9·图表示、遍历与最短路</h3><p><strong>任务</strong> 围绕“BFS、DFS 和 Dijkstra 各自利用了图的什么性质？”完成一次“证明”任务，不得只写结论。<br><strong>解题要求</strong> 第一段给出定义和符号；第二段逐步推导或执行算法；第三段给出结果、复杂度或反例；最后一段指出结论依赖的条件。<br><strong>评分要点</strong> 可直接使用的核心关系是“邻接表存储稀疏图，邻接矩阵适合稠密图；BFS 按层访问无权最短路径，DFS 探索路径与回溯。”；常见失败点是“把 Dijkstra 用于负权边，或用访问标记阻止必要松弛。”。只有末句结论而没有中间依据，不得分。</p>
+<h3 id="扩展题-10·排序、选择与比较下界-1"><a href="#扩展题-10·排序、选择与比较下界-1" class="headerlink" title="扩展题 10·排序、选择与比较下界"></a>扩展题 10·排序、选择与比较下界</h3><p><strong>任务</strong> 围绕“排序算法为什么不能普遍低于 O(n log n)？”完成一次“计算”任务，不得只写结论。<br><strong>解题要求</strong> 第一段给出定义和符号；第二段逐步推导或执行算法；第三段给出结果、复杂度或反例；最后一段指出结论依赖的条件。<br><strong>评分要点</strong> 可直接使用的核心关系是“比较排序的判定树有 n! 个叶，深度至少 ⌈log₂ n!⌉&#x3D;Ω(n log n)；非比较排序利用键域约束。”；常见失败点是“只背复杂度，忽略稳定性、缓存局部性、额外空间和输入分布。”。只有末句结论而没有中间依据，不得分。</p>
+<h2 id="综合项目"><a href="#综合项目" class="headerlink" title="综合项目"></a>综合项目</h2><p>实现一个小型路线规划器：邻接表建图、BFS 求无权最短路、Dijkstra 求带权最短路，并用随机图与手工边界图验证距离、前驱和复杂度；每种结构提交不变量说明。</p>
+<p>项目验收必须包含输入、定义或规格、核心算法、边界情况、错误处理、复杂度或证明，以及至少一个反例或失败测试。数值结果要注明单位与误差，符号推导要注明每一步依据，程序结果要附可重复的测试输入。结论应区分已证明事实、数值观察和仍未解决的条件缺口。只展示成功截图不算完成。</p>
+<h2 id="Reference"><a href="#Reference" class="headerlink" title="Reference"></a>Reference</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/">MIT 6.006 Introduction to Algorithms</a></li>
+<li><a target="_blank" rel="noopener" href="https://opendsa-server.cs.vt.edu/">OpenDSA Data Structures and Algorithms</a></li>
+<li><a target="_blank" rel="noopener" href="https://en.cppreference.com/w/cpp/container">cppreference Containers</a></li>
+</ul>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://yuzhang.wang">YuZhangWang</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://yuzhang.wang/341-data-structures-course/">https://yuzhang.wang/341-data-structures-course/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://yuzhang.wang" target="_blank">YuZhangWang的领域</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/">数据结构</a><a class="post-meta__tags" href="/tags/%E7%AE%97%E6%B3%95%E5%88%86%E6%9E%90/">算法分析</a></div><div class="post-share"><div class="social-share" data-image="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/data-structures-course-cover.svg" data-sites="wechat,qq,weibo"></div><link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195242695.jpg" target="_blank"><img class="post-qr-code-img" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195242695.jpg" alt="支付宝" loading='lazy'/></a><div class="post-qr-code-desc">支付宝</div></li><li class="reward-item"><a href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195556282.png" target="_blank"><img class="post-qr-code-img" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195556282.png" alt="微信" loading='lazy'/></a><div class="post-qr-code-desc">微信</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/340-discrete-mathematics-course/" title="离散数学讲义：逻辑、结构、图论与代数"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/discrete-mathematics-course-cover.svg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post" loading='lazy'><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">离散数学讲义：逻辑、结构、图论与代数</div></div><div class="info-2"><div class="info-item-1"> 课程材料：原始材料是 172 页手写复习页，覆盖命题逻辑、谓词逻辑、推理规则、集合、函数、关系、偏序、等价关系、图论与群论。文章按定义—命题—证明—例题—反例重建，并补充标准课程内容。   课程缘起  朱保平教授教这门课时，课堂上会随机抽查同学。我确实记得自己那一次是第一个提交、而且全对。这个记忆一直很珍贵。需要分清的是：“那次第一个交卷且全对”是具体事实；“我是他学生里学得最好的”是我的自我评价，不是有公开排名的统计结论。这篇文章不靠旧成绩证明水平，而是把离散数学真正该有的定义、证明、结构和反例写扎实。 课程范围与符号约定需要从“会做几道题”进入“能写定义、构造证明、识别错误论证”的读者，适合计算机专业本科生与考研复习者。 本文按正式讲义编写：每个主题都给出对象、定义、命题或机制、推导、例题和反例。代码与公式服务于验证，不作为装饰。 先修要求高中集合与函数；不要求编程。所有证明会从定义开始。 完成课程后的能力 熟练使用真值表、等价变形、量词与推理规则。 会写直接证明、反证、归谬、分类讨论和数学归纳。 掌握集合、函数、关系、偏序、等价类和基数。 掌握图论基本定理与群论定义、验证...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/068-student-management/" title="学生信息管理系统"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures01@main/img/20210824163638.png" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2021-03-06</div><div class="info-item-2">学生信息管理系统</div></div><div class="info-2"><div class="info-item-1">1.问题概述随着学校的规模不断扩大，学生数量急剧增加，有关学生的各种信息量也成倍增长。面对庞大的信息量需要有学生管理系统来提高学生管理工作的效率。通过这样的系统可以做到信息的规范管理、科学统计和快速查询、修改、增加、删除等，从而减少管理方面的工作量。需要设计一个学生综合测评的信息及成绩的管理系统，以解决传统纸质信息统计的不易修改，储存及放置等诸多不便及弊端。来简化学校的办公，节约时间及人力。 2.系统需求分析在学生信息的日常管理中，经常需要对学生相关信息进行处理，采用传统的手工记录，查询方式，显然有很多不便，如多次的增、删、改可能使信息变得混乱，为今后的信息提取带来很多麻烦。为了解决这一问题，可采用现代化的手段–计算机进行系统的管理。这样可大大提高管理的质量和效率，并且使学生的信息管理也从手工操作中解脱出来，减少纸制材料的数量，对日常信息的查询、方便、快捷。因此，基于这些方面的考虑，决定开发本系统。	 3.系统概要设计3.1系统主要功能系统的主要功能是实现学生基本的信息及成绩的录入和管理主要包括:(1)学生信息的添加(2)学生信息的修改(3)学生信息的删除(4)学生信息的插入(5...</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="giscus-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202210171416164.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar" loading='lazy'/></div><div class="author-info-name">YuZhangWang</div><div class="author-info-description">PLUSULTRA!</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">341</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">361</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://yuzhang-wang.translate.goog/?_x_tr_sl=zh-CN&amp;_x_tr_tl=en&amp;_x_tr_hl=zh-CN&amp;_x_tr_pto=wapp"><i class="fa-solid fa-earth-americas"></i><span>English Version Blog</span></a><div class="card-info-social-icons"><a class="social-icon" href="mailto:YuZhangWang233@163.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a><a class="social-icon" href="https://github.com/YuZhangWang" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="https://space.bilibili.com/19474542" target="_blank" title="bilibili"><i class="fab fa-bilibili" style="color: #FB7299;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/mmqrcode1615295634051.png" target="_blank" title="WeChat"><i class="fab fa-weixin" style="color: #199D18;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/qrcode_1615295622746.jpg" target="_blank" title="QQ"><i class="fab fa-qq" style="color: #4AABE7;"></i></a><a class="social-icon" href="https://yuzhang.wang/rss2.xml" target="_blank" title="RSS"><i class="fa-solid fa-rss" style="color: #F99C36;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">1.视频发布于B站，文章发布于博客</br> 2.待修复bug:无</br> 3.待优化地方:无</br></div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AF%BE%E7%A8%8B%E8%8C%83%E5%9B%B4%E4%B8%8E%E7%AC%A6%E5%8F%B7%E7%BA%A6%E5%AE%9A"><span class="toc-number">1.</span> <span class="toc-text">课程范围与符号约定</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%88%E4%BF%AE%E8%A6%81%E6%B1%82"><span class="toc-number">1.1.</span> <span class="toc-text">先修要求</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%8C%E6%88%90%E8%AF%BE%E7%A8%8B%E5%90%8E%E7%9A%84%E8%83%BD%E5%8A%9B"><span class="toc-number">1.2.</span> <span class="toc-text">完成课程后的能力</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AF%BE%E7%A8%8B%E7%BB%93%E6%9E%84"><span class="toc-number">1.3.</span> <span class="toc-text">课程结构</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E5%85%AC%E5%BC%8F%E7%B4%A2%E5%BC%95"><span class="toc-number">2.</span> <span class="toc-text">核心公式索引</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E7%BB%84%E8%AE%BF%E9%97%AE"><span class="toc-number">2.1.</span> <span class="toc-text">数组访问</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84%E5%9D%87%E6%91%8A"><span class="toc-number">2.2.</span> <span class="toc-text">动态数组均摊</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%93%BE%E8%A1%A8%E4%B8%8D%E5%8F%98%E9%87%8F"><span class="toc-number">2.3.</span> <span class="toc-text">链表不变量</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%8E%AF%E5%BD%A2%E9%98%9F%E5%88%97"><span class="toc-number">2.4.</span> <span class="toc-text">环形队列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%91%E7%BB%93%E6%9E%84%E5%85%B3%E7%B3%BB"><span class="toc-number">2.5.</span> <span class="toc-text">树结构关系</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#BST-%E6%88%90%E6%9C%AC"><span class="toc-number">2.6.</span> <span class="toc-text">BST 成本</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%A0%86%E9%AB%98%E5%BA%A6"><span class="toc-number">2.7.</span> <span class="toc-text">堆高度</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%93%88%E5%B8%8C%E8%B4%9F%E8%BD%BD"><span class="toc-number">2.8.</span> <span class="toc-text">哈希负载</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9C%80%E7%9F%AD%E8%B7%AF"><span class="toc-number">2.9.</span> <span class="toc-text">最短路</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%AF%94%E8%BE%83%E6%8E%92%E5%BA%8F%E4%B8%8B%E7%95%8C"><span class="toc-number">2.10.</span> <span class="toc-text">比较排序下界</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BB%E5%85%AC%E5%BC%8F%E4%B8%8E%E9%80%82%E7%94%A8%E6%9D%A1%E4%BB%B6"><span class="toc-number">3.</span> <span class="toc-text">主公式与适用条件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E8%BF%90%E8%A1%8C%E7%A4%BA%E4%BE%8B"><span class="toc-number">4.</span> <span class="toc-text">核心运行示例</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8A%BD%E8%B1%A1%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B%E4%B8%8E%E7%AE%97%E6%B3%95%E6%AD%A3%E7%A1%AE%E6%80%A7"><span class="toc-number">5.</span> <span class="toc-text">抽象数据类型与算法正确性</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%97%AE%E9%A2%98%E7%9A%84%E5%BD%A2%E5%BC%8F%E5%8C%96"><span class="toc-number">5.1.</span> <span class="toc-text">问题的形式化</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%A5%E6%A0%BC%E5%AE%9A%E4%B9%89"><span class="toc-number">5.2.</span> <span class="toc-text">严格定义</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%91%BD%E9%A2%98"><span class="toc-number">5.3.</span> <span class="toc-text">命题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8E%A8%E5%AF%BC%E6%88%96%E8%AF%81%E6%98%8E"><span class="toc-number">5.4.</span> <span class="toc-text">推导或证明</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BE%8B%E9%A2%98"><span class="toc-number">5.5.</span> <span class="toc-text">例题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%8D%E4%BE%8B%E4%B8%8E%E6%9D%A1%E4%BB%B6"><span class="toc-number">5.6.</span> <span class="toc-text">反例与条件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%A1%BA%E5%BA%8F%E8%A1%A8%E3%80%81%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84%E4%B8%8E%E5%9D%87%E6%91%8A%E5%88%86%E6%9E%90"><span class="toc-number">6.</span> <span class="toc-text">顺序表、动态数组与均摊分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%97%AE%E9%A2%98%E7%9A%84%E5%BD%A2%E5%BC%8F%E5%8C%96-1"><span class="toc-number">6.1.</span> <span class="toc-text">问题的形式化</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%A5%E6%A0%BC%E5%AE%9A%E4%B9%89-1"><span class="toc-number">6.2.</span> <span class="toc-text">严格定义</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%91%BD%E9%A2%98-1"><span class="toc-number">6.3.</span> <span class="toc-text">命题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8E%A8%E5%AF%BC%E6%88%96%E8%AF%81%E6%98%8E-1"><span class="toc-number">6.4.</span> <span class="toc-text">推导或证明</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BE%8B%E9%A2%98-1"><span class="toc-number">6.5.</span> <span class="toc-text">例题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%8D%E4%BE%8B%E4%B8%8E%E6%9D%A1%E4%BB%B6-1"><span class="toc-number">6.6.</span> <span class="toc-text">反例与条件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%93%BE%E8%A1%A8%E3%80%81%E5%93%A8%E5%85%B5%E8%8A%82%E7%82%B9%E4%B8%8E%E6%8C%87%E9%92%88%E4%B8%8D%E5%8F%98%E9%87%8F"><span class="toc-number">7.</span> <span class="toc-text">链表、哨兵节点与指针不变量</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%97%AE%E9%A2%98%E7%9A%84%E5%BD%A2%E5%BC%8F%E5%8C%96-2"><span class="toc-number">7.1.</span> <span class="toc-text">问题的形式化</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%A5%E6%A0%BC%E5%AE%9A%E4%B9%89-2"><span class="toc-number">7.2.</span> <span class="toc-text">严格定义</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%91%BD%E9%A2%98-2"><span class="toc-number">7.3.</span> <span class="toc-text">命题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8E%A8%E5%AF%BC%E6%88%96%E8%AF%81%E6%98%8E-2"><span class="toc-number">7.4.</span> <span class="toc-text">推导或证明</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BE%8B%E9%A2%98-2"><span class="toc-number">7.5.</span> <span class="toc-text">例题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%8D%E4%BE%8B%E4%B8%8E%E6%9D%A1%E4%BB%B6-2"><span class="toc-number">7.6.</span> <span class="toc-text">反例与条件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%88%E3%80%81%E9%98%9F%E5%88%97%E3%80%81%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97%E4%B8%8E%E5%BA%94%E7%94%A8"><span class="toc-number">8.</span> <span class="toc-text">栈、队列、双端队列与应用</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%97%AE%E9%A2%98%E7%9A%84%E5%BD%A2%E5%BC%8F%E5%8C%96-3"><span class="toc-number">8.1.</span> <span class="toc-text">问题的形式化</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%A5%E6%A0%BC%E5%AE%9A%E4%B9%89-3"><span class="toc-number">8.2.</span> <span class="toc-text">严格定义</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%91%BD%E9%A2%98-3"><span class="toc-number">8.3.</span> <span class="toc-text">命题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8E%A8%E5%AF%BC%E6%88%96%E8%AF%81%E6%98%8E-3"><span class="toc-number">8.4.</span> <span class="toc-text">推导或证明</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BE%8B%E9%A2%98-3"><span class="toc-number">8.5.</span> <span class="toc-text">例题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%8D%E4%BE%8B%E4%B8%8E%E6%9D%A1%E4%BB%B6-3"><span class="toc-number">8.6.</span> <span class="toc-text">反例与条件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%91%E3%80%81%E9%81%8D%E5%8E%86%E4%B8%8E%E9%80%92%E5%BD%92%E7%BB%93%E6%9E%84%E8%AF%81%E6%98%8E"><span class="toc-number">9.</span> <span class="toc-text">树、遍历与递归结构证明</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%97%AE%E9%A2%98%E7%9A%84%E5%BD%A2%E5%BC%8F%E5%8C%96-4"><span class="toc-number">9.1.</span> <span class="toc-text">问题的形式化</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%A5%E6%A0%BC%E5%AE%9A%E4%B9%89-4"><span class="toc-number">9.2.</span> <span class="toc-text">严格定义</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%91%BD%E9%A2%98-4"><span class="toc-number">9.3.</span> <span class="toc-text">命题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8E%A8%E5%AF%BC%E6%88%96%E8%AF%81%E6%98%8E-4"><span class="toc-number">9.4.</span> <span class="toc-text">推导或证明</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BE%8B%E9%A2%98-4"><span class="toc-number">9.5.</span> <span class="toc-text">例题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%8D%E4%BE%8B%E4%B8%8E%E6%9D%A1%E4%BB%B6-4"><span class="toc-number">9.6.</span> <span class="toc-text">反例与条件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%90%9C%E7%B4%A2%E6%A0%91%E4%B8%8E%E5%B9%B3%E8%A1%A1%E7%BB%93%E6%9E%84"><span class="toc-number">10.</span> <span class="toc-text">搜索树与平衡结构</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%97%AE%E9%A2%98%E7%9A%84%E5%BD%A2%E5%BC%8F%E5%8C%96-5"><span class="toc-number">10.1.</span> <span class="toc-text">问题的形式化</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%A5%E6%A0%BC%E5%AE%9A%E4%B9%89-5"><span class="toc-number">10.2.</span> <span class="toc-text">严格定义</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%91%BD%E9%A2%98-5"><span class="toc-number">10.3.</span> <span class="toc-text">命题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8E%A8%E5%AF%BC%E6%88%96%E8%AF%81%E6%98%8E-5"><span class="toc-number">10.4.</span> <span class="toc-text">推导或证明</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BE%8B%E9%A2%98-5"><span class="toc-number">10.5.</span> <span class="toc-text">例题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%8D%E4%BE%8B%E4%B8%8E%E6%9D%A1%E4%BB%B6-5"><span class="toc-number">10.6.</span> <span class="toc-text">反例与条件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A0%86%E3%80%81%E4%BC%98%E5%85%88%E9%98%9F%E5%88%97%E4%B8%8E%E5%A0%86%E6%93%8D%E4%BD%9C%E8%AF%81%E6%98%8E"><span class="toc-number">11.</span> <span class="toc-text">堆、优先队列与堆操作证明</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%97%AE%E9%A2%98%E7%9A%84%E5%BD%A2%E5%BC%8F%E5%8C%96-6"><span class="toc-number">11.1.</span> <span class="toc-text">问题的形式化</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%A5%E6%A0%BC%E5%AE%9A%E4%B9%89-6"><span class="toc-number">11.2.</span> <span class="toc-text">严格定义</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%91%BD%E9%A2%98-6"><span class="toc-number">11.3.</span> <span class="toc-text">命题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8E%A8%E5%AF%BC%E6%88%96%E8%AF%81%E6%98%8E-6"><span class="toc-number">11.4.</span> <span class="toc-text">推导或证明</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BE%8B%E9%A2%98-6"><span class="toc-number">11.5.</span> <span class="toc-text">例题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%8D%E4%BE%8B%E4%B8%8E%E6%9D%A1%E4%BB%B6-6"><span class="toc-number">11.6.</span> <span class="toc-text">反例与条件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%93%88%E5%B8%8C%E8%A1%A8%E3%80%81%E5%86%B2%E7%AA%81%E4%B8%8E%E8%B4%9F%E8%BD%BD%E5%9B%A0%E5%AD%90"><span class="toc-number">12.</span> <span class="toc-text">哈希表、冲突与负载因子</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%97%AE%E9%A2%98%E7%9A%84%E5%BD%A2%E5%BC%8F%E5%8C%96-7"><span class="toc-number">12.1.</span> <span class="toc-text">问题的形式化</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%A5%E6%A0%BC%E5%AE%9A%E4%B9%89-7"><span class="toc-number">12.2.</span> <span class="toc-text">严格定义</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%91%BD%E9%A2%98-7"><span class="toc-number">12.3.</span> <span class="toc-text">命题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8E%A8%E5%AF%BC%E6%88%96%E8%AF%81%E6%98%8E-7"><span class="toc-number">12.4.</span> <span class="toc-text">推导或证明</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BE%8B%E9%A2%98-7"><span class="toc-number">12.5.</span> <span class="toc-text">例题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%8D%E4%BE%8B%E4%B8%8E%E6%9D%A1%E4%BB%B6-7"><span class="toc-number">12.6.</span> <span class="toc-text">反例与条件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%BE%E8%A1%A8%E7%A4%BA%E3%80%81%E9%81%8D%E5%8E%86%E4%B8%8E%E6%9C%80%E7%9F%AD%E8%B7%AF"><span class="toc-number">13.</span> <span class="toc-text">图表示、遍历与最短路</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%97%AE%E9%A2%98%E7%9A%84%E5%BD%A2%E5%BC%8F%E5%8C%96-8"><span class="toc-number">13.1.</span> <span class="toc-text">问题的形式化</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%A5%E6%A0%BC%E5%AE%9A%E4%B9%89-8"><span class="toc-number">13.2.</span> <span class="toc-text">严格定义</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%91%BD%E9%A2%98-8"><span class="toc-number">13.3.</span> <span class="toc-text">命题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8E%A8%E5%AF%BC%E6%88%96%E8%AF%81%E6%98%8E-8"><span class="toc-number">13.4.</span> <span class="toc-text">推导或证明</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BE%8B%E9%A2%98-8"><span class="toc-number">13.5.</span> <span class="toc-text">例题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%8D%E4%BE%8B%E4%B8%8E%E6%9D%A1%E4%BB%B6-8"><span class="toc-number">13.6.</span> <span class="toc-text">反例与条件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8E%92%E5%BA%8F%E3%80%81%E9%80%89%E6%8B%A9%E4%B8%8E%E6%AF%94%E8%BE%83%E4%B8%8B%E7%95%8C"><span class="toc-number">14.</span> <span class="toc-text">排序、选择与比较下界</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%97%AE%E9%A2%98%E7%9A%84%E5%BD%A2%E5%BC%8F%E5%8C%96-9"><span class="toc-number">14.1.</span> <span class="toc-text">问题的形式化</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%A5%E6%A0%BC%E5%AE%9A%E4%B9%89-9"><span class="toc-number">14.2.</span> <span class="toc-text">严格定义</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%91%BD%E9%A2%98-9"><span class="toc-number">14.3.</span> <span class="toc-text">命题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8E%A8%E5%AF%BC%E6%88%96%E8%AF%81%E6%98%8E-9"><span class="toc-number">14.4.</span> <span class="toc-text">推导或证明</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BE%8B%E9%A2%98-9"><span class="toc-number">14.5.</span> <span class="toc-text">例题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%8D%E4%BE%8B%E4%B8%8E%E6%9D%A1%E4%BB%B6-9"><span class="toc-number">14.6.</span> <span class="toc-text">反例与条件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E8%AF%81%E6%98%8E%E7%A4%BA%E4%BE%8B"><span class="toc-number">15.</span> <span class="toc-text">数据结构证明示例</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84%E7%9A%84%E5%9D%87%E6%91%8A%E7%95%8C"><span class="toc-number">15.1.</span> <span class="toc-text">动态数组的均摊界</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9C%80%E5%B0%8F%E5%A0%86%E7%9A%84%E4%B8%8B%E6%BB%A4%E6%AD%A3%E7%A1%AE%E6%80%A7"><span class="toc-number">15.2.</span> <span class="toc-text">最小堆的下滤正确性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#BST-%E7%9A%84%E5%8C%BA%E9%97%B4%E4%B8%8D%E5%8F%98%E9%87%8F"><span class="toc-number">15.3.</span> <span class="toc-text">BST 的区间不变量</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%93%88%E5%B8%8C%E8%A1%A8%E6%9C%80%E5%9D%8F%E6%83%85%E5%86%B5"><span class="toc-number">15.4.</span> <span class="toc-text">哈希表最坏情况</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B9%A0%E9%A2%98%E4%B8%8E%E7%AD%94%E6%A1%88"><span class="toc-number">16.</span> <span class="toc-text">习题与答案</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B9%A0%E9%A2%98-1%C2%B7%E6%8A%BD%E8%B1%A1%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B%E4%B8%8E%E7%AE%97%E6%B3%95%E6%AD%A3%E7%A1%AE%E6%80%A7"><span class="toc-number">16.1.</span> <span class="toc-text">习题 1·抽象数据类型与算法正确性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B9%A0%E9%A2%98-2%C2%B7%E9%A1%BA%E5%BA%8F%E8%A1%A8%E3%80%81%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84%E4%B8%8E%E5%9D%87%E6%91%8A%E5%88%86%E6%9E%90"><span class="toc-number">16.2.</span> <span class="toc-text">习题 2·顺序表、动态数组与均摊分析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B9%A0%E9%A2%98-3%C2%B7%E9%93%BE%E8%A1%A8%E3%80%81%E5%93%A8%E5%85%B5%E8%8A%82%E7%82%B9%E4%B8%8E%E6%8C%87%E9%92%88%E4%B8%8D%E5%8F%98%E9%87%8F"><span class="toc-number">16.3.</span> <span class="toc-text">习题 3·链表、哨兵节点与指针不变量</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B9%A0%E9%A2%98-4%C2%B7%E6%A0%88%E3%80%81%E9%98%9F%E5%88%97%E3%80%81%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97%E4%B8%8E%E5%BA%94%E7%94%A8"><span class="toc-number">16.4.</span> <span class="toc-text">习题 4·栈、队列、双端队列与应用</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B9%A0%E9%A2%98-5%C2%B7%E6%A0%91%E3%80%81%E9%81%8D%E5%8E%86%E4%B8%8E%E9%80%92%E5%BD%92%E7%BB%93%E6%9E%84%E8%AF%81%E6%98%8E"><span class="toc-number">16.5.</span> <span class="toc-text">习题 5·树、遍历与递归结构证明</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B9%A0%E9%A2%98-6%C2%B7%E6%90%9C%E7%B4%A2%E6%A0%91%E4%B8%8E%E5%B9%B3%E8%A1%A1%E7%BB%93%E6%9E%84"><span class="toc-number">16.6.</span> <span class="toc-text">习题 6·搜索树与平衡结构</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B9%A0%E9%A2%98-7%C2%B7%E5%A0%86%E3%80%81%E4%BC%98%E5%85%88%E9%98%9F%E5%88%97%E4%B8%8E%E5%A0%86%E6%93%8D%E4%BD%9C%E8%AF%81%E6%98%8E"><span class="toc-number">16.7.</span> <span class="toc-text">习题 7·堆、优先队列与堆操作证明</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B9%A0%E9%A2%98-8%C2%B7%E5%93%88%E5%B8%8C%E8%A1%A8%E3%80%81%E5%86%B2%E7%AA%81%E4%B8%8E%E8%B4%9F%E8%BD%BD%E5%9B%A0%E5%AD%90"><span class="toc-number">16.8.</span> <span class="toc-text">习题 8·哈希表、冲突与负载因子</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B9%A0%E9%A2%98-9%C2%B7%E5%9B%BE%E8%A1%A8%E7%A4%BA%E3%80%81%E9%81%8D%E5%8E%86%E4%B8%8E%E6%9C%80%E7%9F%AD%E8%B7%AF"><span class="toc-number">16.9.</span> <span class="toc-text">习题 9·图表示、遍历与最短路</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B9%A0%E9%A2%98-10%C2%B7%E6%8E%92%E5%BA%8F%E3%80%81%E9%80%89%E6%8B%A9%E4%B8%8E%E6%AF%94%E8%BE%83%E4%B8%8B%E7%95%8C"><span class="toc-number">16.10.</span> <span class="toc-text">习题 10·排序、选择与比较下界</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AF%81%E6%98%8E%E4%B8%8E%E6%8E%A8%E5%AF%BC%E8%AF%A6%E8%A7%A3"><span class="toc-number">17.</span> <span class="toc-text">证明与推导详解</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%80%9C%E6%8A%BD%E8%B1%A1%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B%E4%B8%8E%E7%AE%97%E6%B3%95%E6%AD%A3%E7%A1%AE%E6%80%A7%E2%80%9D%E7%9A%84%E6%8E%A8%E7%90%86%E5%A4%8D%E6%A0%B8"><span class="toc-number">17.1.</span> <span class="toc-text">“抽象数据类型与算法正确性”的推理复核</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%80%9C%E9%A1%BA%E5%BA%8F%E8%A1%A8%E3%80%81%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84%E4%B8%8E%E5%9D%87%E6%91%8A%E5%88%86%E6%9E%90%E2%80%9D%E7%9A%84%E6%8E%A8%E7%90%86%E5%A4%8D%E6%A0%B8"><span class="toc-number">17.2.</span> <span class="toc-text">“顺序表、动态数组与均摊分析”的推理复核</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%80%9C%E9%93%BE%E8%A1%A8%E3%80%81%E5%93%A8%E5%85%B5%E8%8A%82%E7%82%B9%E4%B8%8E%E6%8C%87%E9%92%88%E4%B8%8D%E5%8F%98%E9%87%8F%E2%80%9D%E7%9A%84%E6%8E%A8%E7%90%86%E5%A4%8D%E6%A0%B8"><span class="toc-number">17.3.</span> <span class="toc-text">“链表、哨兵节点与指针不变量”的推理复核</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%80%9C%E6%A0%88%E3%80%81%E9%98%9F%E5%88%97%E3%80%81%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97%E4%B8%8E%E5%BA%94%E7%94%A8%E2%80%9D%E7%9A%84%E6%8E%A8%E7%90%86%E5%A4%8D%E6%A0%B8"><span class="toc-number">17.4.</span> <span class="toc-text">“栈、队列、双端队列与应用”的推理复核</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%80%9C%E6%A0%91%E3%80%81%E9%81%8D%E5%8E%86%E4%B8%8E%E9%80%92%E5%BD%92%E7%BB%93%E6%9E%84%E8%AF%81%E6%98%8E%E2%80%9D%E7%9A%84%E6%8E%A8%E7%90%86%E5%A4%8D%E6%A0%B8"><span class="toc-number">17.5.</span> <span class="toc-text">“树、遍历与递归结构证明”的推理复核</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%80%9C%E6%90%9C%E7%B4%A2%E6%A0%91%E4%B8%8E%E5%B9%B3%E8%A1%A1%E7%BB%93%E6%9E%84%E2%80%9D%E7%9A%84%E6%8E%A8%E7%90%86%E5%A4%8D%E6%A0%B8"><span class="toc-number">17.6.</span> <span class="toc-text">“搜索树与平衡结构”的推理复核</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%80%9C%E5%A0%86%E3%80%81%E4%BC%98%E5%85%88%E9%98%9F%E5%88%97%E4%B8%8E%E5%A0%86%E6%93%8D%E4%BD%9C%E8%AF%81%E6%98%8E%E2%80%9D%E7%9A%84%E6%8E%A8%E7%90%86%E5%A4%8D%E6%A0%B8"><span class="toc-number">17.7.</span> <span class="toc-text">“堆、优先队列与堆操作证明”的推理复核</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%80%9C%E5%93%88%E5%B8%8C%E8%A1%A8%E3%80%81%E5%86%B2%E7%AA%81%E4%B8%8E%E8%B4%9F%E8%BD%BD%E5%9B%A0%E5%AD%90%E2%80%9D%E7%9A%84%E6%8E%A8%E7%90%86%E5%A4%8D%E6%A0%B8"><span class="toc-number">17.8.</span> <span class="toc-text">“哈希表、冲突与负载因子”的推理复核</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%80%9C%E5%9B%BE%E8%A1%A8%E7%A4%BA%E3%80%81%E9%81%8D%E5%8E%86%E4%B8%8E%E6%9C%80%E7%9F%AD%E8%B7%AF%E2%80%9D%E7%9A%84%E6%8E%A8%E7%90%86%E5%A4%8D%E6%A0%B8"><span class="toc-number">17.9.</span> <span class="toc-text">“图表示、遍历与最短路”的推理复核</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%80%9C%E6%8E%92%E5%BA%8F%E3%80%81%E9%80%89%E6%8B%A9%E4%B8%8E%E6%AF%94%E8%BE%83%E4%B8%8B%E7%95%8C%E2%80%9D%E7%9A%84%E6%8E%A8%E7%90%86%E5%A4%8D%E6%A0%B8"><span class="toc-number">17.10.</span> <span class="toc-text">“排序、选择与比较下界”的推理复核</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E6%9E%84%E5%8C%96%E6%89%A9%E5%B1%95%E9%A2%98"><span class="toc-number">18.</span> <span class="toc-text">结构化扩展题</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%A9%E5%B1%95%E9%A2%98-1%C2%B7%E6%8A%BD%E8%B1%A1%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B%E4%B8%8E%E7%AE%97%E6%B3%95%E6%AD%A3%E7%A1%AE%E6%80%A7"><span class="toc-number">18.1.</span> <span class="toc-text">扩展题 1·抽象数据类型与算法正确性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%A9%E5%B1%95%E9%A2%98-2%C2%B7%E9%A1%BA%E5%BA%8F%E8%A1%A8%E3%80%81%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84%E4%B8%8E%E5%9D%87%E6%91%8A%E5%88%86%E6%9E%90"><span class="toc-number">18.2.</span> <span class="toc-text">扩展题 2·顺序表、动态数组与均摊分析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%A9%E5%B1%95%E9%A2%98-3%C2%B7%E9%93%BE%E8%A1%A8%E3%80%81%E5%93%A8%E5%85%B5%E8%8A%82%E7%82%B9%E4%B8%8E%E6%8C%87%E9%92%88%E4%B8%8D%E5%8F%98%E9%87%8F"><span class="toc-number">18.3.</span> <span class="toc-text">扩展题 3·链表、哨兵节点与指针不变量</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%A9%E5%B1%95%E9%A2%98-4%C2%B7%E6%A0%88%E3%80%81%E9%98%9F%E5%88%97%E3%80%81%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97%E4%B8%8E%E5%BA%94%E7%94%A8"><span class="toc-number">18.4.</span> <span class="toc-text">扩展题 4·栈、队列、双端队列与应用</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%A9%E5%B1%95%E9%A2%98-5%C2%B7%E6%A0%91%E3%80%81%E9%81%8D%E5%8E%86%E4%B8%8E%E9%80%92%E5%BD%92%E7%BB%93%E6%9E%84%E8%AF%81%E6%98%8E"><span class="toc-number">18.5.</span> <span class="toc-text">扩展题 5·树、遍历与递归结构证明</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%A9%E5%B1%95%E9%A2%98-6%C2%B7%E6%90%9C%E7%B4%A2%E6%A0%91%E4%B8%8E%E5%B9%B3%E8%A1%A1%E7%BB%93%E6%9E%84"><span class="toc-number">18.6.</span> <span class="toc-text">扩展题 6·搜索树与平衡结构</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%A9%E5%B1%95%E9%A2%98-7%C2%B7%E5%A0%86%E3%80%81%E4%BC%98%E5%85%88%E9%98%9F%E5%88%97%E4%B8%8E%E5%A0%86%E6%93%8D%E4%BD%9C%E8%AF%81%E6%98%8E"><span class="toc-number">18.7.</span> <span class="toc-text">扩展题 7·堆、优先队列与堆操作证明</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%A9%E5%B1%95%E9%A2%98-8%C2%B7%E5%93%88%E5%B8%8C%E8%A1%A8%E3%80%81%E5%86%B2%E7%AA%81%E4%B8%8E%E8%B4%9F%E8%BD%BD%E5%9B%A0%E5%AD%90"><span class="toc-number">18.8.</span> <span class="toc-text">扩展题 8·哈希表、冲突与负载因子</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%A9%E5%B1%95%E9%A2%98-9%C2%B7%E5%9B%BE%E8%A1%A8%E7%A4%BA%E3%80%81%E9%81%8D%E5%8E%86%E4%B8%8E%E6%9C%80%E7%9F%AD%E8%B7%AF"><span class="toc-number">18.9.</span> <span class="toc-text">扩展题 9·图表示、遍历与最短路</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%A9%E5%B1%95%E9%A2%98-10%C2%B7%E6%8E%92%E5%BA%8F%E3%80%81%E9%80%89%E6%8B%A9%E4%B8%8E%E6%AF%94%E8%BE%83%E4%B8%8B%E7%95%8C"><span class="toc-number">18.10.</span> <span class="toc-text">扩展题 10·排序、选择与比较下界</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AC%E5%BC%8F%E6%A0%B8%E9%AA%8C%E4%B8%8E%E9%80%82%E7%94%A8%E6%9D%A1%E4%BB%B6"><span class="toc-number">19.</span> <span class="toc-text">公式核验与适用条件</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E7%BB%84%E8%AE%BF%E9%97%AE-1"><span class="toc-number">19.1.</span> <span class="toc-text">数组访问</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84%E5%9D%87%E6%91%8A-1"><span class="toc-number">19.2.</span> <span class="toc-text">动态数组均摊</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%93%BE%E8%A1%A8%E4%B8%8D%E5%8F%98%E9%87%8F-1"><span class="toc-number">19.3.</span> <span class="toc-text">链表不变量</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%8E%AF%E5%BD%A2%E9%98%9F%E5%88%97-1"><span class="toc-number">19.4.</span> <span class="toc-text">环形队列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%91%E7%BB%93%E6%9E%84%E5%85%B3%E7%B3%BB-1"><span class="toc-number">19.5.</span> <span class="toc-text">树结构关系</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#BST-%E6%88%90%E6%9C%AC-1"><span class="toc-number">19.6.</span> <span class="toc-text">BST 成本</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%A0%86%E9%AB%98%E5%BA%A6-1"><span class="toc-number">19.7.</span> <span class="toc-text">堆高度</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%93%88%E5%B8%8C%E8%B4%9F%E8%BD%BD-1"><span class="toc-number">19.8.</span> <span class="toc-text">哈希负载</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9C%80%E7%9F%AD%E8%B7%AF-1"><span class="toc-number">19.9.</span> <span class="toc-text">最短路</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%AF%94%E8%BE%83%E6%8E%92%E5%BA%8F%E4%B8%8B%E7%95%8C-1"><span class="toc-number">19.10.</span> <span class="toc-text">比较排序下界</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%A9%E5%B1%95%E9%A2%98-1%C2%B7%E6%8A%BD%E8%B1%A1%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B%E4%B8%8E%E7%AE%97%E6%B3%95%E6%AD%A3%E7%A1%AE%E6%80%A7-1"><span class="toc-number">19.11.</span> <span class="toc-text">扩展题 1·抽象数据类型与算法正确性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%A9%E5%B1%95%E9%A2%98-2%C2%B7%E9%A1%BA%E5%BA%8F%E8%A1%A8%E3%80%81%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84%E4%B8%8E%E5%9D%87%E6%91%8A%E5%88%86%E6%9E%90-1"><span class="toc-number">19.12.</span> <span class="toc-text">扩展题 2·顺序表、动态数组与均摊分析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%A9%E5%B1%95%E9%A2%98-3%C2%B7%E9%93%BE%E8%A1%A8%E3%80%81%E5%93%A8%E5%85%B5%E8%8A%82%E7%82%B9%E4%B8%8E%E6%8C%87%E9%92%88%E4%B8%8D%E5%8F%98%E9%87%8F-1"><span class="toc-number">19.13.</span> <span class="toc-text">扩展题 3·链表、哨兵节点与指针不变量</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%A9%E5%B1%95%E9%A2%98-4%C2%B7%E6%A0%88%E3%80%81%E9%98%9F%E5%88%97%E3%80%81%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97%E4%B8%8E%E5%BA%94%E7%94%A8-1"><span class="toc-number">19.14.</span> <span class="toc-text">扩展题 4·栈、队列、双端队列与应用</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%A9%E5%B1%95%E9%A2%98-5%C2%B7%E6%A0%91%E3%80%81%E9%81%8D%E5%8E%86%E4%B8%8E%E9%80%92%E5%BD%92%E7%BB%93%E6%9E%84%E8%AF%81%E6%98%8E-1"><span class="toc-number">19.15.</span> <span class="toc-text">扩展题 5·树、遍历与递归结构证明</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%A9%E5%B1%95%E9%A2%98-6%C2%B7%E6%90%9C%E7%B4%A2%E6%A0%91%E4%B8%8E%E5%B9%B3%E8%A1%A1%E7%BB%93%E6%9E%84-1"><span class="toc-number">19.16.</span> <span class="toc-text">扩展题 6·搜索树与平衡结构</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%A9%E5%B1%95%E9%A2%98-7%C2%B7%E5%A0%86%E3%80%81%E4%BC%98%E5%85%88%E9%98%9F%E5%88%97%E4%B8%8E%E5%A0%86%E6%93%8D%E4%BD%9C%E8%AF%81%E6%98%8E-1"><span class="toc-number">19.17.</span> <span class="toc-text">扩展题 7·堆、优先队列与堆操作证明</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%A9%E5%B1%95%E9%A2%98-8%C2%B7%E5%93%88%E5%B8%8C%E8%A1%A8%E3%80%81%E5%86%B2%E7%AA%81%E4%B8%8E%E8%B4%9F%E8%BD%BD%E5%9B%A0%E5%AD%90-1"><span class="toc-number">19.18.</span> <span class="toc-text">扩展题 8·哈希表、冲突与负载因子</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%A9%E5%B1%95%E9%A2%98-9%C2%B7%E5%9B%BE%E8%A1%A8%E7%A4%BA%E3%80%81%E9%81%8D%E5%8E%86%E4%B8%8E%E6%9C%80%E7%9F%AD%E8%B7%AF-1"><span class="toc-number">19.19.</span> <span class="toc-text">扩展题 9·图表示、遍历与最短路</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%A9%E5%B1%95%E9%A2%98-10%C2%B7%E6%8E%92%E5%BA%8F%E3%80%81%E9%80%89%E6%8B%A9%E4%B8%8E%E6%AF%94%E8%BE%83%E4%B8%8B%E7%95%8C-1"><span class="toc-number">19.20.</span> <span class="toc-text">扩展题 10·排序、选择与比较下界</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%BC%E5%90%88%E9%A1%B9%E7%9B%AE"><span class="toc-number">20.</span> <span class="toc-text">综合项目</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Reference"><span class="toc-number">21.</span> <span class="toc-text">Reference</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/332-marxism-basic-principles-course/" title="马克思主义基本原理讲义：范畴、论证与历史分析"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/marxism-basic-principles-course-cover.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="马克思主义基本原理讲义：范畴、论证与历史分析" loading='lazy'/></a><div class="content"><a class="title" href="/332-marxism-basic-principles-course/" title="马克思主义基本原理讲义：范畴、论证与历史分析">马克思主义基本原理讲义：范畴、论证与历史分析</a><time datetime="2026-12-02T23:28:23.000Z" title="更新于 2026-12-03 07:28:23">2026-12-03</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/333-modern-chinese-history-course/" title="中国近现代史纲要讲义：史料、结构与解释"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/modern-chinese-history-course-cover.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="中国近现代史纲要讲义：史料、结构与解释" loading='lazy'/></a><div class="content"><a class="title" href="/333-modern-chinese-history-course/" title="中国近现代史纲要讲义：史料、结构与解释">中国近现代史纲要讲义：史料、结构与解释</a><time datetime="2026-12-02T23:28:23.000Z" title="更新于 2026-12-03 07:28:23">2026-12-03</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/334-college-english-1-course/" title="大学英语 I 讲义：句法、篇章与学术写作"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/college-english-1-course-cover.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="大学英语 I 讲义：句法、篇章与学术写作" loading='lazy'/></a><div class="content"><a class="title" href="/334-college-english-1-course/" title="大学英语 I 讲义：句法、篇章与学术写作">大学英语 I 讲义：句法、篇章与学术写作</a><time datetime="2026-12-02T23:28:23.000Z" title="更新于 2026-12-03 07:28:23">2026-12-03</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/335-c-language-course/" title="C 语言讲义：类型、内存与程序验证"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/c-language-course-cover.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="C 语言讲义：类型、内存与程序验证" loading='lazy'/></a><div class="content"><a class="title" href="/335-c-language-course/" title="C 语言讲义：类型、内存与程序验证">C 语言讲义：类型、内存与程序验证</a><time datetime="2026-12-02T23:28:23.000Z" title="更新于 2026-12-03 07:28:23">2026-12-03</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/336-java-programming-course/" title="Java 程序设计讲义：类型系统、对象模型与 JVM 工程"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/java-programming-course-cover.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Java 程序设计讲义：类型系统、对象模型与 JVM 工程" loading='lazy'/></a><div class="content"><a class="title" href="/336-java-programming-course/" title="Java 程序设计讲义：类型系统、对象模型与 JVM 工程">Java 程序设计讲义：类型系统、对象模型与 JVM 工程</a><time datetime="2026-12-02T23:28:23.000Z" title="更新于 2026-12-03 07:28:23">2026-12-03</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/338-cpp-programming-course/" title="C++ 程序设计讲义：生命周期、STL 与泛型"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/cpp-programming-course-cover.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="C++ 程序设计讲义：生命周期、STL 与泛型" loading='lazy'/></a><div class="content"><a class="title" href="/338-cpp-programming-course/" title="C++ 程序设计讲义：生命周期、STL 与泛型">C++ 程序设计讲义：生命周期、STL 与泛型</a><time datetime="2026-12-02T23:28:23.000Z" title="更新于 2026-12-03 07:28:23">2026-12-03</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"></div><div class="footer_custom_text"><div class="coin-title"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" alt="Moe" style="height:1.3em" loading='lazy'/>&nbsp;萌ICP备<a href="https://icp.gov.moe/?keyword=20238869" target="_blank" rel="noopener noreferrer">20238869</a>号&nbsp;<i class="fa-fw fas fa-duotone fa-cat"></i>&nbsp;<a href="https://github.com/YuZhangWang" target="_blank" rel="noopener noreferrer">YuZhangWang</a>&nbsp;©2019-Present</div><div class="coin-title">Powered By&nbsp;<a href="https://hexo.io/zh-cn/index.html" target="_blank" rel="noopener noreferrer">Hexo</a>&nbsp;|&nbsp;Theme By&nbsp;<a href="https://github.com/jerryc127/hexo-theme-butterfly" target="_blank" rel="noopener noreferrer">Butterfly</a></div><div class="coin-title"><a href="https://www.cloudflare.com" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202509140110525.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures01@main/img/20210826081712.svg" alt="Cloudflare" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://www.jsdelivr.com" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" alt="Jsdelivr" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://blogwe.com/" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" alt="博客大全" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://vim-adventures.com/" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" alt="vim-adventures" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://qwerty.kaiyi.cool/" target="_blank" rel="nofollow noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" alt="qwerty-learner" style="height:1.3em" loading='lazy'/></a></div></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><div class="js-pjax"><script>(() => {
+  const changeScriptToMath = article => {
+    article.querySelectorAll('script[type^="math/tex"]').forEach(el => {
+      const display = /mode=display/.test(el.type)
+      const node = document.createElement(display ? 'div' : 'span')
+      node.textContent = display
+        ? `$$${el.textContent}$$`
+        : `$${el.textContent}$`
+      el.parentNode.replaceChild(node, el)
+    })
+  }
+
+  const loadMathjax = () => {
+    const article = document.getElementById('article-container')
+    if (!article || article.querySelector('.hbe-container')) return
+    changeScriptToMath(article)
+
+    if (!window.MathJax) {
+      window.MathJax = {
+        loader: {
+          load: [
+            // Four font extension packages (optional)
+            //- '[tex]/bbm',
+            //- '[tex]/bboldx',
+            //- '[tex]/dsfont',
+            '[tex]/mhchem'
+          ],
+          paths: {
+            'mathjax-newcm': '[mathjax]/../@mathjax/mathjax-newcm-font',
+
+            //- // Four font extension packages (optional)
+            //- 'mathjax-bbm-extension': '[mathjax]/../@mathjax/mathjax-bbm-font-extension',
+            //- 'mathjax-bboldx-extension': '[mathjax]/../@mathjax/mathjax-bboldx-font-extension',
+            //- 'mathjax-dsfont-extension': '[mathjax]/../@mathjax/mathjax-dsfont-font-extension',
+            'mathjax-mhchem-extension': '[mathjax]/../@mathjax/mathjax-mhchem-font-extension'
+          }
+        },
+        output: {
+          font: 'mathjax-newcm',
+        },
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          tags: 'none',
+          packages: {
+            '[+]': [
+              'mhchem'
+            ]
+          }
+        },
+        chtml: {
+          scale: 1.1
+        },
+        options: {
+          enableMenu: true,
+          menuOptions: {
+            settings: {
+              enrich: false  // Turn off Braille and voice narration text automatic generation
+            }
+          },
+        }
+      }
+
+      const script = document.createElement('script')
+      script.src = 'https://gcore.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.min.js'
+      script.id = 'MathJax-script'
+      script.async = true
+      document.head.appendChild(script)
+    } else {
+      MathJax.typesetClear()
+      MathJax.typesetPromise([ article ])
+    }
+  }
+
+  btf.addGlobalFn('encrypt', loadMathjax, 'mathjax')
+  if (window.pjax) loadMathjax()
+  else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadMathjax)
+  else loadMathjax()
+})()</script><script>(() => {
+  const parseViewBox = viewBox => {
+    if (!viewBox) return null
+    const parts = viewBox.trim().split(/[\s,]+/).map(n => Number(n))
+    if (parts.length !== 4 || parts.some(n => Number.isNaN(n))) return null
+    return parts
+  }
+
+  const getSvgViewBox = svg => {
+    const attr = parseViewBox(svg.getAttribute('viewBox'))
+    if (attr) return attr
+
+    // Fallback: use bbox to build a viewBox
+    try {
+      const bbox = svg.getBBox()
+      if (bbox && bbox.width && bbox.height) return [bbox.x, bbox.y, bbox.width, bbox.height]
+    } catch (e) {
+      // getBBox may fail on some edge cases; ignore
+    }
+
+    const w = Number(svg.getAttribute('width')) || 0
+    const h = Number(svg.getAttribute('height')) || 0
+    if (w > 0 && h > 0) return [0, 0, w, h]
+    return [0, 0, 100, 100]
+  }
+
+  const setSvgViewBox = (svg, vb) => {
+    svg.setAttribute('viewBox', `${vb[0]} ${vb[1]} ${vb[2]} ${vb[3]}`)
+  }
+
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
+
+  const openSvgInNewTab = ({ source, initViewBox }) => {
+    const getClonedSvg = () => {
+      if (typeof source === 'string') {
+        const template = document.createElement('template')
+        template.innerHTML = source.trim()
+        const svg = template.content.querySelector('svg')
+        return svg ? svg.cloneNode(true) : null
+      }
+      if (source && typeof source.cloneNode === 'function') {
+        return source.cloneNode(true)
+      }
+      return null
+    }
+
+    const clone = getClonedSvg()
+    if (!clone) return
+    if (initViewBox && initViewBox.length === 4) {
+      clone.setAttribute('viewBox', initViewBox.join(' '))
+    }
+    if (!clone.getAttribute('xmlns')) clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+    if (!clone.getAttribute('xmlns:xlink') && clone.innerHTML.includes('xlink:')) {
+      clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink')
+    }
+    // inject background to match current theme
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
+    const bg = getComputedStyle(document.body).backgroundColor || (isDark ? '#1e1e1e' : '#ffffff')
+    if (!clone.style.background) clone.style.background = bg
+
+    const serializer = new XMLSerializer()
+    const svgSource = serializer.serializeToString(clone)
+    const htmlSource = `<!doctype html><html><head><meta charset="utf-8" />
+      <style>
+        html, body { width: 100%; height: 100%; margin: 0; display: flex; align-items: center; justify-content: center; background: ${bg}; }
+        svg { max-width: 100%; max-height: 100%; height: auto; width: auto; }
+      </style>
+      </head><body>${svgSource}<\/body><\/html>`
+    const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    window.open(url, '_blank', 'noopener')
+
+    setTimeout(() => URL.revokeObjectURL(url), 5000)
+  }
+
+  const attachMermaidViewerButton = wrap => {
+    let btn = wrap.querySelector('.mermaid-open-btn')
+    if (!btn) {
+      btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'mermaid-open-btn'
+      wrap.appendChild(btn)
+    }
+
+    btn.innerHTML = '<i class="fa fa-search fa-fw" aria-hidden="true"></i>'
+
+    if (!btn.__mermaidViewerBound) {
+      btn.addEventListener('click', e => {
+        e.preventDefault()
+        e.stopPropagation()
+        const svg = wrap.__mermaidOriginalSvg || wrap.querySelector('svg')
+        if (!svg) return
+        const initViewBox = wrap.__mermaidInitViewBox
+        openSvgInNewTab({ source: svg, initViewBox })
+      })
+      btn.__mermaidViewerBound = true
+    }
+  }
+
+  // Zoom around a point (px, py) in the SVG viewport (in viewBox coordinates)
+  const zoomAtPoint = (vb, factor, px, py) => {
+    const w = vb[2] * factor
+    const h = vb[3] * factor
+    const nx = px - (px - vb[0]) * factor
+    const ny = py - (py - vb[1]) * factor
+    return [nx, ny, w, h]
+  }
+
+  const initMermaidGestures = wrap => {
+    // Clean up previous event listeners and pending frames
+    if (wrap.__mermaidAbortController) {
+      wrap.__mermaidAbortController.abort()
+      if (wrap.__mermaidRafId) cancelAnimationFrame(wrap.__mermaidRafId)
+    }
+    const ac = new AbortController()
+    wrap.__mermaidAbortController = ac
+    const svg = wrap.querySelector('svg')
+    if (!svg) return
+
+    // Ensure viewBox exists so gestures always work
+    const initVb = getSvgViewBox(svg)
+    wrap.__mermaidInitViewBox = initVb
+    wrap.__mermaidCurViewBox = initVb.slice()
+    setSvgViewBox(svg, initVb)
+    // Disable default gestures to prevent scroll chaining and pinch-zoom penetration in Chrome
+    svg.style.touchAction = 'none'
+
+    // Cache BoundingClientRect, throttled on scroll to reduce reflow
+    let cachedRect = svg.getBoundingClientRect()
+    let rectDirty = false
+    const markRectDirty = () => { rectDirty = true }
+    window.addEventListener('resize', markRectDirty, { signal: ac.signal })
+    window.addEventListener('scroll', markRectDirty, { signal: ac.signal, capture: true })
+    const getRect = () => {
+      if (rectDirty) {
+        cachedRect = svg.getBoundingClientRect()
+        rectDirty = false
+      }
+      return cachedRect
+    }
+
+    // Precompute clamp bounds from initial viewBox
+    const minW = initVb[2] * 0.1
+    const maxW = initVb[2] * 10
+    const minH = initVb[3] * 0.1
+    const maxH = initVb[3] * 10
+    const clampVb = vb => {
+      const out = vb.slice()
+      out[2] = clamp(out[2], minW, maxW)
+      out[3] = clamp(out[3], minH, maxH)
+      return out
+    }
+
+    // Throttle DOM updates using requestAnimationFrame
+    let pendingVb = null
+    let rafId = null
+    const applyVb = () => {
+      if (pendingVb) {
+        wrap.__mermaidCurViewBox = pendingVb
+        setSvgViewBox(svg, pendingVb)
+        pendingVb = null
+      }
+      rafId = null
+      wrap.__mermaidRafId = null
+    }
+    const setCurVb = vb => {
+      pendingVb = clampVb(vb)
+      if (!rafId) {
+        rafId = requestAnimationFrame(applyVb)
+        wrap.__mermaidRafId = rafId
+      }
+    }
+
+    const state = {
+      pointers: new Map(),
+      startVb: null,
+      startDist: 0,
+      lastPointerX: 0,
+      lastPointerY: 0
+    }
+
+    const onPointerDown = e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return
+      svg.setPointerCapture(e.pointerId)
+      const curVb = wrap.__mermaidCurViewBox
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (state.pointers.size === 1) {
+        state.startVb = curVb.slice()
+        state.lastPointerX = e.clientX
+        state.lastPointerY = e.clientY
+      } else if (state.pointers.size === 2) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        state.startDist = Math.hypot(dx, dy)
+        state.startVb = curVb.slice()
+      }
+    }
+
+    const onPointerMove = e => {
+      if (!state.pointers.has(e.pointerId)) return
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      const curVb = wrap.__mermaidCurViewBox
+      const rect = getRect()
+      if (state.pointers.size === 1 && state.startVb) {
+        const p = state.pointers.values().next().value
+        const dxClient = p.x - state.lastPointerX
+        const dyClient = p.y - state.lastPointerY
+        state.lastPointerX = p.x
+        state.lastPointerY = p.y
+        const dx = dxClient * (curVb[2] / rect.width)
+        const dy = dyClient * (curVb[3] / rect.height)
+        setCurVb([curVb[0] - dx, curVb[1] - dy, curVb[2], curVb[3]])
+        return
+      }
+      if (state.pointers.size === 2 && state.startVb && state.startDist > 0) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        const dist = Math.hypot(dx, dy)
+        if (!dist) return
+        const factor = state.startDist / dist
+        const cx = (pts[0].x + pts[1].x) / 2
+        const cy = (pts[0].y + pts[1].y) / 2
+        const px = curVb[0] + (cx - rect.left) * (curVb[2] / rect.width)
+        const py = curVb[1] + (cy - rect.top) * (curVb[3] / rect.height)
+        setCurVb(zoomAtPoint(state.startVb, factor, px, py))
+      }
+    }
+
+    const onPointerUpOrCancel = e => {
+      // Release PointerCapture to avoid event capture anomalies
+      if (svg.hasPointerCapture && svg.hasPointerCapture(e.pointerId)) {
+        svg.releasePointerCapture(e.pointerId)
+      }
+      state.pointers.delete(e.pointerId)
+      if (state.pointers.size === 0) {
+        state.startVb = null
+        state.startDist = 0
+      } else if (state.pointers.size === 1) {
+        const p = state.pointers.values().next().value
+        state.lastPointerX = p.x
+        state.lastPointerY = p.y
+      }
+    }
+
+    const onWheel = e => {
+      // Prevent event bubbling from triggering external scroll
+      e.preventDefault()
+      e.stopPropagation()
+      // Normalize deltaY across deltaMode (Chrome uses pixels, Safari uses lines)
+      let delta = e.deltaY
+      if (e.deltaMode === 1) delta *= 16
+      else if (e.deltaMode === 2) delta *= 400
+
+      // Continuous zoom factor: smoother than fixed 1.1/0.9 steps
+      const zoomFactor = Math.pow(1.001, delta)
+
+      const curVb = wrap.__mermaidCurViewBox
+      const rect = getRect()
+      const px = curVb[0] + (e.clientX - rect.left) * (curVb[2] / rect.width)
+      const py = curVb[1] + (e.clientY - rect.top) * (curVb[3] / rect.height)
+      setCurVb(zoomAtPoint(curVb, zoomFactor, px, py))
+    }
+
+    const onDblClick = () => {
+      const init = wrap.__mermaidInitViewBox
+      if (init) setCurVb(init)
+    }
+
+    svg.addEventListener('pointerdown', onPointerDown, { signal: ac.signal })
+    svg.addEventListener('pointermove', onPointerMove, { signal: ac.signal })
+    svg.addEventListener('pointerup', onPointerUpOrCancel, { signal: ac.signal })
+    svg.addEventListener('pointercancel', onPointerUpOrCancel, { signal: ac.signal })
+    svg.addEventListener('wheel', onWheel, { passive: false, signal: ac.signal })
+    svg.addEventListener('dblclick', onDblClick, { signal: ac.signal })
+  }
+
+  const runMermaid = ele => {
+    window.loadMermaid = true
+    const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default'
+    ele.forEach((item, index) => {
+      const mermaidSrc = item.firstElementChild
+      // Clean up event listeners and stale content before re-rendering
+      if (item.__mermaidAbortController) {
+        item.__mermaidAbortController.abort()
+      }
+      const oldSvg = item.querySelector('svg')
+      if (oldSvg) oldSvg.remove()
+      const oldError = item.querySelector('.mermaid-error')
+      if (oldError) oldError.remove()
+      let config = {}
+      try {
+        config = mermaidSrc.dataset.config ? JSON.parse(mermaidSrc.dataset.config) : {}
+      } catch (e) {
+        console.warn('[mermaid] failed to parse dataset.config:', e)
+      }
+      if (!config.theme) {
+        config.theme = theme
+      }
+      const mermaidThemeConfig = `%%{init: ${JSON.stringify(config)}}%%\n`
+      const mermaidID = `mermaid-${index}`
+      const mermaidDefinition = mermaidThemeConfig + mermaidSrc.textContent
+
+      const renderMermaid = svg => {
+        mermaidSrc.insertAdjacentHTML('afterend', svg)
+        const renderedSvg = item.querySelector('svg')
+        const renderedViewBox = renderedSvg && getSvgViewBox(renderedSvg)
+        if (renderedViewBox && renderedViewBox[2] / renderedViewBox[3] > 12) {
+          item.classList.add('mermaid-panorama')
+        }
+        if (true) initMermaidGestures(item)
+        item.__mermaidOriginalSvg = svg
+        if (true) attachMermaidViewerButton(item)
+      }
+
+      const handleError = err => {
+        console.error(`[mermaid] render failed for block #${index}:`, err)
+        const errorEl = document.createElement('div')
+        errorEl.className = 'mermaid-error'
+        errorEl.textContent = `Mermaid render error: ${err.message || err}`
+        mermaidSrc.insertAdjacentElement('afterend', errorEl)
+      }
+
+      try {
+        const renderFn = mermaid.render(mermaidID, mermaidDefinition)
+        // mermaid v9 and v10 compatibility
+        if (typeof renderFn === 'string') {
+          renderMermaid(renderFn)
+        } else {
+          renderFn.then(({ svg }) => renderMermaid(svg)).catch(handleError)
+        }
+      } catch (err) {
+        handleError(err)
+      }
+    })
+  }
+
+  const codeToMermaid = $article => {
+    const codeMermaidEle = $article.querySelectorAll('pre > code.mermaid')
+    if (codeMermaidEle.length === 0) return
+
+    codeMermaidEle.forEach(ele => {
+      const preEle = document.createElement('pre')
+      preEle.className = 'mermaid-src'
+      preEle.hidden = true
+      preEle.textContent = ele.textContent
+      const newEle = document.createElement('div')
+      newEle.className = 'mermaid-wrap'
+      newEle.appendChild(preEle)
+      ele.parentNode.replaceWith(newEle)
+    })
+  }
+
+  const loadMermaid = () => {
+    const $article = document.getElementById('article-container')
+    if (!$article) return
+
+    if (true) codeToMermaid($article)
+    const $mermaid = $article.querySelectorAll('.mermaid-wrap')
+    if ($mermaid.length === 0) return
+
+    const runMermaidFn = () => runMermaid($mermaid)
+    btf.addGlobalFn('themeChange', runMermaidFn, 'mermaid')
+    window.loadMermaid ? runMermaidFn() : btf.getScript('/js/mermaid.min.js').then(runMermaidFn)
+  }
+
+  btf.addGlobalFn('encrypt', loadMermaid, 'mermaid')
+  window.pjax ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid)
+})()</script><script>(() => {
+  const hasShuoshuoData = false
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo' && hasShuoshuoData
+  const option = {"data-mapping":"title","data-strict":1,"data-reactions-enabled":1,"data-emit-metadata":0,"data-input-position":"top","data-lang":"zh-CN"}
+
+  const getGiscusTheme = theme => theme === 'dark' ? 'dark' : 'light'
+
+  const createScriptElement = config => {
+    const ele = document.createElement('script')
+    Object.entries(config).forEach(([key, value]) => {
+      ele.setAttribute(key, value)
+    })
+    return ele
+  }
+
+  const loadGiscus = (el = document, key) => {
+    const mappingConfig = isShuoshuo
+      ? { 'data-mapping': 'specific', 'data-term': key }
+      : { 'data-mapping': (option && option['data-mapping']) || 'pathname' }
+
+    const giscusConfig = {
+      src: 'https://giscus.app/client.js',
+      'data-repo': 'YuZhangWang/YuZhangWang.github.io',
+      'data-repo-id': 'MDEwOlJlcG9zaXRvcnkzNDY4MTQyNjE=',
+      'data-category-id': 'DIC_kwDOFKv3Nc4CQ6NC',
+      'data-theme': getGiscusTheme(document.documentElement.getAttribute('data-theme')),
+      'data-reactions-enabled': '1',
+      crossorigin: 'anonymous',
+      async: true,
+      ...option,
+      ...mappingConfig
+    }
+
+    const scriptElement = createScriptElement(giscusConfig)
+
+    el.querySelector('#giscus-wrap').appendChild(scriptElement)
+
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyGiscus = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+  }
+
+  const changeGiscusTheme = theme => {
+    const iframe = document.querySelector('#giscus-wrap iframe')
+    if (iframe) {
+      const message = {
+        giscus: {
+          setConfig: {
+            theme: getGiscusTheme(theme)
+          }
+        }
+      }
+      iframe.contentWindow.postMessage(message, 'https://giscus.app')
+    }
+  }
+
+  btf.addGlobalFn('themeChange', changeGiscusTheme, 'giscus')
+
+  if (isShuoshuo) {
+    'Giscus' === 'Giscus'
+      ? window.shuoshuoComment = { loadComment: loadGiscus }
+      : window.loadOtherComment = loadGiscus
+    return
+  }
+
+  if ('Giscus' === 'Giscus' || !true) {
+    if (true) btf.loadComment(document.getElementById('giscus-wrap'), loadGiscus)
+    else loadGiscus()
+  } else {
+    window.loadOtherComment = loadGiscus
+  }
+})()</script></div><script defer src="/js/air-conditioner-cache-cleanup.js?v=20261201"></script><script defer="defer" id="ribbon" src="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/dist/canvas-ribbon.min.js" size="150" alpha="0.6" zIndex="-1" mobile="false" data-click="true"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js"></script></div></div><!-- hexo injector body_end start --> <script data-pjax>if(document.getElementById('recent-posts') && (location.pathname ==='/'|| '/' ==='all')){
+    var parent = document.getElementById('recent-posts');
+    var child = '<div class="recent-post-item" style="width:100%;height: auto"><div id="catalog_magnet"><div class="magnet_item"><a class="magnet_link" href="https://yuzhang.wang/categories/学术研究/"><div class="magnet_link_context" style=""><span style="font-weight:500;flex:1">🎓 Academic Research (43)</span><span style="padding:0px 4px;border-radius: 8px;"><i class="fas fa-arrow-circle-right"></i></span></div></a></div><div class="magnet_item"><a class="magnet_link" href="https://yuzhang.wang/categories/项目展示/"><div class="magnet_link_context" style=""><span style="font-weight:500;flex:1">💾 Project Showcase (16)</span><span style="padding:0px 4px;border-radius: 8px;"><i class="fas fa-arrow-circle-right"></i></span></div></a></div><div class="magnet_item"><a class="magnet_link" href="https://yuzhang.wang/categories/技能学习记录/"><div class="magnet_link_context" style=""><span style="font-weight:500;flex:1">🔨 Skills Learning (50)</span><span style="padding:0px 4px;border-radius: 8px;"><i class="fas fa-arrow-circle-right"></i></span></div></a></div><div class="magnet_item"><a class="magnet_link" href="https://yuzhang.wang/categories/生活感悟/"><div class="magnet_link_context" style=""><span style="font-weight:500;flex:1">♥️ Life Insights (25)</span><span style="padding:0px 4px;border-radius: 8px;"><i class="fas fa-arrow-circle-right"></i></span></div></a></div><a class="magnet_link_more"  href="https://yuzhang.wang/categories" style="flex:1;text-align: center;margin-bottom: 10px;">查看更多...</a></div></div>';
+    console.log('已挂载magnet')
+    parent.insertAdjacentHTML("afterbegin",child)}
+     </script><style>#catalog_magnet{flex-wrap: wrap;display: flex;width:100%;justify-content:space-between;padding: 10px 10px 0 10px;align-content: flex-start;}.magnet_item{flex-basis: calc(50% - 5px);background: #f2f2f2;margin-bottom: 10px;border-radius: 8px;transition: all 0.2s ease-in-out;}.magnet_item:hover{background: rgb(127, 199, 244)}.magnet_link_more{color:#555}.magnet_link{color:black}.magnet_link:hover{color:white}@media screen and (max-width: 600px) {.magnet_item {flex-basis: 100%;}}.magnet_link_context{display:flex;padding: 10px;font-size:16px;transition: all 0.2s ease-in-out;}.magnet_link_context:hover{padding: 10px 20px;}</style>
+    <style></style><script data-pjax>function history_calendar_injector_config(){
+                var parent_div_git = document.getElementsByClassName('sticky_layout')[0];
+                var item_html = '<div class="card-widget card-history"><div class="card-content"><div class="item-headline"><i class="fas fa-clock fa-spin"></i><span>历史上的今天</span></div><div id="history-baidu" style="min-height:180px;height:180px;overflow:hidden"><div class="history_swiper-container" id="history-container" style="width: 100%;height:180px"><div class="swiper-wrapper" id="history_container_wrapper" style="height:100%"></div></div></div></div>';
+                console.log('已挂载history_calendar')
+                // parent_div_git.innerHTML=item_html+parent_div_git.innerHTML // 无报错，但不影响使用(支持pjax跳转)
+                parent_div_git.insertAdjacentHTML("afterbegin",item_html) // 有报错，但不影响使用(支持pjax跳转)
+            }if( document.getElementsByClassName('sticky_layout')[0] && (location.pathname ==='/'|| '/' ==='all')){
+
+            history_calendar_injector_config()
+        } </script><script data-pjax  src="/js/swiper-bundle.min.js"></script><script data-pjax src="/js/history-calendar.js"></script><!-- hexo injector body_end end --><script src="/live2dw/lib/L2Dwidget.min.js"></script>
+<script data-butterfly-live2d>L2Dwidget.init({"model":{"jsonPath":"/live2dw/assets/wanko.model.json"},"display":{"position":"left","width":150,"height":300},"mobile":{"show":false},"log":false,"pluginJsPath":"lib/","pluginModelPath":"assets/","pluginRootPath":"live2dw/","tagMode":false});</script>
+</body></html>

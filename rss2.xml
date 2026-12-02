@@ -6,7 +6,7 @@
     <description>PLUSULTRA!</description>
     <language>zh-CN</language>
     <copyright>All rights reserved 2026, YuZhangWang</copyright>
-    <lastBuildDate>Wed, 02 Dec 2026 22:46:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 02 Dec 2026 23:28:23 GMT</lastBuildDate>
     <generator>Hexo</generator>
     <image>
       <url>https://yuzhang.wang/icon.png</url>
@@ -15,69 +15,172 @@
     </image>
     <atom:link href="https://yuzhang.wang/rss2.xml" rel="self" type="application/rss+xml"/>
     <item>
-      <title>中国近现代史纲要：从史料到历史解释</title>
-      <link>https://yuzhang.wang/333-modern-chinese-history-course/</link>
-      <description>
-        <![CDATA[<blockquote>
-<p>材料说明：原始材料是 64 页手写页码索引、教材划线和选择题截图，问题意识集中在近代中国两大历史任务、资本—帝国主义侵略、革命道路、抗日战争与社会主义改造。本文按照“背景—事件—结构变化—史料争点”的顺序重建课程。]]>
-      </description>
-      <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
-      <category domain="https://yuzhang.wang/tags/%E4%B8%AD%E5%9B%BD%E8%BF%91%E7%8E%B0%E4%BB%A3%E5%8F%B2/">中国近现代史</category>
-      <category domain="https://yuzhang.wang/tags/%E5%8E%86%E5%8F%B2%E5%AD%A6/">历史学</category>
-      <pubDate>Wed, 02 Dec 2026 22:46:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>马克思主义基本原理：概念、论证与批判性阅读</title>
+      <title>马克思主义基本原理讲义：范畴、论证与历史分析</title>
       <link>https://yuzhang.wang/332-marxism-basic-principles-course/</link>
       <description>
         <![CDATA[<blockquote>
-<p>材料说明：原始材料是 177 页手写标注、教材摘录与练习截图，涉及物质与意识、实践、辩证法、认识论、唯物史观、商品、剩余价值、资本积累和科学社会主义。本文不把笔记当作不可质疑的结论，而是先重建论证，再给出可检验边界。]]>
+<p>课程材料：原始材料是 177]]>
       </description>
       <author>YuZhangWang</author>
       <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
       <category domain="https://yuzhang.wang/tags/%E9%A9%AC%E5%85%8B%E6%80%9D%E4%B8%BB%E4%B9%89/">马克思主义</category>
       <category domain="https://yuzhang.wang/tags/%E5%93%B2%E5%AD%A6/">哲学</category>
-      <pubDate>Wed, 02 Dec 2026 22:46:00 GMT</pubDate>
+      <pubDate>Wed, 02 Dec 2026 23:28:23 GMT</pubDate>
     </item>
     <item>
-      <title>C 语言程序设计：从类型、指针到可测试程序</title>
-      <link>https://yuzhang.wang/335-c-language-course/</link>
+      <title>中国近现代史纲要讲义：史料、结构与解释</title>
+      <link>https://yuzhang.wang/333-modern-chinese-history-course/</link>
       <description>
         <![CDATA[<blockquote>
-<p>材料说明：原始材料是 198 页手写复习笔记，涉及结构体、指针、数组、函数、控制流、宏、文件与常见表达。另有 178 张代码截图已在既有 C&#x2F;C++ 作业文章中覆盖，因此本文只保留能支撑系统学习的知识主线与最小可运行示例。]]>
-      </description>
-      <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</category>
-      <category domain="https://yuzhang.wang/tags/C%E8%AF%AD%E8%A8%80/">C语言</category>
-      <category domain="https://yuzhang.wang/tags/%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1/">程序设计</category>
-      <pubDate>Wed, 02 Dec 2026 22:46:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>高等数学 I：从极限到旋转体的系统课程</title>
-      <link>https://yuzhang.wang/331-college-calculus-1-course/</link>
-      <description>
-        <![CDATA[<blockquote>
-<p>材料说明：原始材料是 191 页手写复习笔记，覆盖函数、极限、导数、微分、中值定理、曲线性态、不定积分、定积分与旋转体体积。本文按知识依赖重新排序，并把草稿中的零散公式重构成可逐步学习的课程。]]>
+<p>课程材料：原始材料是 64]]>
       </description>
       <author>YuZhangWang</author>
       <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
-      <category domain="https://yuzhang.wang/tags/%E9%AB%98%E7%AD%89%E6%95%B0%E5%AD%A6/">高等数学</category>
-      <category domain="https://yuzhang.wang/tags/%E5%BE%AE%E7%A7%AF%E5%88%86/">微积分</category>
-      <pubDate>Wed, 02 Dec 2026 22:46:00 GMT</pubDate>
+      <category domain="https://yuzhang.wang/tags/%E4%B8%AD%E5%9B%BD%E8%BF%91%E7%8E%B0%E4%BB%A3%E5%8F%B2/">中国近现代史</category>
+      <category domain="https://yuzhang.wang/tags/%E5%8E%86%E5%8F%B2%E5%AD%A6/">历史学</category>
+      <pubDate>Wed, 02 Dec 2026 23:28:23 GMT</pubDate>
     </item>
     <item>
-      <title>大学英语 I：从句子能力到学术表达</title>
+      <title>大学英语 I 讲义：句法、篇章与学术写作</title>
       <link>https://yuzhang.wang/334-college-english-1-course/</link>
       <description>
         <![CDATA[<blockquote>
-<p>材料说明：原始材料是 231 页手写词汇、句型、翻译与作文模板，包含看图作文、观点对比、原因分析和书信表达。本文把模板升级成可迁移的句子—段落—篇章系统，并保留词汇和考试语境。]]>
+<p>课程材料：原始材料是 231 页手写词汇、句型、翻译与作文模板，包含看图作文、观点对比、原因分析和书信表达。本文把模板升级成可迁移的句子—段落—篇章系统，并保留词汇和考试语境。</p>
+</blockquote>
+<h2]]>
       </description>
       <author>YuZhangWang</author>
       <category domain="https://yuzhang.wang/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</category>
       <category domain="https://yuzhang.wang/tags/%E5%A4%A7%E5%AD%A6%E8%8B%B1%E8%AF%AD/">大学英语</category>
       <category domain="https://yuzhang.wang/tags/%E5%86%99%E4%BD%9C%E6%96%B9%E6%B3%95/">写作方法</category>
-      <pubDate>Wed, 02 Dec 2026 22:46:00 GMT</pubDate>
+      <pubDate>Wed, 02 Dec 2026 23:28:23 GMT</pubDate>
+    </item>
+    <item>
+      <title>C 语言讲义：类型、内存与程序验证</title>
+      <link>https://yuzhang.wang/335-c-language-course/</link>
+      <description>
+        <![CDATA[<blockquote>
+<p>课程材料：原始材料是 198 页手写复习笔记，涉及结构体、指针、数组、函数、控制流、宏、文件与常见表达。另有 178 张代码截图已在既有 C&#x2F;C++]]>
+      </description>
+      <author>YuZhangWang</author>
+      <category domain="https://yuzhang.wang/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</category>
+      <category domain="https://yuzhang.wang/tags/C%E8%AF%AD%E8%A8%80/">C语言</category>
+      <category domain="https://yuzhang.wang/tags/%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1/">程序设计</category>
+      <pubDate>Wed, 02 Dec 2026 23:28:23 GMT</pubDate>
+    </item>
+    <item>
+      <title>Java 程序设计讲义：类型系统、对象模型与 JVM 工程</title>
+      <link>https://yuzhang.wang/336-java-programming-course/</link>
+      <description>
+        <![CDATA[<blockquote>
+<p>课程材料：原始材料是 56 张 Java 作业与运行截图。本文不逐张复述截图，而按 Java SE 的正式知识顺序重建课程：编译执行模型、类型、控制流、对象语义、泛型集合、异常、文件与测试。</p>
+</blockquote>
+<h2]]>
+      </description>
+      <author>YuZhangWang</author>
+      <category domain="https://yuzhang.wang/categories/Java%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">Java学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/Java/">Java</category>
+      <category domain="https://yuzhang.wang/tags/%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1/">程序设计</category>
+      <pubDate>Wed, 02 Dec 2026 23:28:23 GMT</pubDate>
+    </item>
+    <item>
+      <title>C++ 程序设计讲义：生命周期、STL 与泛型</title>
+      <link>https://yuzhang.wang/338-cpp-programming-course/</link>
+      <description>
+        <![CDATA[<blockquote>
+<p>课程材料：原始材料是 101 张 C++ 作业截图与若干数据结构代码。课程从编译链接、值类别和引用开始，推进到 RAII、复制移动、STL、泛型、错误处理与工程验证。</p>
+</blockquote>
+<h2 id="课程范围与符号约定"><a]]>
+      </description>
+      <author>YuZhangWang</author>
+      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <category domain="https://yuzhang.wang/tags/%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1/">程序设计</category>
+      <pubDate>Wed, 02 Dec 2026 23:28:23 GMT</pubDate>
+    </item>
+    <item>
+      <title>Python 程序设计讲义：对象模型、数据抽象与工程化</title>
+      <link>https://yuzhang.wang/337-python-programming-course/</link>
+      <description>
+        <![CDATA[<blockquote>
+<p>课程材料：原始材料是 33 个 Python 脚本与运行截图。课程按 CPython 对象模型、函数与作用域、容器、迭代协议、类与协议、异常、测试和数据处理重建，而不停留于语法示例。</p>
+</blockquote>
+<h2]]>
+      </description>
+      <author>YuZhangWang</author>
+      <category domain="https://yuzhang.wang/categories/Python%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">Python学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/Python/">Python</category>
+      <category domain="https://yuzhang.wang/tags/%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1/">程序设计</category>
+      <pubDate>Wed, 02 Dec 2026 23:28:23 GMT</pubDate>
+    </item>
+    <item>
+      <title>前端工程讲义：语义结构、布局系统与浏览器运行</title>
+      <link>https://yuzhang.wang/339-frontend-engineering-course/</link>
+      <description>
+        <![CDATA[<blockquote>
+<p>课程材料：原始材料是 54 个 HTML&#x2F;CSS&#x2F;JavaScript 页面作业。课程按语义 HTML、层叠与盒模型、Flex&#x2F;Grid、响应式、DOM]]>
+      </description>
+      <author>YuZhangWang</author>
+      <category domain="https://yuzhang.wang/categories/%E5%89%8D%E7%AB%AF%E4%B8%89%E5%89%91%E5%AE%A2%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">前端三剑客学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/%E5%89%8D%E7%AB%AF/">前端</category>
+      <category domain="https://yuzhang.wang/tags/Web%E5%B7%A5%E7%A8%8B/">Web工程</category>
+      <pubDate>Wed, 02 Dec 2026 23:28:23 GMT</pubDate>
+    </item>
+    <item>
+      <title>离散数学讲义：逻辑、结构、图论与代数</title>
+      <link>https://yuzhang.wang/340-discrete-mathematics-course/</link>
+      <description>
+        <![CDATA[<blockquote>
+<p>课程材料：原始材料是 172]]>
+      </description>
+      <author>YuZhangWang</author>
+      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
+      <category domain="https://yuzhang.wang/tags/%E7%A6%BB%E6%95%A3%E6%95%B0%E5%AD%A6/">离散数学</category>
+      <category domain="https://yuzhang.wang/tags/%E6%95%B0%E5%AD%A6%E8%AF%81%E6%98%8E/">数学证明</category>
+      <pubDate>Wed, 02 Dec 2026 23:28:23 GMT</pubDate>
+    </item>
+    <item>
+      <title>数据结构讲义：抽象类型、算法不变量与复杂度</title>
+      <link>https://yuzhang.wang/341-data-structures-course/</link>
+      <description>
+        <![CDATA[<blockquote>
+<p>课程材料：原始材料是 101 张数据结构代码截图，包含顺序表、链表、栈、队列、树、图和基础排序。课程重写为抽象数据类型、表示不变量、操作、复杂度与验证五部分。</p>
+</blockquote>
+<h2 id="课程范围与符号约定"><a]]>
+      </description>
+      <author>YuZhangWang</author>
+      <category domain="https://yuzhang.wang/categories/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">数据结构学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/">数据结构</category>
+      <category domain="https://yuzhang.wang/tags/%E7%AE%97%E6%B3%95%E5%88%86%E6%9E%90/">算法分析</category>
+      <pubDate>Wed, 02 Dec 2026 23:28:23 GMT</pubDate>
+    </item>
+    <item>
+      <title>高等数学 I 讲义：极限、微分与积分</title>
+      <link>https://yuzhang.wang/331-college-calculus-1-course/</link>
+      <description>
+        <![CDATA[<blockquote>
+<p>课程材料：原始材料是 191 页手写复习笔记，覆盖函数、极限、导数、微分、中值定理、曲线性态、不定积分、定积分与旋转体体积。本文按知识依赖重新排序，并把草稿中的零散公式重构成可逐步学习的课程。</p>
+</blockquote>
+<h2]]>
+      </description>
+      <author>YuZhangWang</author>
+      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
+      <category domain="https://yuzhang.wang/tags/%E9%AB%98%E7%AD%89%E6%95%B0%E5%AD%A6/">高等数学</category>
+      <category domain="https://yuzhang.wang/tags/%E5%BE%AE%E7%A7%AF%E5%88%86/">微积分</category>
+      <pubDate>Wed, 02 Dec 2026 23:28:22 GMT</pubDate>
+    </item>
+    <item>
+      <title>Adjacency Table：图结构——从原始作业到可复现工程</title>
+      <link>https://yuzhang.wang/171-cpp-adjacency-table/</link>
+      <description>
+        <![CDATA[<blockquote>
+<p>本文讨论的是 YuZhangWang]]>
+      </description>
+      <author>YuZhangWang</author>
+      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <category domain="https://yuzhang.wang/tags/%E5%9B%BE%E7%BB%93%E6%9E%84/">图结构</category>
+      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
       <title>All Primes In N：基础数论与数值计算——从原始作业到可复现工程</title>
@@ -93,8 +196,8 @@
       <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
-      <title>一百到二百之间的素数——从原始作业到可复现工程</title>
-      <link>https://yuzhang.wang/172-cpp-all-primes-between100-and200/</link>
+      <title>Approximate Pi：基础数论与数值计算——从原始作业到可复现工程</title>
+      <link>https://yuzhang.wang/174-cpp-approximate-pi/</link>
       <description>
         <![CDATA[<blockquote>
 <p>本文讨论的是 YuZhangWang]]>
@@ -103,19 +206,6 @@
       <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
       <category domain="https://yuzhang.wang/tags/C/">C++</category>
       <category domain="https://yuzhang.wang/tags/%E5%9F%BA%E7%A1%80%E6%95%B0%E8%AE%BA%E4%B8%8E%E6%95%B0%E5%80%BC%E8%AE%A1%E7%AE%97/">基础数论与数值计算</category>
-      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>Adjacency Table：图结构——从原始作业到可复现工程</title>
-      <link>https://yuzhang.wang/171-cpp-adjacency-table/</link>
-      <description>
-        <![CDATA[<blockquote>
-<p>本文讨论的是 YuZhangWang]]>
-      </description>
-      <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
-      <category domain="https://yuzhang.wang/tags/C/">C++</category>
-      <category domain="https://yuzhang.wang/tags/%E5%9B%BE%E7%BB%93%E6%9E%84/">图结构</category>
       <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
@@ -132,8 +222,8 @@
       <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
-      <title>Approximate Pi：基础数论与数值计算——从原始作业到可复现工程</title>
-      <link>https://yuzhang.wang/174-cpp-approximate-pi/</link>
+      <title>一百到二百之间的素数——从原始作业到可复现工程</title>
+      <link>https://yuzhang.wang/172-cpp-all-primes-between100-and200/</link>
       <description>
         <![CDATA[<blockquote>
 <p>本文讨论的是 YuZhangWang]]>
@@ -155,6 +245,19 @@
       <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
       <category domain="https://yuzhang.wang/tags/C/">C++</category>
       <category domain="https://yuzhang.wang/tags/%E9%93%B6%E8%A1%8C%E5%AE%B6%E7%AE%97%E6%B3%95/">银行家算法</category>
+      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Binary Tree Final Algorithm Problem：树结构——从原始作业到可复现工程</title>
+      <link>https://yuzhang.wang/178-cpp-binary-tree-final-algorithm-problem/</link>
+      <description>
+        <![CDATA[<blockquote>
+<p>本文讨论的是 YuZhangWang]]>
+      </description>
+      <author>YuZhangWang</author>
+      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <category domain="https://yuzhang.wang/tags/%E6%A0%91%E7%BB%93%E6%9E%84/">树结构</category>
       <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
@@ -181,97 +284,6 @@
       <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
       <category domain="https://yuzhang.wang/tags/C/">C++</category>
       <category domain="https://yuzhang.wang/tags/%E6%8B%AC%E5%8F%B7%E5%8C%B9%E9%85%8D/">括号匹配</category>
-      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>冒泡排序——从原始作业到可复现工程</title>
-      <link>https://yuzhang.wang/181-cpp-bubble-sorting/</link>
-      <description>
-        <![CDATA[<blockquote>
-<p>本文讨论的是 YuZhangWang]]>
-      </description>
-      <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
-      <category domain="https://yuzhang.wang/tags/C/">C++</category>
-      <category domain="https://yuzhang.wang/tags/%E6%8E%92%E5%BA%8F%E7%AE%97%E6%B3%95/">排序算法</category>
-      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>Binary Tree Final Algorithm Problem：树结构——从原始作业到可复现工程</title>
-      <link>https://yuzhang.wang/178-cpp-binary-tree-final-algorithm-problem/</link>
-      <description>
-        <![CDATA[<blockquote>
-<p>本文讨论的是 YuZhangWang]]>
-      </description>
-      <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
-      <category domain="https://yuzhang.wang/tags/C/">C++</category>
-      <category domain="https://yuzhang.wang/tags/%E6%A0%91%E7%BB%93%E6%9E%84/">树结构</category>
-      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>校园导航系统——从原始作业到可复现工程</title>
-      <link>https://yuzhang.wang/182-cpp-campus-navigation-system/</link>
-      <description>
-        <![CDATA[<blockquote>
-<p>本文讨论的是 YuZhangWang]]>
-      </description>
-      <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
-      <category domain="https://yuzhang.wang/tags/C/">C++</category>
-      <category domain="https://yuzhang.wang/tags/%E5%9B%BE%E7%BB%93%E6%9E%84/">图结构</category>
-      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>Binary Tree On Board：树结构——从原始作业到可复现工程</title>
-      <link>https://yuzhang.wang/179-cpp-binary-tree-on-board/</link>
-      <description>
-        <![CDATA[<blockquote>
-<p>本文讨论的是 YuZhangWang]]>
-      </description>
-      <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
-      <category domain="https://yuzhang.wang/tags/C/">C++</category>
-      <category domain="https://yuzhang.wang/tags/%E6%A0%91%E7%BB%93%E6%9E%84/">树结构</category>
-      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>Copy Mth From Mth To New Character：字符串处理——从原始作业到可复现工程</title>
-      <link>https://yuzhang.wang/185-cpp-copy-mth-from-mth-to-new-character/</link>
-      <description>
-        <![CDATA[<blockquote>
-<p>本文讨论的是 YuZhangWang]]>
-      </description>
-      <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
-      <category domain="https://yuzhang.wang/tags/C/">C++</category>
-      <category domain="https://yuzhang.wang/tags/%E5%AD%97%E7%AC%A6%E4%B8%B2%E5%A4%84%E7%90%86/">字符串处理</category>
-      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>Circular Linked List：线性数据结构——从原始作业到可复现工程</title>
-      <link>https://yuzhang.wang/183-cpp-circular-linked-list/</link>
-      <description>
-        <![CDATA[<blockquote>
-<p>本文讨论的是 YuZhangWang]]>
-      </description>
-      <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
-      <category domain="https://yuzhang.wang/tags/C/">C++</category>
-      <category domain="https://yuzhang.wang/tags/%E7%BA%BF%E6%80%A7%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/">线性数据结构</category>
-      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>水仙花数——从原始作业到可复现工程</title>
-      <link>https://yuzhang.wang/188-cpp-daffodil-number/</link>
-      <description>
-        <![CDATA[<blockquote>
-<p>本文讨论的是 YuZhangWang]]>
-      </description>
-      <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
-      <category domain="https://yuzhang.wang/tags/C/">C++</category>
-      <category domain="https://yuzhang.wang/tags/%E5%9F%BA%E7%A1%80%E6%95%B0%E8%AE%BA%E4%B8%8E%E6%95%B0%E5%80%BC%E8%AE%A1%E7%AE%97/">基础数论与数值计算</category>
       <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
   </channel>

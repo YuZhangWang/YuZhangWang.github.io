@@ -6062,6 +6062,18 @@ pre > code.mermaid {
 .katex.katex-show {
   display: inline;
 }
+.katex-display,
+mjx-container,
+#article-container :is(p,
+li):has(mjx-container:not([display])) {
+  scrollbar-width: none;
+}
+.katex-display::-webkit-scrollbar,
+mjx-container::-webkit-scrollbar,
+#article-container :is(p::-webkit-scrollbar,
+li):has(mjx-container:not([display]))::-webkit-scrollbar {
+  display: none;
+}
 mjx-container {
   overflow-x: auto;
   overflow-y: hidden;
