@@ -650,6 +650,50 @@ html {
   font-weight: 500;
 }
 
+.page.type-project .project-category-index {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin: 30px 52px 0;
+  overflow: hidden;
+  border: 1px solid var(--project-line);
+  background: var(--project-line);
+}
+
+.page.type-project .project-category-index a {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 13px 15px;
+  background: var(--project-hover);
+  color: var(--project-paper);
+  text-decoration: none;
+  transition: color 0.25s ease, background 0.25s ease;
+}
+
+.page.type-project .project-category-index a:hover,
+.page.type-project .project-category-index a:focus-visible {
+  background: var(--project-surface);
+  color: var(--project-accent-soft);
+}
+
+.page.type-project .project-category-index span,
+.page.type-project .project-category-index em {
+  color: var(--project-muted);
+  font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  font-size: 10px;
+  font-style: normal;
+  letter-spacing: 0.06em;
+}
+
+.page.type-project .project-category-index strong {
+  font-family: Georgia, "Noto Serif SC", "Source Han Serif SC", "Songti SC", serif;
+  font-size: 15px;
+  font-weight: 500;
+}
+
 .page.type-project .project-section {
   position: relative;
   padding-top: 82px;
@@ -1007,6 +1051,10 @@ html {
   .page.type-project .project-visual {
     min-height: 280px;
   }
+
+  .page.type-project .project-category-index {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 720px) {
@@ -1020,6 +1068,11 @@ html {
 
   .page.type-project .project-hero::before {
     background-size: 56px 56px;
+  }
+
+  .page.type-project .project-category-index {
+    grid-template-columns: minmax(0, 1fr);
+    margin-inline: 24px;
   }
 
   .page.type-project .project-hero h1 {

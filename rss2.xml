@@ -6,7 +6,7 @@
     <description>PLUSULTRA!</description>
     <language>zh-CN</language>
     <copyright>All rights reserved 2026, YuZhangWang</copyright>
-    <lastBuildDate>Tue, 01 Dec 2026 03:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 02 Dec 2026 20:30:00 GMT</lastBuildDate>
     <generator>Hexo</generator>
     <image>
       <url>https://yuzhang.wang/icon.png</url>
@@ -15,279 +15,264 @@
     </image>
     <atom:link href="https://yuzhang.wang/rss2.xml" rel="self" type="application/rss+xml"/>
     <item>
-      <title>假如我有三百万：纳指现金流与英伟达二十七倍推演</title>
-      <link>https://yuzhang.wang/170-nasdaq-nvda-model/</link>
+      <title>一百到二百之间的素数——从原始作业到可复现工程</title>
+      <link>https://yuzhang.wang/172-cpp-all-primes-between100-and200/</link>
       <description>
         <![CDATA[<blockquote>
-<p>本文是一篇假设性推演，不是我的账户记录，也不是对任何真实收益的证明。黄仁勋离任与复职、QQQ 和 NVDA]]>
+<p>本文讨论的是 YuZhangWang]]>
       </description>
       <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
-      <category domain="https://yuzhang.wang/tags/%E6%8A%95%E8%B5%84%E6%8E%A8%E6%BC%94/">投资推演</category>
-      <category domain="https://yuzhang.wang/tags/%E9%A3%8E%E9%99%A9%E5%88%86%E6%9E%90/">风险分析</category>
-      <pubDate>Tue, 01 Dec 2026 03:00:00 GMT</pubDate>
+      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <category domain="https://yuzhang.wang/tags/%E5%9F%BA%E7%A1%80%E6%95%B0%E8%AE%BA%E4%B8%8E%E6%95%B0%E5%80%BC%E8%AE%A1%E7%AE%97/">基础数论与数值计算</category>
+      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
-      <title>一个总想把一切理顺的人</title>
-      <link>https://yuzhang.wang/169-need-for-order/</link>
+      <title>Adjacency Table：图结构——从原始作业到可复现工程</title>
+      <link>https://yuzhang.wang/171-cpp-adjacency-table/</link>
       <description>
         <![CDATA[<blockquote>
-<p>这是一篇自我观察，不是心理诊断，也不试图用某一种经历解释全部人格。文中只保留能够说明性格的低风险生活细节，不披露学生、家长、同事、家庭成员、亲密关系或任何可识别个人的信息。我写下这些，不是为了证明自己经历过什么，而是为了承认自己如何理解秩序、控制、]]>
+<p>本文讨论的是 YuZhangWang]]>
       </description>
       <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E7%94%9F%E6%B4%BB%E6%84%9F%E6%82%9F/">生活感悟</category>
-      <category domain="https://yuzhang.wang/tags/%E8%87%AA%E6%88%91%E8%AE%A4%E7%9F%A5/">自我认知</category>
-      <category domain="https://yuzhang.wang/tags/%E8%87%AA%E7%99%BD/">自白</category>
-      <pubDate>Thu, 26 Nov 2026 15:52:00 GMT</pubDate>
+      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <category domain="https://yuzhang.wang/tags/%E5%9B%BE%E7%BB%93%E6%9E%84/">图结构</category>
+      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
-      <title>把重复交给系统，把判断留给自己</title>
-      <link>https://yuzhang.wang/168-systems-and-judgment/</link>
+      <title>All Primes In N：基础数论与数值计算——从原始作业到可复现工程</title>
+      <link>https://yuzhang.wang/173-cpp-all-primes-in-n/</link>
       <description>
         <![CDATA[<blockquote>
-<p>这是一篇关于近期工作方式的阶段记录，不是效率工具广告，也不是对任何职业、机构或群体的普遍判断。文中不会出现学生、家长、同事及其他可识别个人的信息；部分数字只用于说明工作量结构，不代表长期稳定的收入或绩效承诺。工具可以参与整理与生成，但事实核对、教学]]>
+<p>本文讨论的是 YuZhangWang]]>
       </description>
       <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E7%94%9F%E6%B4%BB%E6%84%9F%E6%82%9F/">生活感悟</category>
-      <category domain="https://yuzhang.wang/tags/%E5%B7%A5%E4%BD%9C%E6%96%B9%E6%B3%95/">工作方法</category>
-      <category domain="https://yuzhang.wang/tags/%E9%98%B6%E6%AE%B5%E5%A4%8D%E7%9B%98/">阶段复盘</category>
-      <pubDate>Thu, 26 Nov 2026 15:45:00 GMT</pubDate>
+      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <category domain="https://yuzhang.wang/tags/%E5%9F%BA%E7%A1%80%E6%95%B0%E8%AE%BA%E4%B8%8E%E6%95%B0%E5%80%BC%E8%AE%A1%E7%AE%97/">基础数论与数值计算</category>
+      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
-      <title>阿斯伯格之后：自闭症谱系与被误读的“高功能”</title>
-      <link>https://yuzhang.wang/167-asperger-autism-spectrum/</link>
+      <title>Approximate Pi：基础数论与数值计算——从原始作业到可复现工程</title>
+      <link>https://yuzhang.wang/174-cpp-approximate-pi/</link>
       <description>
         <![CDATA[<blockquote>
-<p>本文讨论诊断史、术语、支持需求与公共叙事，不提供远程诊断，也不能替代面对面的专业评估。自闭症谱系障碍的正式名称、社群称呼和个人身份选择并不完全等同；有人习惯称“自闭症者”，有人更喜欢“自闭症谱系人士”或“孤独症者”。本文使用多种称呼时会尽量尊重语境]]>
+<p>本文讨论的是 YuZhangWang]]>
       </description>
       <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
-      <category domain="https://yuzhang.wang/tags/%E8%87%AA%E9%97%AD%E7%97%87/">自闭症</category>
-      <category domain="https://yuzhang.wang/tags/%E7%A5%9E%E7%BB%8F%E5%A4%9A%E6%A0%B7%E6%80%A7/">神经多样性</category>
-      <pubDate>Mon, 23 Nov 2026 08:30:00 GMT</pubDate>
+      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <category domain="https://yuzhang.wang/tags/%E5%9F%BA%E7%A1%80%E6%95%B0%E8%AE%BA%E4%B8%8E%E6%95%B0%E5%80%BC%E8%AE%A1%E7%AE%97/">基础数论与数值计算</category>
+      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
-      <title>黎曼猜想“被证明”之后：AI、人工手稿与数学验证危机</title>
-      <link>https://yuzhang.wang/166-riemann-ai-proof-crisis/</link>
+      <title>银行家算法——从原始作业到可复现工程</title>
+      <link>https://yuzhang.wang/176-cpp-banker-algorithm/</link>
       <description>
         <![CDATA[<blockquote>
-<p>本文写于 2026 年 11 月 23 日凌晨，讨论的是仍在快速变化的事件。截至目前，Levent Alpöge 与 Claude 合作产生的形式证明，已经由 Lean 与 Mathlib]]>
+<p>本文讨论的是 YuZhangWang]]>
       </description>
       <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
-      <category domain="https://yuzhang.wang/tags/%E6%95%B0%E5%AD%A6/">数学</category>
-      <category domain="https://yuzhang.wang/tags/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/">人工智能</category>
-      <pubDate>Sun, 22 Nov 2026 20:20:00 GMT</pubDate>
+      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <category domain="https://yuzhang.wang/tags/%E9%93%B6%E8%A1%8C%E5%AE%B6%E7%AE%97%E6%B3%95/">银行家算法</category>
+      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
-      <title>DeepSeek-V4.1-Flash 与 GLM-5.3-Flash 的代码级对照</title>
-      <link>https://yuzhang.wang/165-ds41-vs-glm53f/</link>
+      <title>Average Student Grade：输入计算与控制流——从原始作业到可复现工程</title>
+      <link>https://yuzhang.wang/175-cpp-average-student-grade/</link>
       <description>
         <![CDATA[<blockquote>
-<p>本文写作于 2026 年 9 月 10 日傍晚。DeepSeek-V4.1-Flash 的权重在同日凌晨（UTC 02:17）才被推到 Hugging Face，GLM-5.3-Flash 发布于 2026 年 8 月 25]]>
+<p>本文讨论的是 YuZhangWang]]>
       </description>
       <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</category>
-      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
-      <category domain="https://yuzhang.wang/tags/%E5%BC%80%E6%BA%90%E6%A8%A1%E5%9E%8B/">开源模型</category>
-      <category domain="https://yuzhang.wang/tags/%E4%BB%A3%E7%A0%81%E5%88%86%E6%9E%90/">代码分析</category>
-      <pubDate>Thu, 10 Sep 2026 11:05:00 GMT</pubDate>
+      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <category domain="https://yuzhang.wang/tags/%E8%BE%93%E5%85%A5%E8%AE%A1%E7%AE%97%E4%B8%8E%E6%8E%A7%E5%88%B6%E6%B5%81/">输入计算与控制流</category>
+      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
-      <title>如果两个月赚到五十万，我接下来会怎么活</title>
-      <link>https://yuzhang.wang/164-500k-two-months/</link>
+      <title>Binary Tree Final Algorithm Problem：树结构——从原始作业到可复现工程</title>
+      <link>https://yuzhang.wang/178-cpp-binary-tree-final-algorithm-problem/</link>
       <description>
         <![CDATA[<blockquote>
-<p>这是一篇假设性思考：假设我在两个月的周期内合法地、可复现地赚到了五十万元，并假设这笔钱已经真正进入我的可控账户。它不是投资建议，也不是对任何收入来源的承诺；它只是一个人拿着这笔钱，认真问自己接下来该怎么活。所有数字都是用来帮助思考的，不是用来替我做]]>
+<p>本文讨论的是 YuZhangWang]]>
       </description>
       <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E7%94%9F%E6%B4%BB%E6%84%9F%E6%82%9F/">生活感悟</category>
-      <category domain="https://yuzhang.wang/tags/%E8%B4%A2%E5%AF%8C/">财富</category>
-      <category domain="https://yuzhang.wang/tags/%E4%BA%BA%E7%94%9F%E8%A7%84%E5%88%92/">人生规划</category>
-      <pubDate>Tue, 08 Sep 2026 16:10:31 GMT</pubDate>
+      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <category domain="https://yuzhang.wang/tags/%E6%A0%91%E7%BB%93%E6%9E%84/">树结构</category>
+      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
-      <title>AI 贪吃蛇：从哈密顿回路到 60 FPS 插值动画的设计演进</title>
-      <link>https://yuzhang.wang/163-ai-snake-smooth-animation/</link>
+      <title>Binary Tree On Board：树结构——从原始作业到可复现工程</title>
+      <link>https://yuzhang.wang/179-cpp-binary-tree-on-board/</link>
       <description>
         <![CDATA[<blockquote>
-<p>本文以本地仓库中的 Python 与 Rust 两套 AI 贪吃蛇为研究对象，讨论的是“自动必胜、动画流畅、规则可验证、跨实现可迁移”这一组设计目标，而不是把某个实现推广为所有贪吃蛇 AI]]>
+<p>本文讨论的是 YuZhangWang]]>
       </description>
       <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</category>
-      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
-      <category domain="https://yuzhang.wang/tags/%E7%AE%97%E6%B3%95%E8%AE%BE%E8%AE%A1/">算法设计</category>
-      <category domain="https://yuzhang.wang/tags/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</category>
-      <pubDate>Tue, 08 Sep 2026 03:15:00 GMT</pubDate>
+      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <category domain="https://yuzhang.wang/tags/%E6%A0%91%E7%BB%93%E6%9E%84/">树结构</category>
+      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
-      <title>职场棋局：内斗、背叛与离场选项的机制分析</title>
-      <link>https://yuzhang.wang/162-workplace-betrayal-survival/</link>
+      <title>校园导航系统——从原始作业到可复现工程</title>
+      <link>https://yuzhang.wang/182-cpp-campus-navigation-system/</link>
       <description>
         <![CDATA[<blockquote>
-<p>本文不是对任何具体组织、个人或事件的指控。文中出现的场景属于匿名化分析模型，目的是把“内斗”“背叛”“晋升”“离职”这些过于情绪化的词，转成可以检查的证据、机制和选项。文中关于精神健康的内容只讨论压力暴露与风险，不构成医学诊断，也不把任何人的痛苦解]]>
+<p>本文讨论的是 YuZhangWang]]>
       </description>
       <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</category>
-      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
-      <category domain="https://yuzhang.wang/tags/%E7%BB%84%E7%BB%87%E8%A1%8C%E4%B8%BA/">组织行为</category>
-      <category domain="https://yuzhang.wang/tags/%E8%81%8C%E5%9C%BA%E7%94%9F%E5%AD%98/">职场生存</category>
-      <pubDate>Tue, 08 Sep 2026 02:25:00 GMT</pubDate>
+      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <category domain="https://yuzhang.wang/tags/%E5%9B%BE%E7%BB%93%E6%9E%84/">图结构</category>
+      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
-      <title>被忽视的童年：创伤如何塑造成年后的内心世界</title>
-      <link>https://yuzhang.wang/161-childhood-trauma-adult-effects/</link>
+      <title>Binary Sorted Tree：树结构——从原始作业到可复现工程</title>
+      <link>https://yuzhang.wang/177-cpp-binary-sorted-tree/</link>
       <description>
         <![CDATA[<blockquote>
-<p>本文是一篇面向普通读者的学术综述，不构成任何人的医疗建议，也不用于替代精神科、心理治疗或危机干预。文中的“创伤”指可能带来心理冲击的逆境经历，文中讨论的是相关性、机制与可能性，而不是把任何人判定为“天生有病”或“注定无法改变”。</p>
-</blo]]>
+<p>本文讨论的是 YuZhangWang]]>
       </description>
       <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</category>
-      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
-      <category domain="https://yuzhang.wang/tags/%E7%AB%A5%E5%B9%B4%E5%88%9B%E4%BC%A4/">童年创伤</category>
-      <category domain="https://yuzhang.wang/tags/%E5%BF%83%E7%90%86%E5%81%A5%E5%BA%B7/">心理健康</category>
-      <pubDate>Mon, 31 Aug 2026 03:56:30 GMT</pubDate>
+      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <category domain="https://yuzhang.wang/tags/%E6%A0%91%E7%BB%93%E6%9E%84/">树结构</category>
+      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
-      <title>性别话语的武器化：组织权力、沟通边界与群体认知的机制分析</title>
-      <link>https://yuzhang.wang/160-gender-ideology-workplace/</link>
+      <title>Bracket Matching：括号匹配——从原始作业到可复现工程</title>
+      <link>https://yuzhang.wang/180-cpp-bracket-matching/</link>
       <description>
         <![CDATA[<blockquote>
-<p>本文讨论的是组织情境中可能出现的性别话语武器化现象，不把任何性别群体视为天然的加害者或受害者。文中的“极端”不是对某种性别立场本身的评价，而是指一种持续贬低、排斥对方，并将该行为合理化的组织实践。相关心理机制只能用于解释行为，不能替代精神科诊断。<]]>
+<p>本文讨论的是 YuZhangWang]]>
       </description>
       <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</category>
-      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
-      <category domain="https://yuzhang.wang/tags/%E6%80%A7%E5%88%AB%E8%AE%AE%E9%A2%98/">性别议题</category>
-      <category domain="https://yuzhang.wang/tags/%E7%BB%84%E7%BB%87%E8%A1%8C%E4%B8%BA/">组织行为</category>
-      <pubDate>Mon, 31 Aug 2026 03:55:00 GMT</pubDate>
+      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <category domain="https://yuzhang.wang/tags/%E6%8B%AC%E5%8F%B7%E5%8C%B9%E9%85%8D/">括号匹配</category>
+      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
-      <title>教培行业为何走向灰色：预收费、税务与组织失范的结构性分析</title>
-      <link>https://yuzhang.wang/159-tutoring-gray-industry/</link>
+      <title>Coordinates Class Point3 D：面向对象建模——从原始作业到可复现工程</title>
+      <link>https://yuzhang.wang/184-cpp-coordinates-class-point3-d/</link>
       <description>
         <![CDATA[<blockquote>
-<p>本文讨论的“灰色”，不指向对全部从业者的道德指控，而是描述一类运营路径在信息、财务与组织治理三方面的系统性失范。所有强结论都应标注成立边界；本文刻意回避“必然如此”“所有人都会跑路”这类不可证伪的全称判断。</p>
-</blockquote>
-<h]]>
+<p>本文讨论的是 YuZhangWang]]>
       </description>
       <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</category>
-      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
-      <category domain="https://yuzhang.wang/tags/%E6%95%99%E5%9F%B9%E8%A1%8C%E4%B8%9A/">教培行业</category>
-      <category domain="https://yuzhang.wang/tags/%E6%95%99%E8%82%B2%E7%9B%91%E7%AE%A1/">教育监管</category>
-      <pubDate>Sun, 30 Aug 2026 23:18:47 GMT</pubDate>
+      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <category domain="https://yuzhang.wang/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E5%BB%BA%E6%A8%A1/">面向对象建模</category>
+      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
-      <title>教资复习-教育法律法规笔记</title>
-      <link>https://yuzhang.wang/158-education-laws-regulations/</link>
+      <title>Circular Linked List：线性数据结构——从原始作业到可复现工程</title>
+      <link>https://yuzhang.wang/183-cpp-circular-linked-list/</link>
       <description>
         <![CDATA[<blockquote>
-<p>这里将罗列一些教资复习过程中，教育法律法规这一部分错过的题目笔记。&#96;&#96;</p>
-</blockquote>
-<h1 id="教师权力与义务"><a href="#教师权力与义务" class="headerlink"]]>
+<p>本文讨论的是 YuZhangWang]]>
       </description>
       <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</category>
-      <category domain="https://yuzhang.wang/categories/%E8%80%83%E8%AF%95%E8%B5%84%E6%96%99/">考试资料</category>
-      <category domain="https://yuzhang.wang/tags/%E6%95%99%E5%B8%88%E8%B5%84%E6%A0%BC%E8%AF%81/">教师资格证</category>
-      <pubDate>Fri, 28 Nov 2025 00:08:08 GMT</pubDate>
+      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <category domain="https://yuzhang.wang/tags/%E7%BA%BF%E6%80%A7%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/">线性数据结构</category>
+      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
-      <title>教资复习-教师职业道德笔记</title>
-      <link>https://yuzhang.wang/157-teacher-professional-ethics/</link>
+      <title>冒泡排序——从原始作业到可复现工程</title>
+      <link>https://yuzhang.wang/181-cpp-bubble-sorting/</link>
       <description>
         <![CDATA[<blockquote>
-<p>这里将罗列一些教资复习过程中，教师职业道德这一部分错过的题目笔记。</p>
-</blockquote>
-<h1 id="教师职业道德规范"><a href="#教师职业道德规范" class="headerlink"]]>
+<p>本文讨论的是 YuZhangWang]]>
       </description>
       <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</category>
-      <category domain="https://yuzhang.wang/categories/%E8%80%83%E8%AF%95%E8%B5%84%E6%96%99/">考试资料</category>
-      <category domain="https://yuzhang.wang/tags/%E6%95%99%E5%B8%88%E8%B5%84%E6%A0%BC%E8%AF%81/">教师资格证</category>
-      <pubDate>Fri, 14 Nov 2025 00:08:08 GMT</pubDate>
+      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <category domain="https://yuzhang.wang/tags/%E6%8E%92%E5%BA%8F%E7%AE%97%E6%B3%95/">排序算法</category>
+      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
-      <title>联邦学习中的统计异质性建模与优化理论</title>
-      <link>https://yuzhang.wang/156-statistical-heterogeneity-modeling/</link>
+      <title>Copy Mth From Mth To New Character：字符串处理——从原始作业到可复现工程</title>
+      <link>https://yuzhang.wang/185-cpp-copy-mth-from-mth-to-new-character/</link>
       <description>
-        <![CDATA[<p><strong>摘要</strong>  </p>
-<blockquote>
-<p>联邦学习（Federated Learning, FL）在保留数据本地性的前提下实现多方协同建模，然而统计异质性（clients]]>
+        <![CDATA[<blockquote>
+<p>本文讨论的是 YuZhangWang]]>
       </description>
       <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</category>
-      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
-      <category domain="https://yuzhang.wang/tags/%E7%BB%9F%E8%AE%A1%E5%BC%82%E8%B4%A8%E6%80%A7%E5%BB%BA%E6%A8%A1/">统计异质性建模</category>
-      <pubDate>Fri, 17 Oct 2025 00:08:08 GMT</pubDate>
+      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <category domain="https://yuzhang.wang/tags/%E5%AD%97%E7%AC%A6%E4%B8%B2%E5%A4%84%E7%90%86/">字符串处理</category>
+      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
-      <title>联邦学习范式下的隐私伦理与数据所有权哲学研究</title>
-      <link>https://yuzhang.wang/155-privacy-ethics-data-ownership/</link>
+      <title>水仙花数——从原始作业到可复现工程</title>
+      <link>https://yuzhang.wang/188-cpp-daffodil-number/</link>
       <description>
-        <![CDATA[<p><strong>摘要</strong>  </p>
-<blockquote>
-<p>联邦学习（Federated Learning,]]>
+        <![CDATA[<blockquote>
+<p>本文讨论的是 YuZhangWang]]>
       </description>
       <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</category>
-      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
-      <category domain="https://yuzhang.wang/tags/%E9%9A%90%E7%A7%81%E4%BC%A6%E7%90%86/">隐私伦理</category>
-      <category domain="https://yuzhang.wang/tags/%E6%95%B0%E6%8D%AE%E6%89%80%E6%9C%89%E6%9D%83/">数据所有权</category>
-      <pubDate>Thu, 16 Oct 2025 00:08:08 GMT</pubDate>
+      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <category domain="https://yuzhang.wang/tags/%E5%9F%BA%E7%A1%80%E6%95%B0%E8%AE%BA%E4%B8%8E%E6%95%B0%E5%80%BC%E8%AE%A1%E7%AE%97/">基础数论与数值计算</category>
+      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
-      <title>单循环联邦演员—评论家方法</title>
-      <link>https://yuzhang.wang/154-critic-method/</link>
+      <title>Cross Linked Tables：图结构——从原始作业到可复现工程</title>
+      <link>https://yuzhang.wang/187-cpp-cross-linked-tables/</link>
       <description>
-        <![CDATA[<p><strong>摘要</strong>  </p>
-<blockquote>
-<p>联邦强化学习（Federated Reinforcement Learning,]]>
+        <![CDATA[<blockquote>
+<p>本文讨论的是 YuZhangWang]]>
       </description>
       <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</category>
-      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
-      <category domain="https://yuzhang.wang/tags/%E5%8D%95%E5%BE%AA%E7%8E%AF%E8%81%94%E9%82%A6%E6%BC%94%E5%91%98/">单循环联邦演员</category>
-      <pubDate>Wed, 15 Oct 2025 06:08:08 GMT</pubDate>
+      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <category domain="https://yuzhang.wang/tags/%E5%9B%BE%E7%BB%93%E6%9E%84/">图结构</category>
+      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
-      <title>面向资源受限场景的 FedFreeze 框架</title>
-      <link>https://yuzhang.wang/153-fedFreeze-framework/</link>
+      <title>Debugging Code：代码实践——从原始作业到可复现工程</title>
+      <link>https://yuzhang.wang/190-cpp-debugging-code/</link>
       <description>
-        <![CDATA[<h2 id="摘要"><a href="#摘要" class="headerlink" title="摘要"></a>摘要</h2><blockquote>
-<p>在边缘设备、移动终端和物联网环境中，联邦学习（Federated Learning,]]>
+        <![CDATA[<blockquote>
+<p>本文讨论的是 YuZhangWang]]>
       </description>
       <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</category>
-      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
-      <category domain="https://yuzhang.wang/tags/FedFreeze/">FedFreeze</category>
-      <pubDate>Wed, 15 Oct 2025 05:08:08 GMT</pubDate>
+      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <category domain="https://yuzhang.wang/tags/%E4%BB%A3%E7%A0%81%E5%AE%9E%E8%B7%B5/">代码实践</category>
+      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
-      <title>大模型时代的高效云-边协同推理框架</title>
-      <link>https://yuzhang.wang/152-edge-collaborative-reasoning-framework/</link>
+      <title>Deposit Rates：输入计算与控制流——从原始作业到可复现工程</title>
+      <link>https://yuzhang.wang/191-cpp-deposit-rates/</link>
       <description>
-        <![CDATA[<p><strong>摘要</strong>]]>
+        <![CDATA[<blockquote>
+<p>本文讨论的是 YuZhangWang]]>
       </description>
       <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</category>
-      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
-      <category domain="https://yuzhang.wang/tags/%E8%BE%B9%E5%8D%8F%E5%90%8C%E6%8E%A8%E7%90%86%E6%A1%86%E6%9E%B6/">边协同推理框架</category>
-      <pubDate>Wed, 15 Oct 2025 04:08:08 GMT</pubDate>
+      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <category domain="https://yuzhang.wang/tags/%E8%BE%93%E5%85%A5%E8%AE%A1%E7%AE%97%E4%B8%8E%E6%8E%A7%E5%88%B6%E6%B5%81/">输入计算与控制流</category>
+      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
-      <title>选择性对比解码的边-云协同动态推理</title>
-      <link>https://yuzhang.wang/151-selective-contrast-decoding-edges/</link>
+      <title>Determine Binary Tree Similar：树结构——从原始作业到可复现工程</title>
+      <link>https://yuzhang.wang/192-cpp-determine-binary-tree-similar/</link>
       <description>
-        <![CDATA[<h2 id="摘要"><a href="#摘要" class="headerlink"]]>
+        <![CDATA[<blockquote>
+<p>本文讨论的是 YuZhangWang]]>
       </description>
       <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</category>
-      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
-      <category domain="https://yuzhang.wang/tags/%E4%BA%91%E5%8D%8F%E5%90%8C/">云协同</category>
-      <pubDate>Wed, 15 Oct 2025 03:08:08 GMT</pubDate>
+      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <category domain="https://yuzhang.wang/tags/%E6%A0%91%E7%BB%93%E6%9E%84/">树结构</category>
+      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
   </channel>
 </rss>

@@ -1,0 +1,856 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Average Student Grade：输入计算与控制流——从原始作业到可复现工程 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="本文讨论的是 YuZhangWang 学生时代保存的原始课程项目在当前磁盘上的重构版本。文章把“历史真实性”和“工程评价”分开：代码确实记录了当时的学习过程，但手写、年代早或目录多，并不自动证明它就是完美实现。凡是第三方来源、聚合缓存和无法确认归属的内容，都没有被包装成原创成果。  摘要Average Student Grade是一个规模为 1 个源码或配置文件、约 210 行有效代码的C++学">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Average Student Grade：输入计算与控制流——从原始作业到可复现工程">
+<meta property="og:url" content="https://yuzhang.wang/175-cpp-average-student-grade/index.html">
+<meta property="og:site_name" content="YuZhangWang的领域">
+<meta property="og:description" content="本文讨论的是 YuZhangWang 学生时代保存的原始课程项目在当前磁盘上的重构版本。文章把“历史真实性”和“工程评价”分开：代码确实记录了当时的学习过程，但手写、年代早或目录多，并不自动证明它就是完美实现。凡是第三方来源、聚合缓存和无法确认归属的内容，都没有被包装成原创成果。  摘要Average Student Grade是一个规模为 1 个源码或配置文件、约 210 行有效代码的C++学">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-175-average-student-grade.svg">
+<meta property="article:published_time" content="2026-12-02T20:30:00.000Z">
+<meta property="article:modified_time" content="2026-12-02T20:30:00.000Z">
+<meta property="article:author" content="YuZhangWang">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="输入计算与控制流">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-175-average-student-grade.svg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Average Student Grade：输入计算与控制流——从原始作业到可复现工程",
+  "url": "https://yuzhang.wang/175-cpp-average-student-grade/",
+  "image": "https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-175-average-student-grade.svg",
+  "datePublished": "2026-12-02T20:30:00.000Z",
+  "dateModified": "2026-12-02T20:30:00.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "YuZhangWang",
+      "url": "https://yuzhang.wang"
+    }
+  ]
+}</script><link rel="shortcut icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202210171416164.png"><link rel="canonical" href="https://yuzhang.wang/175-cpp-average-student-grade/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.1.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const mediaQueryDark = window.matchMedia('(prefers-color-scheme: dark)')
+          const mediaQueryLight = window.matchMedia('(prefers-color-scheme: light)')
+
+          if (theme === undefined) {
+            if (mediaQueryLight.matches) activateLightMode()
+            else if (mediaQueryDark.matches) activateDarkMode()
+            else {
+              const hour = new Date().getHours()
+              const start = 6
+              const end = 18
+              const isNight =
+                start < end
+                    ? hour < start || hour >= end
+                    : hour >= start || hour < end
+              isNight ? activateDarkMode() : activateLightMode()
+            }
+            mediaQueryDark.addEventListener('change', e => {
+              if (saveToLocal.get('theme') === undefined) {
+                e.matches ? activateDarkMode() : activateLightMode()
+              }
+            })
+          } else {
+            theme === 'light' ? activateLightMode() : activateDarkMode()
+          }
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":400,"highlightFullpage":true,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: {"limitCount":500,"languages":{"author":"作者: YuZhangWang","link":"链接: ","source":"来源: YuZhangWang的领域","info":"著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。"}},
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://gcore.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: true,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: true
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'Average Student Grade：输入计算与控制流——从原始作业到可复现工程',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/critical-mobile-nav.css?v=2"><link rel="stylesheet" href="/css/custom.css?v=20261201-2"><link rel="stylesheet" href="/css/font.css"><!-- hexo injector head_end start --><link rel="stylesheet" href="/css/swiper-bundle.min.css"><link rel="stylesheet" href="/css/history-calendar.css"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/rss2.xml" title="YuZhangWang的领域" type="application/rss+xml">
+</head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202210171416164.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar" loading='lazy'/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">330</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">348</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202210171416164.png" alt="Logo" loading='lazy'><span class="site-name">YuZhangWang的领域</span></a><a class="nav-page-title" href="/"><span class="site-name">Average Student Grade：输入计算与控制流——从原始作业到可复现工程</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">Average Student Grade：输入计算与控制流——从原始作业到可复现工程</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="fa-fw post-meta-icon fas fa-history"></i><span class="post-meta-label">更新于</span><time datetime="2026-12-02T20:30:00.000Z" title="更新于 2026-12-03 04:30:00">2026-12-03</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">2.2w</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>81 分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:365,&quot;messagePrev&quot;:&quot;距离上次更新已经过去&quot;,&quot;messageNext&quot;:&quot;天,文章内容可能与实际操作有一定出入&quot;,&quot;postUpdate&quot;:&quot;2026-12-03 04:30:00&quot;}" hidden></div><blockquote>
+<p>本文讨论的是 YuZhangWang 学生时代保存的原始课程项目在当前磁盘上的重构版本。文章把“历史真实性”和“工程评价”分开：代码确实记录了当时的学习过程，但手写、年代早或目录多，并不自动证明它就是完美实现。凡是第三方来源、聚合缓存和无法确认归属的内容，都没有被包装成原创成果。</p>
+</blockquote>
+<h2 id="摘要"><a href="#摘要" class="headerlink" title="摘要"></a>摘要</h2><p>Average Student Grade是一个规模为 1 个源码或配置文件、约 210 行有效代码的C++学习笔记项目。它原本属于公式实现、输入校验与结果格式化中的课程练习，现在被拆成独立仓库 <code>CppAverageStudentGrade</code>，并补上了运行方式、结构说明、边界检查和反例讨论。本文不从“这个项目有多伟大”出发，而是从一个更可检验的问题出发：这段历史代码究竟解决了什么，哪些部分能够被证明，哪些部分仍然依赖当时的隐含前提？</p>
+<p>项目的核心概念是输入范围、公式优先级、数值类型和输出精度。其最重要的不变量可以写成：<strong>除零、非法字符和越界输入必须在进入计算前被拒绝</strong>。围绕这个不变量，本文依次讨论源码结构、控制流、输入输出契约、复杂度和失败路径，再比较它在早期聚合仓库、旧独立仓库和当前版本之间的差异。最后给出一个清醒结论：学生时代的手写经历有不可替代的纪念价值，但公开仓库的价值需要通过归属证据、可重复运行和边界说明来支撑。</p>
+<h2 id="研究背景与问题边界"><a href="#研究背景与问题边界" class="headerlink" title="研究背景与问题边界"></a>研究背景与问题边界</h2><p>这批代码形成于没有生成式 AI 辅助编码的年代。目录名、作者水印、代码风格和课程题目共同构成了它的时间证据。时间证据说明代码曾经被亲手组织过，却不能单独说明实现没有缺陷。一个负责任的归档动作，不应把“旧”直接等同于“好”，也不应因为项目只有几十行就否定它。更合适的判断标准是：它是否完整表达了题目意图，是否能被别人重新构建，是否清楚知道自己的限制。</p>
+<p>本项目的边界如下。第一，只讨论当前仓库中能够确认属于个人作业的源码，不包含第三方 clone 的完整实现。第二，仓库保留课程语境，不把它描述为生产系统。第三，重构以可读性、构建性和一致性为目标，不为了展示而重写题目。第四，旧聚合仓库仍然作为历史版本存在；当前独立仓库是面向阅读和验证的新组织方式。第五，第三方 API、标准库接口和框架约定名保持原样，个人风格不能越过语言与框架的兼容边界。</p>
+<h2 id="源码档案与目录观察"><a href="#源码档案与目录观察" class="headerlink" title="源码档案与目录观察"></a>源码档案与目录观察</h2><p>当前仓库的主要入口包括 <code>Main.c</code>。自动扫描能够识别出的类或结构体包括 无显式类，函数包括 <code>main</code>、<code>OneGradeAverage</code>、<code>AllGradeAverage</code>。这些符号并非装饰信息，它们帮助读者判断程序的主要责任分配：哪些部分负责输入，哪些部分负责计算，哪些部分负责状态更新，哪些部分只承担结果展示。</p>
+<p>项目原来的相对路径是 <code>C&amp;C++/69AverageStudentGrade</code>，早期聚合位置是 <code>C-CPP-Demo</code>。该项目此前主要保存在聚合仓库中，没有形成高质量的独立说明。本次拆分没有简单复制整个旧仓库，而是只提取当前目录中可确认归属的文件，排除 <code>.idea</code>、构建缓存、虚拟环境、第三方依赖目录、数据库运行文件和体积过大的模型或数据集。因此新仓库的目录结构会比原始开发目录更小，但核心源码和课程意图仍然保留。</p>
+<p>作者水印覆盖 1 个文本文件。水印本身不能作为质量评分，只能作为来源线索之一。真正需要核对的是：文件是否能够组成一个独立项目，依赖是否被声明，入口是否明确，以及外部资源缺失时是否仍然给出清晰错误。当前整理记录了这些条件，但没有伪造不存在的测试或运行结果。</p>
+<h2 id="核心结构分析"><a href="#核心结构分析" class="headerlink" title="核心结构分析"></a>核心结构分析</h2><p>从结构上看，这个项目属于输入计算与控制流问题。它的基本处理顺序可以概括为：先读取并验证输入，再把输入转换为算法能够理解的数据表示，随后执行核心状态更新，最后格式化输出。这个顺序看起来普通，却是大多数程序最容易被忽视的地方。输入阶段如果允许错误数据继续深入，后面的正确性证明就会失效；输出阶段如果隐藏错误，使用者就无法区分“结果为零”和“程序没有执行”。</p>
+<p>项目中的数据结构服务于输入范围、公式优先级、数值类型和输出精度。在设计评价中，重要的不是结构名称听起来是否高级，而是它能否让不变量自然成立。例如，使用栈时应当能够说明为什么只需要访问最近一个元素；使用链表时应当能够说明为什么插入和删除比随机访问更常见；使用数组时应当能够说明容量和下标边界如何被控制。当前代码保留了这些结构，并在命名和注释上尽量表达其职责。</p>
+<p>还需要区分核心逻辑和展示逻辑。课程项目经常把菜单、计算、文件读写甚至异常处理写在同一个函数中，这会让读者知道程序能跑，却难以证明它为什么正确。当前版本不一定已经完成理想分层，但 README 和文章都明确标出了入口、核心函数和边界，使后续拆分有明确起点。</p>
+<h2 id="关键代码片段"><a href="#关键代码片段" class="headerlink" title="关键代码片段"></a>关键代码片段</h2><p>下面的片段来自仓库中的真实实现，保留必要的头文件和主流程：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdlib.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 查询某一学生的平均成绩，并写入表格中</span></span><br><span class="line"><span class="type">int</span> <span class="title function_">OneGradeAverage</span><span class="params">(<span class="type">char</span> Buff[<span class="number">5005</span>][<span class="number">100</span>])</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> Num = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">while</span> (<span class="number">1</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;%s\n&quot;</span>, <span class="string">&quot;请输入正确的需要查询平均成绩的学生学号(1-100):&quot;</span>);</span><br><span class="line">        <span class="built_in">scanf</span>(<span class="string">&quot;%d&quot;</span>, &amp;Num);</span><br><span class="line">        <span class="keyword">if</span> (Num &gt;= <span class="number">0</span> &amp;&amp; Num &lt;= <span class="number">100</span>)</span><br><span class="line">        &#123;</span><br><span class="line">            <span class="keyword">break</span>;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 提取生成数据中所有的成绩</span></span><br><span class="line">    <span class="type">int</span> Grade[<span class="number">1000</span>] = &#123;<span class="number">0</span>&#125;;</span><br><span class="line">    <span class="type">int</span> N = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> I = <span class="number">9</span>; I &lt; <span class="number">5005</span>; I = I + <span class="number">5</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        Grade[N] = atoi(Buff[I]);</span><br><span class="line">        N++;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 进行某一学生平均成绩的查询</span></span><br><span class="line">    <span class="type">int</span> Sum = <span class="number">0</span>;</span><br><span class="line">    <span class="type">int</span> Tmp = (Num - <span class="number">1</span>) * <span class="number">10</span>;</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> I = Num * <span class="number">10</span> - <span class="number">1</span>; I &gt;= (Num - <span class="number">1</span>) * <span class="number">10</span>; I--, Tmp++)</span><br><span class="line">    &#123;</span><br><span class="line">        Sum = Sum + Grade[Tmp];</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;学号为%d学生的平均成绩为:%d\n&quot;</span>, Num, Sum / <span class="number">10</span>);</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 将某一学生的平均成绩传回表格中，并写入表格中</span></span><br><span class="line">    FILE* PFile = fopen(<span class="string">&quot;D:/Code/C&amp;C++/69StudentScoreTest/tmp/StudentData.xlsx&quot;</span>, <span class="string">&quot;r+&quot;</span>);</span><br><span class="line">    fseek(PFile, <span class="number">0L</span>, SEEK_END);</span><br><span class="line">    <span class="built_in">fprintf</span>(PFile, <span class="string">&quot;学号为%d学生的平均成绩为:%d\n&quot;</span>, Num, Sum / <span class="number">10</span>);</span><br><span class="line">    fclose(PFile);</span><br></pre></td></tr></table></figure>
+
+<p>阅读这段代码时，不应只看它是否“短”或“像不像标准答案”。更重要的是检查三个问题：变量的生命周期是否清楚，循环或递归的终止条件是否可证明，失败路径是否和成功路径一样明确。代码风格统一可以减少视觉干扰，但风格本身不能替代语义正确性。</p>
+<h2 id="正确性论证"><a href="#正确性论证" class="headerlink" title="正确性论证"></a>正确性论证</h2><p>本项目需要围绕以下不变量展开正确性说明：除零、非法字符和越界输入必须在进入计算前被拒绝。若把这个要求写成检查清单，第一步是确认所有输入都落入题目声明范围；第二步是确认每一轮循环或递归都向终止条件推进；第三步是确认最终输出来自已经验证的状态，而不是未初始化或残留的临时变量；第四步是确认重复执行和异常退出不会破坏外部资源。</p>
+<p>这套论证并不要求把每个程序都形式化验证，但要求作者知道自己依赖了哪些假设。例如，输入长度是否会超过缓冲区，路径数组是否会越界，链表的空指针是否可能被解引用，除法的分母是否可能为零，数据库脚本是否依赖特定方言，摄像头是否能被及时释放。只要假设没有被写出，读者就只能靠猜测补全，工程风险就会增加。</p>
+<h2 id="复杂度与资源分析"><a href="#复杂度与资源分析" class="headerlink" title="复杂度与资源分析"></a>复杂度与资源分析</h2><p>单次计算通常为常数时间，真正的风险在于输入解析和数值精度而不是算法规模。复杂度讨论应把输入规模和关键操作对应起来，而不是简单背诵一个符号。对于算法题，输入规模可能是一项的数量、图顶点和边的数量、字符串长度或数值范围；对于交互项目，成本还可能来自刷新频率、输入事件和资源加载；对于 Web 项目，DOM 数量与图片大小会影响渲染；对于数据库，索引和连接方式会改变实际执行计划。</p>
+<p>空间分析同样重要。栈和队列需要保存尚未处理的元素，树结构需要保存节点与指针，图像处理需要为每一帧分配缓冲区，Java 集合会保留对象引用，数据库事务会持有锁和日志。课程项目通常用小数据运行成功，但小数据不能掩盖资源生命周期问题。整理后的仓库因此在 README 中特意记录输入输出和边界，而不是只展示一次成功截图。</p>
+<h2 id="输入输出契约与异常边界"><a href="#输入输出契约与异常边界" class="headerlink" title="输入输出契约与异常边界"></a>输入输出契约与异常边界</h2><p>建议重点验证的输入包括：零值、负数、极大值、非法文本和格式边界。这些情况应当分别回答“预期结果是什么”“程序如何报告错误”“错误发生后是否还能继续运行”。如果错误只通过沉默、空输出或程序崩溃来体现，就说明接口还不成熟。对于命令行项目，可以把用法、返回码和示例写入 README；对于 Web 项目，需要区分空结果、权限失败和服务异常；对于数据库脚本，则需要说明执行顺序和重复执行策略。</p>
+<p>输出同样需要契约。浮点数保留几位小数，排序是否稳定，记录编号是否连续，路径是否使用绝对地址，错误信息是否泄露本地配置，这些都属于输出设计的一部分。学生作业往往只关心“控制台看起来对不对”，而公开仓库要求读者能够在不同机器和不同输入下复现，因此输出格式必须被清楚描述。</p>
+<h2 id="可复现实验"><a href="#可复现实验" class="headerlink" title="可复现实验"></a>可复现实验</h2><p>可复现实验至少包含三个层次。第一层是环境准备：语言版本、依赖文件和启动命令必须能从仓库文件中恢复。第二层是输入准备：测试数据要么随仓库提供，要么在文档中给出生成方式。第三层是结果核对：预期输出、验证命令和失败条件应当具体。缺少任意一层，所谓复现就只剩作者本机的一次偶然成功。</p>
+<p><code>CppAverageStudentGrade</code> 的目标不是把整个开发机器塞进 Git，而是保留重建项目所需的最小充分信息。大型数据集、模型权重、IDE 缓存、数据库存储文件和个人配置均已排除；如果项目依赖外部资源，应在本地重新准备，并遵守对应资源的许可。这样做既能控制仓库体积，也能降低误传敏感数据的风险。</p>
+<h2 id="与历史版本和线上仓库的比较"><a href="#与历史版本和线上仓库的比较" class="headerlink" title="与历史版本和线上仓库的比较"></a>与历史版本和线上仓库的比较</h2><p>早期聚合仓库把很多课程练习放在同一个目录下，优势是收集方便，缺点是项目边界不清晰。读者需要先理解整个仓库，再找到目标文件，而且旧目录常带数字前缀，无法直接看出职责。本次按“一个独立目录对应一个仓库和一篇博客”的方式拆分，项目名、代码符号、作者水印、格式和说明得到统一，所有对外链接也能从项目页反向追踪。</p>
+<p>该项目此前主要保存在聚合仓库中，没有形成高质量的独立说明。当前仓库与旧版本相比，变化不只是文件名：构建入口被补齐，敏感配置被清理，目录结构被重新说明，过大的第三方资源和生成文件被移除，博客文章也会对设计取舍和反例作出解释。若读者发现旧代码与新代码行为不同，应把它视为版本差异，而不是把两边强行合并成同一个快照。</p>
+<h2 id="需要保留的反例"><a href="#需要保留的反例" class="headerlink" title="需要保留的反例"></a>需要保留的反例</h2><p>第一，手写代码是真实经历，但它不能自动推导出“代码优秀”。代码质量必须由正确性、可维护性、测试和边界处理来支持。第二，把所有函数和变量都改成某一种命名风格，并不会自动改善算法。风格统一解决的是可读性和协作一致性；若外部接口被错误改名，反而会引入故障。第三，仓库数量多不等于能力强，只有每个仓库都能独立解释、运行和验证，数量才具有意义。</p>
+<p>第四，学生作业中常见的“只覆盖样例”不能当成完整测试。第五，GUI 或 Web 截图不能证明所有输入路径都正确。第六，数据库脚本能在某一台机器执行，不代表它可以在所有数据库版本中执行。把这些反例写出来，不是否定作品，而是让公开叙述经得起技术审查。</p>
+<h2 id="可维护性评估"><a href="#可维护性评估" class="headerlink" title="可维护性评估"></a>可维护性评估</h2><p>从可维护性角度看，最值得继续抽离的是输入解析、核心计算和外部资源访问。输入解析应当负责把字符串、文件或界面事件转换为明确的数据对象；核心计算应当尽量成为无副作用的纯逻辑；外部资源访问应当集中管理打开、关闭和错误报告。完成这种拆分后，测试可以在不启动完整界面的情况下运行，代码也更容易在另一种语言或框架中重建。</p>
+<p>命名和格式已经按个人偏好统一，但后续修改仍要遵守语言生态。C&#x2F;C++、Java、Python、JavaScript、SQL 和框架配置各有自己的接口约定，个人大驼峰规则只应作用于自建符号。注释应解释不变量和取舍，不要重复代码表面行为。作者水印可以保留，但它不能替代许可证、来源说明和依赖声明。</p>
+<h2 id="后续改进路线"><a href="#后续改进路线" class="headerlink" title="后续改进路线"></a>后续改进路线</h2><p>下一步最合适的方向是：把计算函数从输入输出中拆出，并为纯函数补充单元测试。在实现这个方向之前，应先把当前行为固化成最小测试集，记录输入、预期输出和失败条件。随后可以逐步重构，而不是一次性改写全部代码。对于视觉或 Web 项目，应补离线样例与响应式检查；对于数据库项目，应补可重复初始化和回滚测试；对于算法项目，应对照独立实现或手工计算结果。</p>
+<p>长期看，还可以为项目增加自动构建、静态检查和发布说明。自动化不是为了给 README 增加几枚徽章，而是为了让代码在几年后重新打开时仍能回答“是否还能构建、是否仍然符合文档、是否引入了第三方来源”。这三项问题比一次性的展示效果更重要。</p>
+<h2 id="学习价值与迁移"><a href="#学习价值与迁移" class="headerlink" title="学习价值与迁移"></a>学习价值与迁移</h2><p>这个项目的学习价值可以迁移到更大的工程问题：公式实现、输入校验与结果格式化中的输入校验对应真实系统的接口边界，数据结构选择对应性能和可维护性，异常路径对应资源管理，测试对应可验证性，文档对应团队协作。即使当前规模很小，也可以把这些原则完整做一遍。小而完整比大而含混更有训练价值。</p>
+<p>历史代码的意义也在于比较。几年后重新阅读，可以看到哪些命名来自当时的环境，哪些逻辑因为课程要求而没有继续抽象，哪些实现虽然朴素但思路清楚。归档的目标不是把过去修饰成从未失败过，而是保留真实轨迹，同时把今天的工程判断叠加在可验证的版本上。</p>
+<h2 id="结论"><a href="#结论" class="headerlink" title="结论"></a>结论</h2><p>Average Student Grade不是一个靠规模取胜的项目，而是一段可以被追溯、运行和讨论的学习记录。它的核心贡献是围绕输入计算与控制流形成了一个可检查的实现，并把原始手写经历与当前工程整理区分开来。公开版本保留了作者证据和课程语境，也没有越过原创归属边界去收录第三方 clone。</p>
+<p>对读者而言，最值得复用的不是某一段代码的排版，而是这篇文章给出的检查顺序：先确认来源，再理解问题；先声明输入输出，再证明核心不变量；先覆盖边界，再讨论优化；最后才评估仓库是否值得展示。这个顺序同样适用于未来更大的软件项目。</p>
+<h2 id="Reference"><a href="#Reference" class="headerlink" title="Reference"></a>Reference</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://github.com/YuZhangWang/CppAverageStudentGrade">CppAverageStudentGrade 独立仓库</a></li>
+<li><a href="https://yuzhang.wang/project/">项目页</a></li>
+<li><a href="https://yuzhang.wang/">YuZhangWang 的博客首页</a></li>
+<li><a target="_blank" rel="noopener" href="https://en.cppreference.com/w/">C++ 标准与语言参考</a></li>
+<li><a target="_blank" rel="noopener" href="https://docs.oracle.com/en/java/">Java 官方文档</a></li>
+<li><a target="_blank" rel="noopener" href="https://docs.python.org/3/">Python 官方文档</a></li>
+<li><a target="_blank" rel="noopener" href="https://developer.mozilla.org/zh-CN/">MDN Web 文档</a></li>
+<li><a target="_blank" rel="noopener" href="https://docs.opencv.org/">OpenCV 文档</a></li>
+<li><a target="_blank" rel="noopener" href="https://dev.mysql.com/doc/">MySQL 参考手册</a></li>
+</ul>
+<h3 id="学习迁移"><a href="#学习迁移" class="headerlink" title="学习迁移"></a>学习迁移</h3><p>从工程视角看，单个课程题目的价值，往往不在答案本身，而在它能否迁移到更大的问题。链表练习迁移为内存管理，调度练习迁移为队列服务，页面布局迁移为组件设计，数据库约束迁移为业务一致性。把迁移关系写清楚，历史练习就不再是一个孤立的文件，而是知识网络中的一个节点。</p>
+<h3 id="工程取舍"><a href="#工程取舍" class="headerlink" title="工程取舍"></a>工程取舍</h3><p>进一步追问，工程取舍意味着承认没有一种实现同时满足所有目标。更严格的校验会增加代码，更通用的抽象会增加阅读成本，更多日志会造成输出噪声。合理的做法是根据项目目标确定优先级，并把取舍写出来。课程作业可以优先清晰和可验证；生产系统则可能优先容错、可观测性和兼容性。</p>
+<h3 id="命名与格式"><a href="#命名与格式" class="headerlink" title="命名与格式"></a>命名与格式</h3><p>换一个角度，统一命名和格式能减少认知切换，但它们只是工程卫生，不是质量本身。大驼峰、左括号换行和作者水印都可以形成个人风格，但外部 API、语言标准库和框架约定仍应保持原样。风格规则只有在不破坏语义、工具链和协作接口时才值得强制执行。</p>
+<h3 id="可重复性"><a href="#可重复性" class="headerlink" title="可重复性"></a>可重复性</h3><p>如果把讨论落到实处，可重复性并不是一句口号，它要求同一个仓库在新机器上能够只依靠文档和构建文件恢复运行环境。路径、编译器、依赖版本、字符编码和运行命令都必须能被另一个人理解。项目规模越小，越容易把个人机器上的隐含条件省略掉，最后形成“作者能跑、别人不能跑”的脆弱状态。整理这类历史代码时，最值得保留的并不是某一行巧妙写法，而是把隐含前提转写成可执行步骤的能力。</p>
+<h3 id="输入契约"><a href="#输入契约" class="headerlink" title="输入契约"></a>输入契约</h3><p>值得补充的是，输入契约决定了程序如何理解调用者。数字输入是否允许负数，字符串是否允许空串，文件名是否需要扩展名，矩阵各行长度是否必须一致，这些问题看似只是界面细节，实际上会一路传播到核心算法。一个稳健实现应当在边界处一次性完成格式转换和范围检查，而不是把混合类型的数据带进深处，再依靠偶然成立的默认值继续运行。</p>
+<h3 id="失败路径"><a href="#失败路径" class="headerlink" title="失败路径"></a>失败路径</h3><p>从工程视角看，失败路径与成功路径同等重要。打开文件失败、内存分配失败、摄像头不可用、网络请求超时、数据库连接被拒绝，这些情况并不会因为示例数据运行成功而自动消失。成熟的工程会把资源释放和状态回滚写在正常流程旁边，使读者能够明确指出哪一步失败后系统仍保持一致。</p>
+<h3 id="数据结构选择"><a href="#数据结构选择" class="headerlink" title="数据结构选择"></a>数据结构选择</h3><p>进一步追问，数据结构的选择应当由访问模式决定。频繁按位置读取时，顺序结构更自然；频繁在中间插入和删除时，链表可能更合适；需要先进先出或后进先出时，队列和栈比通用数组更能表达约束。把实现写得复杂并不代表设计先进，真正的判断标准是结构是否让不变量更容易表达、测试和维护。</p>
+<h3 id="边界测试"><a href="#边界测试" class="headerlink" title="边界测试"></a>边界测试</h3><p>换一个角度，边界测试的价值在于把“看起来正确”转换成可反驳的证据。空集合、单个元素、最大值、最小值、重复值、非法字符以及资源不可用，都是最容易暴露逻辑误判的位置。对于课程作业，边界测试还能揭示题目未明确说明的部分，使作者在 README 中主动声明适用范围，而不是让读者自己猜测。</p>
+<h3 id="复杂度"><a href="#复杂度" class="headerlink" title="复杂度"></a>复杂度</h3><p>如果把讨论落到实处，复杂度分析不要求把每一行代码都换成公式，但必须能说明输入规模增长时哪一部分会成为瓶颈。一个短程序也可能包含嵌套扫描、重复分配或不必要的字符串拼接；一个较长程序也可能只是大量的输入输出。把关键循环、结构操作和资源开销分别说明，比简单贴一个渐近符号更有工程意义。</p>
+<h3 id="可读性"><a href="#可读性" class="headerlink" title="可读性"></a>可读性</h3><p>值得补充的是，可读性来自稳定的命名、短小的责任边界和一致的格式，而不是注释数量本身。注释应该解释为什么这样做、哪里存在约束、失败时会发生什么；代码本身则应直接说明做了什么。经过规范化后，原有逻辑仍需保持原意，不能为了视觉统一悄悄改变算法或接口。</p>
+<h3 id="历史证据"><a href="#历史证据" class="headerlink" title="历史证据"></a>历史证据</h3><p>从工程视角看，学生时代的代码既是技术材料，也是时间证据。它记录了当时掌握的工具、课程要求和解决问题的方式。整理历史项目时，需要同时尊重原始意图和后来的工程标准：既不把早期代码神化为完美作品，也不因为它规模小就抹去真实价值。公开版本可以重构，但应当说明哪些是原始思路，哪些是后来补充的工程约束。</p>
+<h3 id="与第三方代码的边界"><a href="#与第三方代码的边界" class="headerlink" title="与第三方代码的边界"></a>与第三方代码的边界</h3><p>进一步追问，原创声明必须建立在证据上。目录来源、许可证、Git 远程地址、作者水印和代码结构都可能提供线索。只要存在明显第三方来源，就不能为了增加仓库数量而把它包装成个人作品。对混合项目，应拆分原创部分或明确引用关系；无法确认时宁可不发布，也不制造错误归属。</p>
+<h3 id="文档质量"><a href="#文档质量" class="headerlink" title="文档质量"></a>文档质量</h3><p>换一个角度，高质量 README 不是截图堆叠，也不是空洞徽章。它应当回答读者最关心的问题：项目解决什么、如何运行、核心文件在哪里、输入输出是什么、已知限制有哪些。对于小型算法项目，还应给出至少一个输入示例和预期输出，使读者无需阅读全部源码就能判断项目是否可用。</p>
+<h3 id="测试策略"><a href="#测试策略" class="headerlink" title="测试策略"></a>测试策略</h3><p>如果把讨论落到实处，测试策略应当从风险出发。数值题重点检查范围和精度，数据结构题重点检查结构不变量，交互项目重点检查状态转换，视觉项目重点检查空帧和资源释放，数据库项目重点检查约束和重复执行。测试不一定都要自动化，但必须能够被重复执行，并且失败信息足以定位问题。</p>
+<h3 id="反例思维"><a href="#反例思维" class="headerlink" title="反例思维"></a>反例思维</h3><p>值得补充的是，反例思维要求主动寻找能推翻当前结论的输入。一个程序通过十组正常样例，并不能证明它在空输入、极端规模或异常设备下仍然正确。把反例写进文章，不是贬低作品，而是让技术判断更可信。能够清楚说明边界的人，比只会展示成功路径的人更接近成熟工程师。</p>
+<h3 id="长期维护"><a href="#长期维护" class="headerlink" title="长期维护"></a>长期维护</h3><p>从工程视角看，长期维护依赖于低耦合和明确接口。输入输出、核心算法、持久化和界面如果纠缠在一起，任何小改动都会迫使整个程序重新验证。即使当前项目只有几百行，也可以先抽出一个纯函数或一个数据模型；这些早期边界会在项目扩展时持续产生回报。</p>
+<h2 id="工程研究附录"><a href="#工程研究附录" class="headerlink" title="工程研究附录"></a>工程研究附录</h2><h3 id="终止性与循环推进"><a href="#终止性与循环推进" class="headerlink" title="终止性与循环推进"></a>终止性与循环推进</h3><p>把讨论落到 <code>CppAverageStudentGrade</code>，统一命名和格式能减少认知切换，但它们只是工程卫生，不是质量本身。大驼峰、左括号换行和作者水印都可以形成个人风格，但外部 API、语言标准库和框架约定仍应保持原样。风格规则只有在不破坏语义、工具链和协作接口时才值得强制执行。这一原则会直接影响 <code>Main.c</code> 的组织方式，也会影响 <code>main、OneGradeAverage、AllGradeAverage</code> 等函数之间的责任划分。读者不需要先记住全部源码，但必须能够从文档明确判断哪一段负责读取、哪一段负责计算、哪一段负责输出。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+<h3 id="失败传播与诊断信息"><a href="#失败传播与诊断信息" class="headerlink" title="失败传播与诊断信息"></a>失败传播与诊断信息</h3><p>对 <code>Average Student Grade</code> 而言，可重复性并不是一句口号，它要求同一个仓库在新机器上能够只依靠文档和构建文件恢复运行环境。路径、编译器、依赖版本、字符编码和运行命令都必须能被另一个人理解。项目规模越小，越容易把个人机器上的隐含条件省略掉，最后形成“作者能跑、别人不能跑”的脆弱状态。整理这类历史代码时，最值得保留的并不是某一行巧妙写法，而是把隐含前提转写成可执行步骤的能力。当前目录中的 <code>基础数据表示</code> 体现了最基础的数据关系，而 main、OneGradeAverage、AllGradeAverage 则把这种关系推进成可执行流程。任何重构都必须先验证这些关系没有被命名、格式化或目录搬迁改变。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+<h3 id="测试预言从哪里来"><a href="#测试预言从哪里来" class="headerlink" title="测试预言从哪里来"></a>测试预言从哪里来</h3><p>从维护者的角度看，输入契约决定了程序如何理解调用者。数字输入是否允许负数，字符串是否允许空串，文件名是否需要扩展名，矩阵各行长度是否必须一致，这些问题看似只是界面细节，实际上会一路传播到核心算法。一个稳健实现应当在边界处一次性完成格式转换和范围检查，而不是把混合类型的数据带进深处，再依靠偶然成立的默认值继续运行。原始路径 <code>C&amp;C++/69AverageStudentGrade</code> 与线上聚合仓库 <code>C-CPP-Demo</code> 提供了历史坐标，当前独立仓库则提供更窄的阅读入口；两边应当通过说明互相解释，而不是被当成完全相同的快照。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+<h3 id="测试数据的覆盖策略"><a href="#测试数据的覆盖策略" class="headerlink" title="测试数据的覆盖策略"></a>测试数据的覆盖策略</h3><p>进一步追问，失败路径与成功路径同等重要。打开文件失败、内存分配失败、摄像头不可用、网络请求超时、数据库连接被拒绝，这些情况并不会因为示例数据运行成功而自动消失。成熟的工程会把资源释放和状态回滚写在正常流程旁边，使读者能够明确指出哪一步失败后系统仍保持一致。项目规模只有 1 个源码或配置文件、约 210 行有效代码，但这并不妨碍采用完整验证思路：先固定输入输出，再验证核心不变量，最后讨论性能与扩展。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+<h3 id="可观测性与日志"><a href="#可观测性与日志" class="headerlink" title="可观测性与日志"></a>可观测性与日志</h3><p>把讨论落到 <code>CppAverageStudentGrade</code>，数据结构的选择应当由访问模式决定。频繁按位置读取时，顺序结构更自然；频繁在中间插入和删除时，链表可能更合适；需要先进先出或后进先出时，队列和栈比通用数组更能表达约束。把实现写得复杂并不代表设计先进，真正的判断标准是结构是否让不变量更容易表达、测试和维护。这一原则会直接影响 <code>Main.c</code> 的组织方式，也会影响 <code>main、OneGradeAverage、AllGradeAverage</code> 等函数之间的责任划分。读者不需要先记住全部源码，但必须能够从文档明确判断哪一段负责读取、哪一段负责计算、哪一段负责输出。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+<h3 id="配置与可迁移性"><a href="#配置与可迁移性" class="headerlink" title="配置与可迁移性"></a>配置与可迁移性</h3><p>对 <code>Average Student Grade</code> 而言，边界测试的价值在于把“看起来正确”转换成可反驳的证据。空集合、单个元素、最大值、最小值、重复值、非法字符以及资源不可用，都是最容易暴露逻辑误判的位置。对于课程作业，边界测试还能揭示题目未明确说明的部分，使作者在 README 中主动声明适用范围，而不是让读者自己猜测。当前目录中的 <code>基础数据表示</code> 体现了最基础的数据关系，而 main、OneGradeAverage、AllGradeAverage 则把这种关系推进成可执行流程。任何重构都必须先验证这些关系没有被命名、格式化或目录搬迁改变。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+<h3 id="安全与隐私的最小检查"><a href="#安全与隐私的最小检查" class="headerlink" title="安全与隐私的最小检查"></a>安全与隐私的最小检查</h3><p>从维护者的角度看，复杂度分析不要求把每一行代码都换成公式，但必须能说明输入规模增长时哪一部分会成为瓶颈。一个短程序也可能包含嵌套扫描、重复分配或不必要的字符串拼接；一个较长程序也可能只是大量的输入输出。把关键循环、结构操作和资源开销分别说明，比简单贴一个渐近符号更有工程意义。原始路径 <code>C&amp;C++/69AverageStudentGrade</code> 与线上聚合仓库 <code>C-CPP-Demo</code> 提供了历史坐标，当前独立仓库则提供更窄的阅读入口；两边应当通过说明互相解释，而不是被当成完全相同的快照。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+<h3 id="性能判断的顺序"><a href="#性能判断的顺序" class="headerlink" title="性能判断的顺序"></a>性能判断的顺序</h3><p>进一步追问，可读性来自稳定的命名、短小的责任边界和一致的格式，而不是注释数量本身。注释应该解释为什么这样做、哪里存在约束、失败时会发生什么；代码本身则应直接说明做了什么。经过规范化后，原有逻辑仍需保持原意，不能为了视觉统一悄悄改变算法或接口。项目规模只有 1 个源码或配置文件、约 210 行有效代码，但这并不妨碍采用完整验证思路：先固定输入输出，再验证核心不变量，最后讨论性能与扩展。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+<h3 id="跨语言接口的边界"><a href="#跨语言接口的边界" class="headerlink" title="跨语言接口的边界"></a>跨语言接口的边界</h3><p>把讨论落到 <code>CppAverageStudentGrade</code>，学生时代的代码既是技术材料，也是时间证据。它记录了当时掌握的工具、课程要求和解决问题的方式。整理历史项目时，需要同时尊重原始意图和后来的工程标准：既不把早期代码神化为完美作品，也不因为它规模小就抹去真实价值。公开版本可以重构，但应当说明哪些是原始思路，哪些是后来补充的工程约束。这一原则会直接影响 <code>Main.c</code> 的组织方式，也会影响 <code>main、OneGradeAverage、AllGradeAverage</code> 等函数之间的责任划分。读者不需要先记住全部源码，但必须能够从文档明确判断哪一段负责读取、哪一段负责计算、哪一段负责输出。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+<h3 id="文档中的读者路径"><a href="#文档中的读者路径" class="headerlink" title="文档中的读者路径"></a>文档中的读者路径</h3><p>对 <code>Average Student Grade</code> 而言，原创声明必须建立在证据上。目录来源、许可证、Git 远程地址、作者水印和代码结构都可能提供线索。只要存在明显第三方来源，就不能为了增加仓库数量而把它包装成个人作品。对混合项目，应拆分原创部分或明确引用关系；无法确认时宁可不发布，也不制造错误归属。当前目录中的 <code>基础数据表示</code> 体现了最基础的数据关系，而 main、OneGradeAverage、AllGradeAverage 则把这种关系推进成可执行流程。任何重构都必须先验证这些关系没有被命名、格式化或目录搬迁改变。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+<h3 id="版本控制与发布边界"><a href="#版本控制与发布边界" class="headerlink" title="版本控制与发布边界"></a>版本控制与发布边界</h3><p>从维护者的角度看，高质量 README 不是截图堆叠，也不是空洞徽章。它应当回答读者最关心的问题：项目解决什么、如何运行、核心文件在哪里、输入输出是什么、已知限制有哪些。对于小型算法项目，还应给出至少一个输入示例和预期输出，使读者无需阅读全部源码就能判断项目是否可用。原始路径 <code>C&amp;C++/69AverageStudentGrade</code> 与线上聚合仓库 <code>C-CPP-Demo</code> 提供了历史坐标，当前独立仓库则提供更窄的阅读入口；两边应当通过说明互相解释，而不是被当成完全相同的快照。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+<h3 id="可维护性与耦合"><a href="#可维护性与耦合" class="headerlink" title="可维护性与耦合"></a>可维护性与耦合</h3><p>进一步追问，测试策略应当从风险出发。数值题重点检查范围和精度，数据结构题重点检查结构不变量，交互项目重点检查状态转换，视觉项目重点检查空帧和资源释放，数据库项目重点检查约束和重复执行。测试不一定都要自动化，但必须能够被重复执行，并且失败信息足以定位问题。项目规模只有 1 个源码或配置文件、约 210 行有效代码，但这并不妨碍采用完整验证思路：先固定输入输出，再验证核心不变量，最后讨论性能与扩展。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+<h3 id="代码审查清单"><a href="#代码审查清单" class="headerlink" title="代码审查清单"></a>代码审查清单</h3><p>把讨论落到 <code>CppAverageStudentGrade</code>，反例思维要求主动寻找能推翻当前结论的输入。一个程序通过十组正常样例，并不能证明它在空输入、极端规模或异常设备下仍然正确。把反例写进文章，不是贬低作品，而是让技术判断更可信。能够清楚说明边界的人，比只会展示成功路径的人更接近成熟工程师。这一原则会直接影响 <code>Main.c</code> 的组织方式，也会影响 <code>main、OneGradeAverage、AllGradeAverage</code> 等函数之间的责任划分。读者不需要先记住全部源码，但必须能够从文档明确判断哪一段负责读取、哪一段负责计算、哪一段负责输出。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+<h3 id="反例比成功截图更有说服力"><a href="#反例比成功截图更有说服力" class="headerlink" title="反例比成功截图更有说服力"></a>反例比成功截图更有说服力</h3><p>对 <code>Average Student Grade</code> 而言，长期维护依赖于低耦合和明确接口。输入输出、核心算法、持久化和界面如果纠缠在一起，任何小改动都会迫使整个程序重新验证。即使当前项目只有几百行，也可以先抽出一个纯函数或一个数据模型；这些早期边界会在项目扩展时持续产生回报。当前目录中的 <code>基础数据表示</code> 体现了最基础的数据关系，而 main、OneGradeAverage、AllGradeAverage 则把这种关系推进成可执行流程。任何重构都必须先验证这些关系没有被命名、格式化或目录搬迁改变。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+<h3 id="教学价值与作品价值的区别"><a href="#教学价值与作品价值的区别" class="headerlink" title="教学价值与作品价值的区别"></a>教学价值与作品价值的区别</h3><p>从维护者的角度看，单个课程题目的价值，往往不在答案本身，而在它能否迁移到更大的问题。链表练习迁移为内存管理，调度练习迁移为队列服务，页面布局迁移为组件设计，数据库约束迁移为业务一致性。把迁移关系写清楚，历史练习就不再是一个孤立的文件，而是知识网络中的一个节点。原始路径 <code>C&amp;C++/69AverageStudentGrade</code> 与线上聚合仓库 <code>C-CPP-Demo</code> 提供了历史坐标，当前独立仓库则提供更窄的阅读入口；两边应当通过说明互相解释，而不是被当成完全相同的快照。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+<h3 id="下一轮迭代的完成标准"><a href="#下一轮迭代的完成标准" class="headerlink" title="下一轮迭代的完成标准"></a>下一轮迭代的完成标准</h3><p>进一步追问，工程取舍意味着承认没有一种实现同时满足所有目标。更严格的校验会增加代码，更通用的抽象会增加阅读成本，更多日志会造成输出噪声。合理的做法是根据项目目标确定优先级，并把取舍写出来。课程作业可以优先清晰和可验证；生产系统则可能优先容错、可观测性和兼容性。项目规模只有 1 个源码或配置文件、约 210 行有效代码，但这并不妨碍采用完整验证思路：先固定输入输出，再验证核心不变量，最后讨论性能与扩展。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+<h3 id="输入验证的第一道门"><a href="#输入验证的第一道门" class="headerlink" title="输入验证的第一道门"></a>输入验证的第一道门</h3><p>把讨论落到 <code>CppAverageStudentGrade</code>，统一命名和格式能减少认知切换，但它们只是工程卫生，不是质量本身。大驼峰、左括号换行和作者水印都可以形成个人风格，但外部 API、语言标准库和框架约定仍应保持原样。风格规则只有在不破坏语义、工具链和协作接口时才值得强制执行。这一原则会直接影响 <code>Main.c</code> 的组织方式，也会影响 <code>main、OneGradeAverage、AllGradeAverage</code> 等函数之间的责任划分。读者不需要先记住全部源码，但必须能够从文档明确判断哪一段负责读取、哪一段负责计算、哪一段负责输出。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+<h3 id="输出格式的稳定性"><a href="#输出格式的稳定性" class="headerlink" title="输出格式的稳定性"></a>输出格式的稳定性</h3><p>对 <code>Average Student Grade</code> 而言，可重复性并不是一句口号，它要求同一个仓库在新机器上能够只依靠文档和构建文件恢复运行环境。路径、编译器、依赖版本、字符编码和运行命令都必须能被另一个人理解。项目规模越小，越容易把个人机器上的隐含条件省略掉，最后形成“作者能跑、别人不能跑”的脆弱状态。整理这类历史代码时，最值得保留的并不是某一行巧妙写法，而是把隐含前提转写成可执行步骤的能力。当前目录中的 <code>基础数据表示</code> 体现了最基础的数据关系，而 main、OneGradeAverage、AllGradeAverage 则把这种关系推进成可执行流程。任何重构都必须先验证这些关系没有被命名、格式化或目录搬迁改变。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+<h3 id="依赖声明的完整性"><a href="#依赖声明的完整性" class="headerlink" title="依赖声明的完整性"></a>依赖声明的完整性</h3><p>从维护者的角度看，输入契约决定了程序如何理解调用者。数字输入是否允许负数，字符串是否允许空串，文件名是否需要扩展名，矩阵各行长度是否必须一致，这些问题看似只是界面细节，实际上会一路传播到核心算法。一个稳健实现应当在边界处一次性完成格式转换和范围检查，而不是把混合类型的数据带进深处，再依靠偶然成立的默认值继续运行。原始路径 <code>C&amp;C++/69AverageStudentGrade</code> 与线上聚合仓库 <code>C-CPP-Demo</code> 提供了历史坐标，当前独立仓库则提供更窄的阅读入口；两边应当通过说明互相解释，而不是被当成完全相同的快照。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+<h3 id="外部资源失效时的策略"><a href="#外部资源失效时的策略" class="headerlink" title="外部资源失效时的策略"></a>外部资源失效时的策略</h3><p>进一步追问，失败路径与成功路径同等重要。打开文件失败、内存分配失败、摄像头不可用、网络请求超时、数据库连接被拒绝，这些情况并不会因为示例数据运行成功而自动消失。成熟的工程会把资源释放和状态回滚写在正常流程旁边，使读者能够明确指出哪一步失败后系统仍保持一致。项目规模只有 1 个源码或配置文件、约 210 行有效代码，但这并不妨碍采用完整验证思路：先固定输入输出，再验证核心不变量，最后讨论性能与扩展。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+<h3 id="重构前后的行为对照"><a href="#重构前后的行为对照" class="headerlink" title="重构前后的行为对照"></a>重构前后的行为对照</h3><p>把讨论落到 <code>CppAverageStudentGrade</code>，数据结构的选择应当由访问模式决定。频繁按位置读取时，顺序结构更自然；频繁在中间插入和删除时，链表可能更合适；需要先进先出或后进先出时，队列和栈比通用数组更能表达约束。把实现写得复杂并不代表设计先进，真正的判断标准是结构是否让不变量更容易表达、测试和维护。这一原则会直接影响 <code>Main.c</code> 的组织方式，也会影响 <code>main、OneGradeAverage、AllGradeAverage</code> 等函数之间的责任划分。读者不需要先记住全部源码，但必须能够从文档明确判断哪一段负责读取、哪一段负责计算、哪一段负责输出。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+<h3 id="课程知识向工程知识的迁移"><a href="#课程知识向工程知识的迁移" class="headerlink" title="课程知识向工程知识的迁移"></a>课程知识向工程知识的迁移</h3><p>对 <code>Average Student Grade</code> 而言，边界测试的价值在于把“看起来正确”转换成可反驳的证据。空集合、单个元素、最大值、最小值、重复值、非法字符以及资源不可用，都是最容易暴露逻辑误判的位置。对于课程作业，边界测试还能揭示题目未明确说明的部分，使作者在 README 中主动声明适用范围，而不是让读者自己猜测。当前目录中的 <code>基础数据表示</code> 体现了最基础的数据关系，而 main、OneGradeAverage、AllGradeAverage 则把这种关系推进成可执行流程。任何重构都必须先验证这些关系没有被命名、格式化或目录搬迁改变。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+<h3 id="项目归档后的检索能力"><a href="#项目归档后的检索能力" class="headerlink" title="项目归档后的检索能力"></a>项目归档后的检索能力</h3><p>从维护者的角度看，复杂度分析不要求把每一行代码都换成公式，但必须能说明输入规模增长时哪一部分会成为瓶颈。一个短程序也可能包含嵌套扫描、重复分配或不必要的字符串拼接；一个较长程序也可能只是大量的输入输出。把关键循环、结构操作和资源开销分别说明，比简单贴一个渐近符号更有工程意义。原始路径 <code>C&amp;C++/69AverageStudentGrade</code> 与线上聚合仓库 <code>C-CPP-Demo</code> 提供了历史坐标，当前独立仓库则提供更窄的阅读入口；两边应当通过说明互相解释，而不是被当成完全相同的快照。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+<h3 id="公开成果的诚信边界"><a href="#公开成果的诚信边界" class="headerlink" title="公开成果的诚信边界"></a>公开成果的诚信边界</h3><p>进一步追问，可读性来自稳定的命名、短小的责任边界和一致的格式，而不是注释数量本身。注释应该解释为什么这样做、哪里存在约束、失败时会发生什么；代码本身则应直接说明做了什么。经过规范化后，原有逻辑仍需保持原意，不能为了视觉统一悄悄改变算法或接口。项目规模只有 1 个源码或配置文件、约 210 行有效代码，但这并不妨碍采用完整验证思路：先固定输入输出，再验证核心不变量，最后讨论性能与扩展。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+<h3 id="题目约束与软件契约"><a href="#题目约束与软件契约" class="headerlink" title="题目约束与软件契约"></a>题目约束与软件契约</h3><p>把讨论落到 <code>CppAverageStudentGrade</code>，学生时代的代码既是技术材料，也是时间证据。它记录了当时掌握的工具、课程要求和解决问题的方式。整理历史项目时，需要同时尊重原始意图和后来的工程标准：既不把早期代码神化为完美作品，也不因为它规模小就抹去真实价值。公开版本可以重构，但应当说明哪些是原始思路，哪些是后来补充的工程约束。这一原则会直接影响 <code>Main.c</code> 的组织方式，也会影响 <code>main、OneGradeAverage、AllGradeAverage</code> 等函数之间的责任划分。读者不需要先记住全部源码，但必须能够从文档明确判断哪一段负责读取、哪一段负责计算、哪一段负责输出。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+<h3 id="独立仓库的发布边界"><a href="#独立仓库的发布边界" class="headerlink" title="独立仓库的发布边界"></a>独立仓库的发布边界</h3><p>对 <code>Average Student Grade</code> 而言，原创声明必须建立在证据上。目录来源、许可证、Git 远程地址、作者水印和代码结构都可能提供线索。只要存在明显第三方来源，就不能为了增加仓库数量而把它包装成个人作品。对混合项目，应拆分原创部分或明确引用关系；无法确认时宁可不发布，也不制造错误归属。当前目录中的 <code>基础数据表示</code> 体现了最基础的数据关系，而 main、OneGradeAverage、AllGradeAverage 则把这种关系推进成可执行流程。任何重构都必须先验证这些关系没有被命名、格式化或目录搬迁改变。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+<h3 id="历史版本的可比性"><a href="#历史版本的可比性" class="headerlink" title="历史版本的可比性"></a>历史版本的可比性</h3><p>从维护者的角度看，高质量 README 不是截图堆叠，也不是空洞徽章。它应当回答读者最关心的问题：项目解决什么、如何运行、核心文件在哪里、输入输出是什么、已知限制有哪些。对于小型算法项目，还应给出至少一个输入示例和预期输出，使读者无需阅读全部源码就能判断项目是否可用。原始路径 <code>C&amp;C++/69AverageStudentGrade</code> 与线上聚合仓库 <code>C-CPP-Demo</code> 提供了历史坐标，当前独立仓库则提供更窄的阅读入口；两边应当通过说明互相解释，而不是被当成完全相同的快照。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+<h3 id="命名系统中的语义负担"><a href="#命名系统中的语义负担" class="headerlink" title="命名系统中的语义负担"></a>命名系统中的语义负担</h3><p>进一步追问，测试策略应当从风险出发。数值题重点检查范围和精度，数据结构题重点检查结构不变量，交互项目重点检查状态转换，视觉项目重点检查空帧和资源释放，数据库项目重点检查约束和重复执行。测试不一定都要自动化，但必须能够被重复执行，并且失败信息足以定位问题。项目规模只有 1 个源码或配置文件、约 210 行有效代码，但这并不妨碍采用完整验证思路：先固定输入输出，再验证核心不变量，最后讨论性能与扩展。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+<h3 id="类型、范围与精度"><a href="#类型、范围与精度" class="headerlink" title="类型、范围与精度"></a>类型、范围与精度</h3><p>把讨论落到 <code>CppAverageStudentGrade</code>，反例思维要求主动寻找能推翻当前结论的输入。一个程序通过十组正常样例，并不能证明它在空输入、极端规模或异常设备下仍然正确。把反例写进文章，不是贬低作品，而是让技术判断更可信。能够清楚说明边界的人，比只会展示成功路径的人更接近成熟工程师。这一原则会直接影响 <code>Main.c</code> 的组织方式，也会影响 <code>main、OneGradeAverage、AllGradeAverage</code> 等函数之间的责任划分。读者不需要先记住全部源码，但必须能够从文档明确判断哪一段负责读取、哪一段负责计算、哪一段负责输出。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+<h3 id="资源生命周期"><a href="#资源生命周期" class="headerlink" title="资源生命周期"></a>资源生命周期</h3><p>对 <code>Average Student Grade</code> 而言，长期维护依赖于低耦合和明确接口。输入输出、核心算法、持久化和界面如果纠缠在一起，任何小改动都会迫使整个程序重新验证。即使当前项目只有几百行，也可以先抽出一个纯函数或一个数据模型；这些早期边界会在项目扩展时持续产生回报。当前目录中的 <code>基础数据表示</code> 体现了最基础的数据关系，而 main、OneGradeAverage、AllGradeAverage 则把这种关系推进成可执行流程。任何重构都必须先验证这些关系没有被命名、格式化或目录搬迁改变。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+<h3 id="时间与顺序假设"><a href="#时间与顺序假设" class="headerlink" title="时间与顺序假设"></a>时间与顺序假设</h3><p>从维护者的角度看，单个课程题目的价值，往往不在答案本身，而在它能否迁移到更大的问题。链表练习迁移为内存管理，调度练习迁移为队列服务，页面布局迁移为组件设计，数据库约束迁移为业务一致性。把迁移关系写清楚，历史练习就不再是一个孤立的文件，而是知识网络中的一个节点。原始路径 <code>C&amp;C++/69AverageStudentGrade</code> 与线上聚合仓库 <code>C-CPP-Demo</code> 提供了历史坐标，当前独立仓库则提供更窄的阅读入口；两边应当通过说明互相解释，而不是被当成完全相同的快照。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+<h3 id="结构不变量"><a href="#结构不变量" class="headerlink" title="结构不变量"></a>结构不变量</h3><p>进一步追问，工程取舍意味着承认没有一种实现同时满足所有目标。更严格的校验会增加代码，更通用的抽象会增加阅读成本，更多日志会造成输出噪声。合理的做法是根据项目目标确定优先级，并把取舍写出来。课程作业可以优先清晰和可验证；生产系统则可能优先容错、可观测性和兼容性。项目规模只有 1 个源码或配置文件、约 210 行有效代码，但这并不妨碍采用完整验证思路：先固定输入输出，再验证核心不变量，最后讨论性能与扩展。</p>
+<p>具体到本项目，除零、非法字符和越界输入必须在进入计算前被拒绝。如果这条性质无法在一组明确边界下成立，那么即使展示样例看起来正确，也仍然缺少足以公开承诺的工程证据。测试应在 <code>Main.c</code> 之前准备数据，在核心流程之后检查结果，并让失败信息指向具体输入，而不是只输出一个笼统错误。</p>
+<p>这里还必须保留一个反例：手写代码、历史年代和作者水印能够证明这段经历真实存在，却不能自动证明实现没有缺陷。零值、负数、极大值、非法文本和格式边界都应当被单独询问预期结果；如果某项尚未验证，就应在 README 或文章中标记为待办，而不是用绝对化语言掩盖不确定性。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://yuzhang.wang">YuZhangWang</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://yuzhang.wang/175-cpp-average-student-grade/">https://yuzhang.wang/175-cpp-average-student-grade/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://yuzhang.wang" target="_blank">YuZhangWang的领域</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/C/">C++</a><a class="post-meta__tags" href="/tags/%E8%BE%93%E5%85%A5%E8%AE%A1%E7%AE%97%E4%B8%8E%E6%8E%A7%E5%88%B6%E6%B5%81/">输入计算与控制流</a></div><div class="post-share"><div class="social-share" data-image="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-175-average-student-grade.svg" data-sites="wechat,qq,weibo"></div><link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195242695.jpg" target="_blank"><img class="post-qr-code-img" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195242695.jpg" alt="支付宝" loading='lazy'/></a><div class="post-qr-code-desc">支付宝</div></li><li class="reward-item"><a href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195556282.png" target="_blank"><img class="post-qr-code-img" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195556282.png" alt="微信" loading='lazy'/></a><div class="post-qr-code-desc">微信</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/178-cpp-binary-tree-final-algorithm-problem/" title="Binary Tree Final Algorithm Problem：树结构——从原始作业到可复现工程"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-178-binary-tree-final-algorithm-problem.svg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post" loading='lazy'><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">Binary Tree Final Algorithm Problem：树结构——从原始作业到可复现工程</div></div><div class="info-2"><div class="info-item-1"> 本文讨论的是 YuZhangWang 学生时代保存的原始课程项目在当前磁盘上的重构版本。文章把“历史真实性”和“工程评价”分开：代码确实记录了当时的学习过程，但手写、年代早或目录多，并不自动证明它就是完美实现。凡是第三方来源、聚合缓存和无法确认归属的内容，都没有被包装成原创成果。  摘要Binary Tree Final Algorithm Problem是一个规模为 1 个源码或配置文件、约 92 行有效代码的C++学习笔记项目。它原本属于树与递归遍历中的课程练习，现在被拆成独立仓库 CppBinaryTreeFinalAlgorithmProblem，并补上了运行方式、结构说明、边界检查和反例讨论。本文不从“这个项目有多伟大”出发，而是从一个更可检验的问题出发：这段历史代码究竟解决了什么，哪些部分能够被证明，哪些部分仍然依赖当时的隐含前提？ 项目的核心概念是根节点、子树、空指针、遍历顺序和递归边界。其最重要的不变量可以写成：递归函数必须以空指针为终止条件，并在访问节点前保持父子关系不被破坏。围绕这个不变量，本文依次讨论源码结构、控制流、输入输出契约、复杂度和失败路径，再比较...</div></div></div></a><a class="pagination-related" href="/176-cpp-banker-algorithm/" title="银行家算法——从原始作业到可复现工程"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-176-banker-algorithm.svg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post" loading='lazy'><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">银行家算法——从原始作业到可复现工程</div></div><div class="info-2"><div class="info-item-1"> 本文讨论的是 YuZhangWang 学生时代保存的原始课程项目在当前磁盘上的重构版本。文章把“历史真实性”和“工程评价”分开：代码确实记录了当时的学习过程，但手写、年代早或目录多，并不自动证明它就是完美实现。凡是第三方来源、聚合缓存和无法确认归属的内容，都没有被包装成原创成果。  摘要银行家算法是一个规模为 1 个源码或配置文件、约 175 行有效代码的C++学习笔记项目。它原本属于操作系统资源分配中的课程练习，现在被拆成独立仓库 CppBankerAlgorithm，并补上了运行方式、结构说明、边界检查和反例讨论。本文不从“这个项目有多伟大”出发，而是从一个更可检验的问题出发：这段历史代码究竟解决了什么，哪些部分能够被证明，哪些部分仍然依赖当时的隐含前提？ 项目的核心概念是安全状态、可用资源、最大需求、已分配矩阵和需求矩阵。其最重要的不变量可以写成：每次试探性分配都必须先恢复工作向量，再判断是否存在完整安全序列。围绕这个不变量，本文依次讨论源码结构、控制流、输入输出契约、复杂度和失败路径，再比较它在早期聚合仓库、旧独立仓库和当前版本之间的差异。最后给出一个清醒结论：学生时代...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/221-cpp-object-array-for-highest-grade/" title="Object Array For Highest Grade：输入计算与控制流——从原始作业到可复现工程"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-221-object-array-for-highest-grade.svg" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2026-12-03</div><div class="info-item-2">Object Array For Highest Grade：输入计算与控制流——从原始作业到可复现工程</div></div><div class="info-2"><div class="info-item-1"> 本文讨论的是 YuZhangWang 学生时代保存的原始课程项目在当前磁盘上的重构版本。文章把“历史真实性”和“工程评价”分开：代码确实记录了当时的学习过程，但手写、年代早或目录多，并不自动证明它就是完美实现。凡是第三方来源、聚合缓存和无法确认归属的内容，都没有被包装成原创成果。  摘要Object Array For Highest Grade是一个规模为 1 个源码或配置文件、约 80 行有效代码的C++学习笔记项目。它原本属于公式实现、输入校验与结果格式化中的课程练习，现在被拆成独立仓库 CppObjectArrayForHighestGrade，并补上了运行方式、结构说明、边界检查和反例讨论。本文不从“这个项目有多伟大”出发，而是从一个更可检验的问题出发：这段历史代码究竟解决了什么，哪些部分能够被证明，哪些部分仍然依赖当时的隐含前提？ 项目的核心概念是输入范围、公式优先级、数值类型和输出精度。其最重要的不变量可以写成：除零、非法字符和越界输入必须在进入计算前被拒绝。围绕这个不变量，本文依次讨论源码结构、控制流、输入输出契约、复杂度和失败路径，再比较它在早期聚合仓库、旧独...</div></div></div></a><a class="pagination-related" href="/191-cpp-deposit-rates/" title="Deposit Rates：输入计算与控制流——从原始作业到可复现工程"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-191-deposit-rates.svg" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2026-12-03</div><div class="info-item-2">Deposit Rates：输入计算与控制流——从原始作业到可复现工程</div></div><div class="info-2"><div class="info-item-1"> 本文讨论的是 YuZhangWang 学生时代保存的原始课程项目在当前磁盘上的重构版本。文章把“历史真实性”和“工程评价”分开：代码确实记录了当时的学习过程，但手写、年代早或目录多，并不自动证明它就是完美实现。凡是第三方来源、聚合缓存和无法确认归属的内容，都没有被包装成原创成果。  摘要Deposit Rates是一个规模为 1 个源码或配置文件、约 15 行有效代码的C++学习笔记项目。它原本属于公式实现、输入校验与结果格式化中的课程练习，现在被拆成独立仓库 CppDepositRates，并补上了运行方式、结构说明、边界检查和反例讨论。本文不从“这个项目有多伟大”出发，而是从一个更可检验的问题出发：这段历史代码究竟解决了什么，哪些部分能够被证明，哪些部分仍然依赖当时的隐含前提？ 项目的核心概念是输入范围、公式优先级、数值类型和输出精度。其最重要的不变量可以写成：除零、非法字符和越界输入必须在进入计算前被拒绝。围绕这个不变量，本文依次讨论源码结构、控制流、输入输出契约、复杂度和失败路径，再比较它在早期聚合仓库、旧独立仓库和当前版本之间的差异。最后给出一个清醒结论：学生时代的手...</div></div></div></a><a class="pagination-related" href="/244-cpp-student-achievement-management-system/" title="Student Achievement Management System：管理系统——从原始作业到可复现工程"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-244-student-achievement-management-system.svg" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2026-12-03</div><div class="info-item-2">Student Achievement Management System：管理系统——从原始作业到可复现工程</div></div><div class="info-2"><div class="info-item-1"> 本文讨论的是 YuZhangWang 学生时代保存的原始课程项目在当前磁盘上的重构版本。文章把“历史真实性”和“工程评价”分开：代码确实记录了当时的学习过程，但手写、年代早或目录多，并不自动证明它就是完美实现。凡是第三方来源、聚合缓存和无法确认归属的内容，都没有被包装成原创成果。  摘要Student Achievement Management System是一个规模为 1 个源码或配置文件、约 64 行有效代码的C++学习笔记项目。它原本属于实体建模、增删查改与持久化中的课程练习，现在被拆成独立仓库 CppStudentAchievementManagementSystem，并补上了运行方式、结构说明、边界检查和反例讨论。本文不从“这个项目有多伟大”出发，而是从一个更可检验的问题出发：这段历史代码究竟解决了什么，哪些部分能够被证明，哪些部分仍然依赖当时的隐含前提？ 项目的核心概念是实体、标识、状态变更、查询条件和持久化边界。其最重要的不变量可以写成：删除和更新必须先定位实体，任何失败都不能留下半完成记录。围绕这个不变量，本文依次讨论源码结构、控制流、输入输出契约、复杂度和失...</div></div></div></a><a class="pagination-related" href="/220-cpp-my-string-standard-format/" title="My String Standard Format：字符串处理——从原始作业到可复现工程"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-220-my-string-standard-format.svg" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2026-12-03</div><div class="info-item-2">My String Standard Format：字符串处理——从原始作业到可复现工程</div></div><div class="info-2"><div class="info-item-1"> 本文讨论的是 YuZhangWang 学生时代保存的原始课程项目在当前磁盘上的重构版本。文章把“历史真实性”和“工程评价”分开：代码确实记录了当时的学习过程，但手写、年代早或目录多，并不自动证明它就是完美实现。凡是第三方来源、聚合缓存和无法确认归属的内容，都没有被包装成原创成果。  摘要My String Standard Format是一个规模为 1 个源码或配置文件、约 120 行有效代码的C++学习笔记项目。它原本属于字符扫描、拷贝和反转中的课程练习，现在被拆成独立仓库 CppMyStringStandardFormat，并补上了运行方式、结构说明、边界检查和反例讨论。本文不从“这个项目有多伟大”出发，而是从一个更可检验的问题出发：这段历史代码究竟解决了什么，哪些部分能够被证明，哪些部分仍然依赖当时的隐含前提？ 项目的核心概念是终止符、有效长度、字符分类和原地修改边界。其最重要的不变量可以写成：任何写入都不能越过目标缓冲区，任何读取都不能依赖未初始化的字符。围绕这个不变量，本文依次讨论源码结构、控制流、输入输出契约、复杂度和失败路径，再比较它在早期聚合仓库、旧独立仓库和当...</div></div></div></a><a class="pagination-related" href="/251-cpp-total-production/" title="Total Production：代码实践——从原始作业到可复现工程"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-251-total-production.svg" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2026-12-03</div><div class="info-item-2">Total Production：代码实践——从原始作业到可复现工程</div></div><div class="info-2"><div class="info-item-1"> 本文讨论的是 YuZhangWang 学生时代保存的原始课程项目在当前磁盘上的重构版本。文章把“历史真实性”和“工程评价”分开：代码确实记录了当时的学习过程，但手写、年代早或目录多，并不自动证明它就是完美实现。凡是第三方来源、聚合缓存和无法确认归属的内容，都没有被包装成原创成果。  摘要Total Production是一个规模为 1 个源码或配置文件、约 7 行有效代码的C++学习笔记项目。它原本属于程序设计中的课程练习，现在被拆成独立仓库 CppTotalProduction，并补上了运行方式、结构说明、边界检查和反例讨论。本文不从“这个项目有多伟大”出发，而是从一个更可检验的问题出发：这段历史代码究竟解决了什么，哪些部分能够被证明，哪些部分仍然依赖当时的隐含前提？ 项目的核心概念是输入、状态、处理步骤和输出之间的关系。其最重要的不变量可以写成：所有输入都必须在使用前校验，所有失败路径都必须给出明确结果。围绕这个不变量，本文依次讨论源码结构、控制流、输入输出契约、复杂度和失败路径，再比较它在早期聚合仓库、旧独立仓库和当前版本之间的差异。最后给出一个清醒结论：学生时代的手写经...</div></div></div></a><a class="pagination-related" href="/246-cpp-test/" title="Test：代码实践——从原始作业到可复现工程"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-246-test.svg" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2026-12-03</div><div class="info-item-2">Test：代码实践——从原始作业到可复现工程</div></div><div class="info-2"><div class="info-item-1"> 本文讨论的是 YuZhangWang 学生时代保存的原始课程项目在当前磁盘上的重构版本。文章把“历史真实性”和“工程评价”分开：代码确实记录了当时的学习过程，但手写、年代早或目录多，并不自动证明它就是完美实现。凡是第三方来源、聚合缓存和无法确认归属的内容，都没有被包装成原创成果。  摘要Test是一个规模为 1 个源码或配置文件、约 44 行有效代码的C++学习笔记项目。它原本属于程序设计中的课程练习，现在被拆成独立仓库 CppTest，并补上了运行方式、结构说明、边界检查和反例讨论。本文不从“这个项目有多伟大”出发，而是从一个更可检验的问题出发：这段历史代码究竟解决了什么，哪些部分能够被证明，哪些部分仍然依赖当时的隐含前提？ 项目的核心概念是输入、状态、处理步骤和输出之间的关系。其最重要的不变量可以写成：所有输入都必须在使用前校验，所有失败路径都必须给出明确结果。围绕这个不变量，本文依次讨论源码结构、控制流、输入输出契约、复杂度和失败路径，再比较它在早期聚合仓库、旧独立仓库和当前版本之间的差异。最后给出一个清醒结论：学生时代的手写经历有不可替代的纪念价值，但公开仓库的价值需要...</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="giscus-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202210171416164.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar" loading='lazy'/></div><div class="author-info-name">YuZhangWang</div><div class="author-info-description">PLUSULTRA!</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">330</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">348</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://yuzhang-wang.translate.goog/?_x_tr_sl=zh-CN&amp;_x_tr_tl=en&amp;_x_tr_hl=zh-CN&amp;_x_tr_pto=wapp"><i class="fa-solid fa-earth-americas"></i><span>English Version Blog</span></a><div class="card-info-social-icons"><a class="social-icon" href="mailto:YuZhangWang233@163.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a><a class="social-icon" href="https://github.com/YuZhangWang" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="https://space.bilibili.com/19474542" target="_blank" title="bilibili"><i class="fab fa-bilibili" style="color: #FB7299;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/mmqrcode1615295634051.png" target="_blank" title="WeChat"><i class="fab fa-weixin" style="color: #199D18;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/qrcode_1615295622746.jpg" target="_blank" title="QQ"><i class="fab fa-qq" style="color: #4AABE7;"></i></a><a class="social-icon" href="https://yuzhang.wang/rss2.xml" target="_blank" title="RSS"><i class="fa-solid fa-rss" style="color: #F99C36;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">1.视频发布于B站，文章发布于博客</br> 2.待修复bug:无</br> 3.待优化地方:无</br></div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%91%98%E8%A6%81"><span class="toc-number">1.</span> <span class="toc-text">摘要</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%A0%94%E7%A9%B6%E8%83%8C%E6%99%AF%E4%B8%8E%E9%97%AE%E9%A2%98%E8%BE%B9%E7%95%8C"><span class="toc-number">2.</span> <span class="toc-text">研究背景与问题边界</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%BA%90%E7%A0%81%E6%A1%A3%E6%A1%88%E4%B8%8E%E7%9B%AE%E5%BD%95%E8%A7%82%E5%AF%9F"><span class="toc-number">3.</span> <span class="toc-text">源码档案与目录观察</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E7%BB%93%E6%9E%84%E5%88%86%E6%9E%90"><span class="toc-number">4.</span> <span class="toc-text">核心结构分析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E4%BB%A3%E7%A0%81%E7%89%87%E6%AE%B5"><span class="toc-number">5.</span> <span class="toc-text">关键代码片段</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%AD%A3%E7%A1%AE%E6%80%A7%E8%AE%BA%E8%AF%81"><span class="toc-number">6.</span> <span class="toc-text">正确性论证</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A4%8D%E6%9D%82%E5%BA%A6%E4%B8%8E%E8%B5%84%E6%BA%90%E5%88%86%E6%9E%90"><span class="toc-number">7.</span> <span class="toc-text">复杂度与资源分析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA%E5%A5%91%E7%BA%A6%E4%B8%8E%E5%BC%82%E5%B8%B8%E8%BE%B9%E7%95%8C"><span class="toc-number">8.</span> <span class="toc-text">输入输出契约与异常边界</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%AF%E5%A4%8D%E7%8E%B0%E5%AE%9E%E9%AA%8C"><span class="toc-number">9.</span> <span class="toc-text">可复现实验</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8E%E5%8E%86%E5%8F%B2%E7%89%88%E6%9C%AC%E5%92%8C%E7%BA%BF%E4%B8%8A%E4%BB%93%E5%BA%93%E7%9A%84%E6%AF%94%E8%BE%83"><span class="toc-number">10.</span> <span class="toc-text">与历史版本和线上仓库的比较</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%9C%80%E8%A6%81%E4%BF%9D%E7%95%99%E7%9A%84%E5%8F%8D%E4%BE%8B"><span class="toc-number">11.</span> <span class="toc-text">需要保留的反例</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%AF%E7%BB%B4%E6%8A%A4%E6%80%A7%E8%AF%84%E4%BC%B0"><span class="toc-number">12.</span> <span class="toc-text">可维护性评估</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%8E%E7%BB%AD%E6%94%B9%E8%BF%9B%E8%B7%AF%E7%BA%BF"><span class="toc-number">13.</span> <span class="toc-text">后续改进路线</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AD%A6%E4%B9%A0%E4%BB%B7%E5%80%BC%E4%B8%8E%E8%BF%81%E7%A7%BB"><span class="toc-number">14.</span> <span class="toc-text">学习价值与迁移</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E8%AE%BA"><span class="toc-number">15.</span> <span class="toc-text">结论</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Reference"><span class="toc-number">16.</span> <span class="toc-text">Reference</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AD%A6%E4%B9%A0%E8%BF%81%E7%A7%BB"><span class="toc-number">16.1.</span> <span class="toc-text">学习迁移</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B7%A5%E7%A8%8B%E5%8F%96%E8%88%8D"><span class="toc-number">16.2.</span> <span class="toc-text">工程取舍</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%91%BD%E5%90%8D%E4%B8%8E%E6%A0%BC%E5%BC%8F"><span class="toc-number">16.3.</span> <span class="toc-text">命名与格式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%AF%E9%87%8D%E5%A4%8D%E6%80%A7"><span class="toc-number">16.4.</span> <span class="toc-text">可重复性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E5%A5%91%E7%BA%A6"><span class="toc-number">16.5.</span> <span class="toc-text">输入契约</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%A4%B1%E8%B4%A5%E8%B7%AF%E5%BE%84"><span class="toc-number">16.6.</span> <span class="toc-text">失败路径</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E9%80%89%E6%8B%A9"><span class="toc-number">16.7.</span> <span class="toc-text">数据结构选择</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BE%B9%E7%95%8C%E6%B5%8B%E8%AF%95"><span class="toc-number">16.8.</span> <span class="toc-text">边界测试</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%A4%8D%E6%9D%82%E5%BA%A6"><span class="toc-number">16.9.</span> <span class="toc-text">复杂度</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%AF%E8%AF%BB%E6%80%A7"><span class="toc-number">16.10.</span> <span class="toc-text">可读性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8E%86%E5%8F%B2%E8%AF%81%E6%8D%AE"><span class="toc-number">16.11.</span> <span class="toc-text">历史证据</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%8E%E7%AC%AC%E4%B8%89%E6%96%B9%E4%BB%A3%E7%A0%81%E7%9A%84%E8%BE%B9%E7%95%8C"><span class="toc-number">16.12.</span> <span class="toc-text">与第三方代码的边界</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%87%E6%A1%A3%E8%B4%A8%E9%87%8F"><span class="toc-number">16.13.</span> <span class="toc-text">文档质量</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B5%8B%E8%AF%95%E7%AD%96%E7%95%A5"><span class="toc-number">16.14.</span> <span class="toc-text">测试策略</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%8D%E4%BE%8B%E6%80%9D%E7%BB%B4"><span class="toc-number">16.15.</span> <span class="toc-text">反例思维</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%95%BF%E6%9C%9F%E7%BB%B4%E6%8A%A4"><span class="toc-number">16.16.</span> <span class="toc-text">长期维护</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B7%A5%E7%A8%8B%E7%A0%94%E7%A9%B6%E9%99%84%E5%BD%95"><span class="toc-number">17.</span> <span class="toc-text">工程研究附录</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%88%E6%AD%A2%E6%80%A7%E4%B8%8E%E5%BE%AA%E7%8E%AF%E6%8E%A8%E8%BF%9B"><span class="toc-number">17.1.</span> <span class="toc-text">终止性与循环推进</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%A4%B1%E8%B4%A5%E4%BC%A0%E6%92%AD%E4%B8%8E%E8%AF%8A%E6%96%AD%E4%BF%A1%E6%81%AF"><span class="toc-number">17.2.</span> <span class="toc-text">失败传播与诊断信息</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B5%8B%E8%AF%95%E9%A2%84%E8%A8%80%E4%BB%8E%E5%93%AA%E9%87%8C%E6%9D%A5"><span class="toc-number">17.3.</span> <span class="toc-text">测试预言从哪里来</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE%E7%9A%84%E8%A6%86%E7%9B%96%E7%AD%96%E7%95%A5"><span class="toc-number">17.4.</span> <span class="toc-text">测试数据的覆盖策略</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%AF%E8%A7%82%E6%B5%8B%E6%80%A7%E4%B8%8E%E6%97%A5%E5%BF%97"><span class="toc-number">17.5.</span> <span class="toc-text">可观测性与日志</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE%E4%B8%8E%E5%8F%AF%E8%BF%81%E7%A7%BB%E6%80%A7"><span class="toc-number">17.6.</span> <span class="toc-text">配置与可迁移性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E5%85%A8%E4%B8%8E%E9%9A%90%E7%A7%81%E7%9A%84%E6%9C%80%E5%B0%8F%E6%A3%80%E6%9F%A5"><span class="toc-number">17.7.</span> <span class="toc-text">安全与隐私的最小检查</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%80%A7%E8%83%BD%E5%88%A4%E6%96%AD%E7%9A%84%E9%A1%BA%E5%BA%8F"><span class="toc-number">17.8.</span> <span class="toc-text">性能判断的顺序</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%B7%A8%E8%AF%AD%E8%A8%80%E6%8E%A5%E5%8F%A3%E7%9A%84%E8%BE%B9%E7%95%8C"><span class="toc-number">17.9.</span> <span class="toc-text">跨语言接口的边界</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%87%E6%A1%A3%E4%B8%AD%E7%9A%84%E8%AF%BB%E8%80%85%E8%B7%AF%E5%BE%84"><span class="toc-number">17.10.</span> <span class="toc-text">文档中的读者路径</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%89%88%E6%9C%AC%E6%8E%A7%E5%88%B6%E4%B8%8E%E5%8F%91%E5%B8%83%E8%BE%B9%E7%95%8C"><span class="toc-number">17.11.</span> <span class="toc-text">版本控制与发布边界</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%AF%E7%BB%B4%E6%8A%A4%E6%80%A7%E4%B8%8E%E8%80%A6%E5%90%88"><span class="toc-number">17.12.</span> <span class="toc-text">可维护性与耦合</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%A3%E7%A0%81%E5%AE%A1%E6%9F%A5%E6%B8%85%E5%8D%95"><span class="toc-number">17.13.</span> <span class="toc-text">代码审查清单</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%8D%E4%BE%8B%E6%AF%94%E6%88%90%E5%8A%9F%E6%88%AA%E5%9B%BE%E6%9B%B4%E6%9C%89%E8%AF%B4%E6%9C%8D%E5%8A%9B"><span class="toc-number">17.14.</span> <span class="toc-text">反例比成功截图更有说服力</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%99%E5%AD%A6%E4%BB%B7%E5%80%BC%E4%B8%8E%E4%BD%9C%E5%93%81%E4%BB%B7%E5%80%BC%E7%9A%84%E5%8C%BA%E5%88%AB"><span class="toc-number">17.15.</span> <span class="toc-text">教学价值与作品价值的区别</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%8B%E4%B8%80%E8%BD%AE%E8%BF%AD%E4%BB%A3%E7%9A%84%E5%AE%8C%E6%88%90%E6%A0%87%E5%87%86"><span class="toc-number">17.16.</span> <span class="toc-text">下一轮迭代的完成标准</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E9%AA%8C%E8%AF%81%E7%9A%84%E7%AC%AC%E4%B8%80%E9%81%93%E9%97%A8"><span class="toc-number">17.17.</span> <span class="toc-text">输入验证的第一道门</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E6%A0%BC%E5%BC%8F%E7%9A%84%E7%A8%B3%E5%AE%9A%E6%80%A7"><span class="toc-number">17.18.</span> <span class="toc-text">输出格式的稳定性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BE%9D%E8%B5%96%E5%A3%B0%E6%98%8E%E7%9A%84%E5%AE%8C%E6%95%B4%E6%80%A7"><span class="toc-number">17.19.</span> <span class="toc-text">依赖声明的完整性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%A4%96%E9%83%A8%E8%B5%84%E6%BA%90%E5%A4%B1%E6%95%88%E6%97%B6%E7%9A%84%E7%AD%96%E7%95%A5"><span class="toc-number">17.20.</span> <span class="toc-text">外部资源失效时的策略</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%87%8D%E6%9E%84%E5%89%8D%E5%90%8E%E7%9A%84%E8%A1%8C%E4%B8%BA%E5%AF%B9%E7%85%A7"><span class="toc-number">17.21.</span> <span class="toc-text">重构前后的行为对照</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AF%BE%E7%A8%8B%E7%9F%A5%E8%AF%86%E5%90%91%E5%B7%A5%E7%A8%8B%E7%9F%A5%E8%AF%86%E7%9A%84%E8%BF%81%E7%A7%BB"><span class="toc-number">17.22.</span> <span class="toc-text">课程知识向工程知识的迁移</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%A1%B9%E7%9B%AE%E5%BD%92%E6%A1%A3%E5%90%8E%E7%9A%84%E6%A3%80%E7%B4%A2%E8%83%BD%E5%8A%9B"><span class="toc-number">17.23.</span> <span class="toc-text">项目归档后的检索能力</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%AC%E5%BC%80%E6%88%90%E6%9E%9C%E7%9A%84%E8%AF%9A%E4%BF%A1%E8%BE%B9%E7%95%8C"><span class="toc-number">17.24.</span> <span class="toc-text">公开成果的诚信边界</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%A2%98%E7%9B%AE%E7%BA%A6%E6%9D%9F%E4%B8%8E%E8%BD%AF%E4%BB%B6%E5%A5%91%E7%BA%A6"><span class="toc-number">17.25.</span> <span class="toc-text">题目约束与软件契约</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%8B%AC%E7%AB%8B%E4%BB%93%E5%BA%93%E7%9A%84%E5%8F%91%E5%B8%83%E8%BE%B9%E7%95%8C"><span class="toc-number">17.26.</span> <span class="toc-text">独立仓库的发布边界</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8E%86%E5%8F%B2%E7%89%88%E6%9C%AC%E7%9A%84%E5%8F%AF%E6%AF%94%E6%80%A7"><span class="toc-number">17.27.</span> <span class="toc-text">历史版本的可比性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%91%BD%E5%90%8D%E7%B3%BB%E7%BB%9F%E4%B8%AD%E7%9A%84%E8%AF%AD%E4%B9%89%E8%B4%9F%E6%8B%85"><span class="toc-number">17.28.</span> <span class="toc-text">命名系统中的语义负担</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%B1%BB%E5%9E%8B%E3%80%81%E8%8C%83%E5%9B%B4%E4%B8%8E%E7%B2%BE%E5%BA%A6"><span class="toc-number">17.29.</span> <span class="toc-text">类型、范围与精度</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%B5%84%E6%BA%90%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"><span class="toc-number">17.30.</span> <span class="toc-text">资源生命周期</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%97%B6%E9%97%B4%E4%B8%8E%E9%A1%BA%E5%BA%8F%E5%81%87%E8%AE%BE"><span class="toc-number">17.31.</span> <span class="toc-text">时间与顺序假设</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%93%E6%9E%84%E4%B8%8D%E5%8F%98%E9%87%8F"><span class="toc-number">17.32.</span> <span class="toc-text">结构不变量</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/172-cpp-all-primes-between100-and200/" title="一百到二百之间的素数——从原始作业到可复现工程"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-172-all-primes-between100-and200.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="一百到二百之间的素数——从原始作业到可复现工程" loading='lazy'/></a><div class="content"><a class="title" href="/172-cpp-all-primes-between100-and200/" title="一百到二百之间的素数——从原始作业到可复现工程">一百到二百之间的素数——从原始作业到可复现工程</a><time datetime="2026-12-02T20:30:00.000Z" title="更新于 2026-12-03 04:30:00">2026-12-03</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/171-cpp-adjacency-table/" title="Adjacency Table：图结构——从原始作业到可复现工程"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-171-adjacency-table.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Adjacency Table：图结构——从原始作业到可复现工程" loading='lazy'/></a><div class="content"><a class="title" href="/171-cpp-adjacency-table/" title="Adjacency Table：图结构——从原始作业到可复现工程">Adjacency Table：图结构——从原始作业到可复现工程</a><time datetime="2026-12-02T20:30:00.000Z" title="更新于 2026-12-03 04:30:00">2026-12-03</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/173-cpp-all-primes-in-n/" title="All Primes In N：基础数论与数值计算——从原始作业到可复现工程"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-173-all-primes-in-n.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="All Primes In N：基础数论与数值计算——从原始作业到可复现工程" loading='lazy'/></a><div class="content"><a class="title" href="/173-cpp-all-primes-in-n/" title="All Primes In N：基础数论与数值计算——从原始作业到可复现工程">All Primes In N：基础数论与数值计算——从原始作业到可复现工程</a><time datetime="2026-12-02T20:30:00.000Z" title="更新于 2026-12-03 04:30:00">2026-12-03</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/174-cpp-approximate-pi/" title="Approximate Pi：基础数论与数值计算——从原始作业到可复现工程"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-174-approximate-pi.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Approximate Pi：基础数论与数值计算——从原始作业到可复现工程" loading='lazy'/></a><div class="content"><a class="title" href="/174-cpp-approximate-pi/" title="Approximate Pi：基础数论与数值计算——从原始作业到可复现工程">Approximate Pi：基础数论与数值计算——从原始作业到可复现工程</a><time datetime="2026-12-02T20:30:00.000Z" title="更新于 2026-12-03 04:30:00">2026-12-03</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/176-cpp-banker-algorithm/" title="银行家算法——从原始作业到可复现工程"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-176-banker-algorithm.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="银行家算法——从原始作业到可复现工程" loading='lazy'/></a><div class="content"><a class="title" href="/176-cpp-banker-algorithm/" title="银行家算法——从原始作业到可复现工程">银行家算法——从原始作业到可复现工程</a><time datetime="2026-12-02T20:30:00.000Z" title="更新于 2026-12-03 04:30:00">2026-12-03</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/175-cpp-average-student-grade/" title="Average Student Grade：输入计算与控制流——从原始作业到可复现工程"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-175-average-student-grade.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Average Student Grade：输入计算与控制流——从原始作业到可复现工程" loading='lazy'/></a><div class="content"><a class="title" href="/175-cpp-average-student-grade/" title="Average Student Grade：输入计算与控制流——从原始作业到可复现工程">Average Student Grade：输入计算与控制流——从原始作业到可复现工程</a><time datetime="2026-12-02T20:30:00.000Z" title="更新于 2026-12-03 04:30:00">2026-12-03</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"></div><div class="footer_custom_text"><div class="coin-title"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" alt="Moe" style="height:1.3em" loading='lazy'/>&nbsp;萌ICP备<a href="https://icp.gov.moe/?keyword=20238869" target="_blank" rel="noopener noreferrer">20238869</a>号&nbsp;<i class="fa-fw fas fa-duotone fa-cat"></i>&nbsp;<a href="https://github.com/YuZhangWang" target="_blank" rel="noopener noreferrer">YuZhangWang</a>&nbsp;©2019-Present</div><div class="coin-title">Powered By&nbsp;<a href="https://hexo.io/zh-cn/index.html" target="_blank" rel="noopener noreferrer">Hexo</a>&nbsp;|&nbsp;Theme By&nbsp;<a href="https://github.com/jerryc127/hexo-theme-butterfly" target="_blank" rel="noopener noreferrer">Butterfly</a></div><div class="coin-title"><a href="https://www.cloudflare.com" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202509140110525.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures01@main/img/20210826081712.svg" alt="Cloudflare" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://www.jsdelivr.com" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" alt="Jsdelivr" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://blogwe.com/" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" alt="博客大全" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://vim-adventures.com/" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" alt="vim-adventures" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://qwerty.kaiyi.cool/" target="_blank" rel="nofollow noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" alt="qwerty-learner" style="height:1.3em" loading='lazy'/></a></div></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><div class="js-pjax"><script>(() => {
+  const parseViewBox = viewBox => {
+    if (!viewBox) return null
+    const parts = viewBox.trim().split(/[\s,]+/).map(n => Number(n))
+    if (parts.length !== 4 || parts.some(n => Number.isNaN(n))) return null
+    return parts
+  }
+
+  const getSvgViewBox = svg => {
+    const attr = parseViewBox(svg.getAttribute('viewBox'))
+    if (attr) return attr
+
+    // Fallback: use bbox to build a viewBox
+    try {
+      const bbox = svg.getBBox()
+      if (bbox && bbox.width && bbox.height) return [bbox.x, bbox.y, bbox.width, bbox.height]
+    } catch (e) {
+      // getBBox may fail on some edge cases; ignore
+    }
+
+    const w = Number(svg.getAttribute('width')) || 0
+    const h = Number(svg.getAttribute('height')) || 0
+    if (w > 0 && h > 0) return [0, 0, w, h]
+    return [0, 0, 100, 100]
+  }
+
+  const setSvgViewBox = (svg, vb) => {
+    svg.setAttribute('viewBox', `${vb[0]} ${vb[1]} ${vb[2]} ${vb[3]}`)
+  }
+
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
+
+  const openSvgInNewTab = ({ source, initViewBox }) => {
+    const getClonedSvg = () => {
+      if (typeof source === 'string') {
+        const template = document.createElement('template')
+        template.innerHTML = source.trim()
+        const svg = template.content.querySelector('svg')
+        return svg ? svg.cloneNode(true) : null
+      }
+      if (source && typeof source.cloneNode === 'function') {
+        return source.cloneNode(true)
+      }
+      return null
+    }
+
+    const clone = getClonedSvg()
+    if (!clone) return
+    if (initViewBox && initViewBox.length === 4) {
+      clone.setAttribute('viewBox', initViewBox.join(' '))
+    }
+    if (!clone.getAttribute('xmlns')) clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+    if (!clone.getAttribute('xmlns:xlink') && clone.innerHTML.includes('xlink:')) {
+      clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink')
+    }
+    // inject background to match current theme
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
+    const bg = getComputedStyle(document.body).backgroundColor || (isDark ? '#1e1e1e' : '#ffffff')
+    if (!clone.style.background) clone.style.background = bg
+
+    const serializer = new XMLSerializer()
+    const svgSource = serializer.serializeToString(clone)
+    const htmlSource = `<!doctype html><html><head><meta charset="utf-8" />
+      <style>
+        html, body { width: 100%; height: 100%; margin: 0; display: flex; align-items: center; justify-content: center; background: ${bg}; }
+        svg { max-width: 100%; max-height: 100%; height: auto; width: auto; }
+      </style>
+      </head><body>${svgSource}<\/body><\/html>`
+    const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    window.open(url, '_blank', 'noopener')
+
+    setTimeout(() => URL.revokeObjectURL(url), 5000)
+  }
+
+  const attachMermaidViewerButton = wrap => {
+    let btn = wrap.querySelector('.mermaid-open-btn')
+    if (!btn) {
+      btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'mermaid-open-btn'
+      wrap.appendChild(btn)
+    }
+
+    btn.innerHTML = '<i class="fa fa-search fa-fw" aria-hidden="true"></i>'
+
+    if (!btn.__mermaidViewerBound) {
+      btn.addEventListener('click', e => {
+        e.preventDefault()
+        e.stopPropagation()
+        const svg = wrap.__mermaidOriginalSvg || wrap.querySelector('svg')
+        if (!svg) return
+        const initViewBox = wrap.__mermaidInitViewBox
+        openSvgInNewTab({ source: svg, initViewBox })
+      })
+      btn.__mermaidViewerBound = true
+    }
+  }
+
+  // Zoom around a point (px, py) in the SVG viewport (in viewBox coordinates)
+  const zoomAtPoint = (vb, factor, px, py) => {
+    const w = vb[2] * factor
+    const h = vb[3] * factor
+    const nx = px - (px - vb[0]) * factor
+    const ny = py - (py - vb[1]) * factor
+    return [nx, ny, w, h]
+  }
+
+  const initMermaidGestures = wrap => {
+    // Clean up previous event listeners and pending frames
+    if (wrap.__mermaidAbortController) {
+      wrap.__mermaidAbortController.abort()
+      if (wrap.__mermaidRafId) cancelAnimationFrame(wrap.__mermaidRafId)
+    }
+    const ac = new AbortController()
+    wrap.__mermaidAbortController = ac
+    const svg = wrap.querySelector('svg')
+    if (!svg) return
+
+    // Ensure viewBox exists so gestures always work
+    const initVb = getSvgViewBox(svg)
+    wrap.__mermaidInitViewBox = initVb
+    wrap.__mermaidCurViewBox = initVb.slice()
+    setSvgViewBox(svg, initVb)
+    // Disable default gestures to prevent scroll chaining and pinch-zoom penetration in Chrome
+    svg.style.touchAction = 'none'
+
+    // Cache BoundingClientRect, throttled on scroll to reduce reflow
+    let cachedRect = svg.getBoundingClientRect()
+    let rectDirty = false
+    const markRectDirty = () => { rectDirty = true }
+    window.addEventListener('resize', markRectDirty, { signal: ac.signal })
+    window.addEventListener('scroll', markRectDirty, { signal: ac.signal, capture: true })
+    const getRect = () => {
+      if (rectDirty) {
+        cachedRect = svg.getBoundingClientRect()
+        rectDirty = false
+      }
+      return cachedRect
+    }
+
+    // Precompute clamp bounds from initial viewBox
+    const minW = initVb[2] * 0.1
+    const maxW = initVb[2] * 10
+    const minH = initVb[3] * 0.1
+    const maxH = initVb[3] * 10
+    const clampVb = vb => {
+      const out = vb.slice()
+      out[2] = clamp(out[2], minW, maxW)
+      out[3] = clamp(out[3], minH, maxH)
+      return out
+    }
+
+    // Throttle DOM updates using requestAnimationFrame
+    let pendingVb = null
+    let rafId = null
+    const applyVb = () => {
+      if (pendingVb) {
+        wrap.__mermaidCurViewBox = pendingVb
+        setSvgViewBox(svg, pendingVb)
+        pendingVb = null
+      }
+      rafId = null
+      wrap.__mermaidRafId = null
+    }
+    const setCurVb = vb => {
+      pendingVb = clampVb(vb)
+      if (!rafId) {
+        rafId = requestAnimationFrame(applyVb)
+        wrap.__mermaidRafId = rafId
+      }
+    }
+
+    const state = {
+      pointers: new Map(),
+      startVb: null,
+      startDist: 0,
+      lastPointerX: 0,
+      lastPointerY: 0
+    }
+
+    const onPointerDown = e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return
+      svg.setPointerCapture(e.pointerId)
+      const curVb = wrap.__mermaidCurViewBox
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (state.pointers.size === 1) {
+        state.startVb = curVb.slice()
+        state.lastPointerX = e.clientX
+        state.lastPointerY = e.clientY
+      } else if (state.pointers.size === 2) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        state.startDist = Math.hypot(dx, dy)
+        state.startVb = curVb.slice()
+      }
+    }
+
+    const onPointerMove = e => {
+      if (!state.pointers.has(e.pointerId)) return
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      const curVb = wrap.__mermaidCurViewBox
+      const rect = getRect()
+      if (state.pointers.size === 1 && state.startVb) {
+        const p = state.pointers.values().next().value
+        const dxClient = p.x - state.lastPointerX
+        const dyClient = p.y - state.lastPointerY
+        state.lastPointerX = p.x
+        state.lastPointerY = p.y
+        const dx = dxClient * (curVb[2] / rect.width)
+        const dy = dyClient * (curVb[3] / rect.height)
+        setCurVb([curVb[0] - dx, curVb[1] - dy, curVb[2], curVb[3]])
+        return
+      }
+      if (state.pointers.size === 2 && state.startVb && state.startDist > 0) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        const dist = Math.hypot(dx, dy)
+        if (!dist) return
+        const factor = state.startDist / dist
+        const cx = (pts[0].x + pts[1].x) / 2
+        const cy = (pts[0].y + pts[1].y) / 2
+        const px = curVb[0] + (cx - rect.left) * (curVb[2] / rect.width)
+        const py = curVb[1] + (cy - rect.top) * (curVb[3] / rect.height)
+        setCurVb(zoomAtPoint(state.startVb, factor, px, py))
+      }
+    }
+
+    const onPointerUpOrCancel = e => {
+      // Release PointerCapture to avoid event capture anomalies
+      if (svg.hasPointerCapture && svg.hasPointerCapture(e.pointerId)) {
+        svg.releasePointerCapture(e.pointerId)
+      }
+      state.pointers.delete(e.pointerId)
+      if (state.pointers.size === 0) {
+        state.startVb = null
+        state.startDist = 0
+      } else if (state.pointers.size === 1) {
+        const p = state.pointers.values().next().value
+        state.lastPointerX = p.x
+        state.lastPointerY = p.y
+      }
+    }
+
+    const onWheel = e => {
+      // Prevent event bubbling from triggering external scroll
+      e.preventDefault()
+      e.stopPropagation()
+      // Normalize deltaY across deltaMode (Chrome uses pixels, Safari uses lines)
+      let delta = e.deltaY
+      if (e.deltaMode === 1) delta *= 16
+      else if (e.deltaMode === 2) delta *= 400
+
+      // Continuous zoom factor: smoother than fixed 1.1/0.9 steps
+      const zoomFactor = Math.pow(1.001, delta)
+
+      const curVb = wrap.__mermaidCurViewBox
+      const rect = getRect()
+      const px = curVb[0] + (e.clientX - rect.left) * (curVb[2] / rect.width)
+      const py = curVb[1] + (e.clientY - rect.top) * (curVb[3] / rect.height)
+      setCurVb(zoomAtPoint(curVb, zoomFactor, px, py))
+    }
+
+    const onDblClick = () => {
+      const init = wrap.__mermaidInitViewBox
+      if (init) setCurVb(init)
+    }
+
+    svg.addEventListener('pointerdown', onPointerDown, { signal: ac.signal })
+    svg.addEventListener('pointermove', onPointerMove, { signal: ac.signal })
+    svg.addEventListener('pointerup', onPointerUpOrCancel, { signal: ac.signal })
+    svg.addEventListener('pointercancel', onPointerUpOrCancel, { signal: ac.signal })
+    svg.addEventListener('wheel', onWheel, { passive: false, signal: ac.signal })
+    svg.addEventListener('dblclick', onDblClick, { signal: ac.signal })
+  }
+
+  const runMermaid = ele => {
+    window.loadMermaid = true
+    const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default'
+    ele.forEach((item, index) => {
+      const mermaidSrc = item.firstElementChild
+      // Clean up event listeners and stale content before re-rendering
+      if (item.__mermaidAbortController) {
+        item.__mermaidAbortController.abort()
+      }
+      const oldSvg = item.querySelector('svg')
+      if (oldSvg) oldSvg.remove()
+      const oldError = item.querySelector('.mermaid-error')
+      if (oldError) oldError.remove()
+      let config = {}
+      try {
+        config = mermaidSrc.dataset.config ? JSON.parse(mermaidSrc.dataset.config) : {}
+      } catch (e) {
+        console.warn('[mermaid] failed to parse dataset.config:', e)
+      }
+      if (!config.theme) {
+        config.theme = theme
+      }
+      const mermaidThemeConfig = `%%{init: ${JSON.stringify(config)}}%%\n`
+      const mermaidID = `mermaid-${index}`
+      const mermaidDefinition = mermaidThemeConfig + mermaidSrc.textContent
+
+      const renderMermaid = svg => {
+        mermaidSrc.insertAdjacentHTML('afterend', svg)
+        const renderedSvg = item.querySelector('svg')
+        const renderedViewBox = renderedSvg && getSvgViewBox(renderedSvg)
+        if (renderedViewBox && renderedViewBox[2] / renderedViewBox[3] > 12) {
+          item.classList.add('mermaid-panorama')
+        }
+        if (true) initMermaidGestures(item)
+        item.__mermaidOriginalSvg = svg
+        if (true) attachMermaidViewerButton(item)
+      }
+
+      const handleError = err => {
+        console.error(`[mermaid] render failed for block #${index}:`, err)
+        const errorEl = document.createElement('div')
+        errorEl.className = 'mermaid-error'
+        errorEl.textContent = `Mermaid render error: ${err.message || err}`
+        mermaidSrc.insertAdjacentElement('afterend', errorEl)
+      }
+
+      try {
+        const renderFn = mermaid.render(mermaidID, mermaidDefinition)
+        // mermaid v9 and v10 compatibility
+        if (typeof renderFn === 'string') {
+          renderMermaid(renderFn)
+        } else {
+          renderFn.then(({ svg }) => renderMermaid(svg)).catch(handleError)
+        }
+      } catch (err) {
+        handleError(err)
+      }
+    })
+  }
+
+  const codeToMermaid = $article => {
+    const codeMermaidEle = $article.querySelectorAll('pre > code.mermaid')
+    if (codeMermaidEle.length === 0) return
+
+    codeMermaidEle.forEach(ele => {
+      const preEle = document.createElement('pre')
+      preEle.className = 'mermaid-src'
+      preEle.hidden = true
+      preEle.textContent = ele.textContent
+      const newEle = document.createElement('div')
+      newEle.className = 'mermaid-wrap'
+      newEle.appendChild(preEle)
+      ele.parentNode.replaceWith(newEle)
+    })
+  }
+
+  const loadMermaid = () => {
+    const $article = document.getElementById('article-container')
+    if (!$article) return
+
+    if (true) codeToMermaid($article)
+    const $mermaid = $article.querySelectorAll('.mermaid-wrap')
+    if ($mermaid.length === 0) return
+
+    const runMermaidFn = () => runMermaid($mermaid)
+    btf.addGlobalFn('themeChange', runMermaidFn, 'mermaid')
+    window.loadMermaid ? runMermaidFn() : btf.getScript('/js/mermaid.min.js').then(runMermaidFn)
+  }
+
+  btf.addGlobalFn('encrypt', loadMermaid, 'mermaid')
+  window.pjax ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid)
+})()</script><script>(() => {
+  const hasShuoshuoData = false
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo' && hasShuoshuoData
+  const option = {"data-mapping":"title","data-strict":1,"data-reactions-enabled":1,"data-emit-metadata":0,"data-input-position":"top","data-lang":"zh-CN"}
+
+  const getGiscusTheme = theme => theme === 'dark' ? 'dark' : 'light'
+
+  const createScriptElement = config => {
+    const ele = document.createElement('script')
+    Object.entries(config).forEach(([key, value]) => {
+      ele.setAttribute(key, value)
+    })
+    return ele
+  }
+
+  const loadGiscus = (el = document, key) => {
+    const mappingConfig = isShuoshuo
+      ? { 'data-mapping': 'specific', 'data-term': key }
+      : { 'data-mapping': (option && option['data-mapping']) || 'pathname' }
+
+    const giscusConfig = {
+      src: 'https://giscus.app/client.js',
+      'data-repo': 'YuZhangWang/YuZhangWang.github.io',
+      'data-repo-id': 'MDEwOlJlcG9zaXRvcnkzNDY4MTQyNjE=',
+      'data-category-id': 'DIC_kwDOFKv3Nc4CQ6NC',
+      'data-theme': getGiscusTheme(document.documentElement.getAttribute('data-theme')),
+      'data-reactions-enabled': '1',
+      crossorigin: 'anonymous',
+      async: true,
+      ...option,
+      ...mappingConfig
+    }
+
+    const scriptElement = createScriptElement(giscusConfig)
+
+    el.querySelector('#giscus-wrap').appendChild(scriptElement)
+
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyGiscus = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+  }
+
+  const changeGiscusTheme = theme => {
+    const iframe = document.querySelector('#giscus-wrap iframe')
+    if (iframe) {
+      const message = {
+        giscus: {
+          setConfig: {
+            theme: getGiscusTheme(theme)
+          }
+        }
+      }
+      iframe.contentWindow.postMessage(message, 'https://giscus.app')
+    }
+  }
+
+  btf.addGlobalFn('themeChange', changeGiscusTheme, 'giscus')
+
+  if (isShuoshuo) {
+    'Giscus' === 'Giscus'
+      ? window.shuoshuoComment = { loadComment: loadGiscus }
+      : window.loadOtherComment = loadGiscus
+    return
+  }
+
+  if ('Giscus' === 'Giscus' || !true) {
+    if (true) btf.loadComment(document.getElementById('giscus-wrap'), loadGiscus)
+    else loadGiscus()
+  } else {
+    window.loadOtherComment = loadGiscus
+  }
+})()</script></div><script defer src="/js/air-conditioner-cache-cleanup.js?v=20261201"></script><script defer="defer" id="ribbon" src="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/dist/canvas-ribbon.min.js" size="150" alpha="0.6" zIndex="-1" mobile="false" data-click="true"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js"></script></div></div><!-- hexo injector body_end start --> <script data-pjax>if(document.getElementById('recent-posts') && (location.pathname ==='/'|| '/' ==='all')){
+    var parent = document.getElementById('recent-posts');
+    var child = '<div class="recent-post-item" style="width:100%;height: auto"><div id="catalog_magnet"><div class="magnet_item"><a class="magnet_link" href="https://yuzhang.wang/categories/学术研究/"><div class="magnet_link_context" style=""><span style="font-weight:500;flex:1">🎓 Academic Research (39)</span><span style="padding:0px 4px;border-radius: 8px;"><i class="fas fa-arrow-circle-right"></i></span></div></a></div><div class="magnet_item"><a class="magnet_link" href="https://yuzhang.wang/categories/项目展示/"><div class="magnet_link_context" style=""><span style="font-weight:500;flex:1">💾 Project Showcase (16)</span><span style="padding:0px 4px;border-radius: 8px;"><i class="fas fa-arrow-circle-right"></i></span></div></a></div><div class="magnet_item"><a class="magnet_link" href="https://yuzhang.wang/categories/技能学习记录/"><div class="magnet_link_context" style=""><span style="font-weight:500;flex:1">🔨 Skills Learning (48)</span><span style="padding:0px 4px;border-radius: 8px;"><i class="fas fa-arrow-circle-right"></i></span></div></a></div><div class="magnet_item"><a class="magnet_link" href="https://yuzhang.wang/categories/生活感悟/"><div class="magnet_link_context" style=""><span style="font-weight:500;flex:1">♥️ Life Insights (25)</span><span style="padding:0px 4px;border-radius: 8px;"><i class="fas fa-arrow-circle-right"></i></span></div></a></div><a class="magnet_link_more"  href="https://yuzhang.wang/categories" style="flex:1;text-align: center;margin-bottom: 10px;">查看更多...</a></div></div>';
+    console.log('已挂载magnet')
+    parent.insertAdjacentHTML("afterbegin",child)}
+     </script><style>#catalog_magnet{flex-wrap: wrap;display: flex;width:100%;justify-content:space-between;padding: 10px 10px 0 10px;align-content: flex-start;}.magnet_item{flex-basis: calc(50% - 5px);background: #f2f2f2;margin-bottom: 10px;border-radius: 8px;transition: all 0.2s ease-in-out;}.magnet_item:hover{background: rgb(127, 199, 244)}.magnet_link_more{color:#555}.magnet_link{color:black}.magnet_link:hover{color:white}@media screen and (max-width: 600px) {.magnet_item {flex-basis: 100%;}}.magnet_link_context{display:flex;padding: 10px;font-size:16px;transition: all 0.2s ease-in-out;}.magnet_link_context:hover{padding: 10px 20px;}</style>
+    <style></style><script data-pjax>function history_calendar_injector_config(){
+                var parent_div_git = document.getElementsByClassName('sticky_layout')[0];
+                var item_html = '<div class="card-widget card-history"><div class="card-content"><div class="item-headline"><i class="fas fa-clock fa-spin"></i><span>历史上的今天</span></div><div id="history-baidu" style="min-height:180px;height:180px;overflow:hidden"><div class="history_swiper-container" id="history-container" style="width: 100%;height:180px"><div class="swiper-wrapper" id="history_container_wrapper" style="height:100%"></div></div></div></div>';
+                console.log('已挂载history_calendar')
+                // parent_div_git.innerHTML=item_html+parent_div_git.innerHTML // 无报错，但不影响使用(支持pjax跳转)
+                parent_div_git.insertAdjacentHTML("afterbegin",item_html) // 有报错，但不影响使用(支持pjax跳转)
+            }if( document.getElementsByClassName('sticky_layout')[0] && (location.pathname ==='/'|| '/' ==='all')){
+
+            history_calendar_injector_config()
+        } </script><script data-pjax  src="/js/swiper-bundle.min.js"></script><script data-pjax src="/js/history-calendar.js"></script><!-- hexo injector body_end end --><script src="/live2dw/lib/L2Dwidget.min.js"></script>
+<script data-butterfly-live2d>L2Dwidget.init({"model":{"jsonPath":"/live2dw/assets/wanko.model.json"},"display":{"position":"left","width":150,"height":300},"mobile":{"show":false},"log":false,"pluginJsPath":"lib/","pluginModelPath":"assets/","pluginRootPath":"live2dw/","tagMode":false});</script>
+</body></html>
