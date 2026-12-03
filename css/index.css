@@ -1685,7 +1685,7 @@ template {
 }
 body {
   position: relative;
-  overflow-y: scroll;
+  scrollbar-gutter: stable;
   min-height: 100%;
   background: var(--global-bg);
   color: var(--font-color);
@@ -2682,7 +2682,7 @@ figure.highlight pre .javascript .function {
   max-width: 1200px;
   width: 100%;
 }
-@media screen and (max-width: 900px) {
+@media screen and (max-width: 768px) {
   .layout {
     -webkit-box-orient: vertical;
     -moz-box-orient: vertical;
@@ -2721,12 +2721,12 @@ figure.highlight pre .javascript .function {
   -ms-transition: all 0.3s;
   transition: all 0.3s;
 }
-@media screen and (max-width: 900px) {
+@media screen and (max-width: 768px) {
   .layout > div:first-child {
     width: 100% !important;
   }
 }
-@media screen and (min-width: 900px) {
+@media screen and (min-width: 769px) {
   .layout > div:first-child {
     -webkit-box-ordinal-group: 2;
     -moz-box-ordinal-group: 2;
@@ -3666,12 +3666,12 @@ figure.highlight pre .javascript .function {
 #aside-content {
   width: 26%;
 }
-@media screen and (min-width: 900px) {
+@media screen and (min-width: 769px) {
   #aside-content {
     padding-right: 15px;
   }
 }
-@media screen and (max-width: 900px) {
+@media screen and (max-width: 768px) {
   #aside-content {
     margin-top: 20px;
     width: 100%;
@@ -3737,16 +3737,34 @@ figure.highlight pre .javascript .function {
 #aside-content .item-headline span {
   margin-left: 6px;
 }
-@media screen and (min-width: 900px) {
+@media screen and (min-width: 769px) {
   #aside-content .sticky_layout {
     position: sticky;
     position: -webkit-sticky;
     top: 20px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     -webkit-transition: top 0.3s;
     -moz-transition: top 0.3s;
     -o-transition: top 0.3s;
     -ms-transition: top 0.3s;
     transition: top 0.3s;
+  }
+  #aside-content .sticky_layout::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  #aside-content .sticky_layout > .card-widget:not(:hover) {
+    -webkit-box-shadow: inset 0 0 0 1px var(--tab-border-color);
+    box-shadow: inset 0 0 0 1px var(--tab-border-color);
+  }
+  #aside-content .sticky_layout > .card-widget:hover {
+    -webkit-box-shadow: inset 0 0 0 1px var(--tab-border-color), var(--card-hover-box-shadow);
+    box-shadow: inset 0 0 0 1px var(--tab-border-color), var(--card-hover-box-shadow);
   }
 }
 #aside-content .card-tag-cloud a {
@@ -3946,12 +3964,12 @@ figure.highlight pre .javascript .function {
   flex: 1;
   padding-right: 20px;
 }
-@media screen and (min-width: 901px) {
+@media screen and (min-width: 769px) {
   #aside-content #card-toc {
     right: 0 !important;
   }
 }
-@media screen and (max-width: 900px) {
+@media screen and (max-width: 768px) {
   #aside-content #card-toc {
     position: fixed;
     right: 55px;
@@ -3998,7 +4016,7 @@ figure.highlight pre .javascript .function {
   max-height: calc(100vh - 120px);
   width: calc(100% + 48px);
 }
-@media screen and (max-width: 900px) {
+@media screen and (max-width: 768px) {
   #aside-content #card-toc .toc-content {
     max-height: calc(100vh - 140px);
   }
@@ -4014,7 +4032,7 @@ figure.highlight pre .javascript .function {
 #aside-content #card-toc .toc-content:not(.is-expand) .toc-child {
   display: none;
 }
-@media screen and (max-width: 900px) {
+@media screen and (max-width: 768px) {
   #aside-content #card-toc .toc-content:not(.is-expand) .toc-child {
     display: block !important;
   }
@@ -4120,7 +4138,12 @@ figure.highlight pre .javascript .function {
   color: var(--text-highlight-color);
   font-size: 1.2em;
 }
-@media screen and (min-width: 900px) {
+@media screen and (min-width: 769px) {
+  #aside-content {
+    -webkit-align-self: stretch;
+    align-self: stretch;
+    -ms-flex-item-align: stretch;
+  }
   html.hide-aside .layout {
     -webkit-box-pack: center;
     -moz-box-pack: center;
@@ -5565,12 +5588,12 @@ figure.highlight pre .javascript .function {
 #rightside #mobile-toc-button {
   display: none;
 }
-@media screen and (max-width: 900px) {
+@media screen and (max-width: 768px) {
   #rightside #mobile-toc-button {
     display: block;
   }
 }
-@media screen and (max-width: 900px) {
+@media screen and (max-width: 768px) {
   #rightside #hide-aside-btn {
     display: none;
   }
@@ -6075,10 +6098,17 @@ li):has(mjx-container:not([display]))::-webkit-scrollbar {
   display: none;
 }
 mjx-container {
-  overflow-x: auto;
+  overflow-x: clip;
   overflow-y: hidden;
   padding-bottom: 4px;
   max-width: 100%;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+mjx-container::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
 mjx-container[display] {
   display: block !important;
@@ -6095,10 +6125,10 @@ h3,
 h4,
 h5,
 h6):has(mjx-container:not([display])) {
-  overflow-x: auto;
+  overflow-x: clip;
 }
 #article-container li:has(mjx-container:not([display])) {
-  overflow-x: auto;
+  overflow-x: clip;
   list-style-position: inside;
 }
 
@@ -7701,7 +7731,7 @@ blockquote.pullquote.right {
 [data-theme='dark'] #operare_artitalk .c2 {
   background: #121212;
 }
-@media screen and (max-width: 900px) {
+@media screen and (max-width: 768px) {
   [data-theme='dark'] #card-toc {
     background: #1f1f1f;
   }
