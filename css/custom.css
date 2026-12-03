@@ -42,6 +42,12 @@ html.ribbon-ready #page {
   background: transparent !important;
 }
 
+html.ribbon-ready #archive,
+html.ribbon-ready #category,
+html.ribbon-ready #tag {
+  background: transparent !important;
+}
+
 /* 访客徽章与下方联系方式徽章统一高度 */
 #article-container .visitor-badge-shell {
   display: inline-block;
