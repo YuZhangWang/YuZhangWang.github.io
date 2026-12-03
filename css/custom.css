@@ -36,6 +36,12 @@
   animation: none !important;
 }
 
+/* 彩带 canvas 位于内容后方；仅在彩带真正创建后让底色层透出。 */
+html.ribbon-ready body,
+html.ribbon-ready #page {
+  background: transparent !important;
+}
+
 /* 访客徽章与下方联系方式徽章统一高度 */
 #article-container .visitor-badge-shell {
   display: inline-block;

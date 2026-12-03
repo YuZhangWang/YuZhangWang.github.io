@@ -1,3 +1,15 @@
+.air-conditioner-app,
+.air-conditioner-app body {
+  background: transparent !important;
+}
+
+html,
+body,
+#root {
+  background: transparent !important;
+  background-image: none !important;
+}
+
 .ac-chip[data-aircon-site-removed],
 .ac-panel__row[data-aircon-site-removed],
 .ac-remote-dock[data-aircon-site-removed] {
