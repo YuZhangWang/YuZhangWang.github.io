@@ -30,6 +30,21 @@
       <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
     <item>
+      <title>马克思主义基本原理：概念、机制与证据</title>
+      <link>https://yuzhang.wang/332-marxism-basic-principles-course/</link>
+      <description>
+        <![CDATA[<blockquote>
+<p>马克思主义理论不是一组可以替换主语的口号，而是一套分析社会关系、历史条件和实践结果的解释框架。判断一份分析是否成立，要看它能否说明机制、给出证据、区分层次，并允许反例检验。</p>
+</blockquote>
+<h2]]>
+      </description>
+      <author>YuZhangWang</author>
+      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
+      <category domain="https://yuzhang.wang/tags/%E9%A9%AC%E5%85%8B%E6%80%9D%E4%B8%BB%E4%B9%89/">马克思主义</category>
+      <category domain="https://yuzhang.wang/tags/%E5%93%B2%E5%AD%A6/">哲学</category>
+      <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
+    </item>
+    <item>
       <title>大学英语 I：可复核的句子、段落与翻译</title>
       <link>https://yuzhang.wang/334-college-english-1-course/</link>
       <description>
@@ -45,18 +60,18 @@
       <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
     <item>
-      <title>马克思主义基本原理：概念、机制与证据</title>
-      <link>https://yuzhang.wang/332-marxism-basic-principles-course/</link>
+      <title>Java 程序设计：对象契约、多态与集合</title>
+      <link>https://yuzhang.wang/336-java-programming-course/</link>
       <description>
         <![CDATA[<blockquote>
-<p>马克思主义理论不是一组可以替换主语的口号，而是一套分析社会关系、历史条件和实践结果的解释框架。判断一份分析是否成立，要看它能否说明机制、给出证据、区分层次，并允许反例检验。</p>
+<p>Java 程序设计的关键不是类越多越“面向对象”，而是每个对象都能维持可陈述的不变量，每个接口都能说明调用者可以依赖什么，每个异常都能区分失败原因。</p>
 </blockquote>
-<h2]]>
+<h2 id="封装就是维持对象不变量"><a]]>
       </description>
       <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
-      <category domain="https://yuzhang.wang/tags/%E9%A9%AC%E5%85%8B%E6%80%9D%E4%B8%BB%E4%B9%89/">马克思主义</category>
-      <category domain="https://yuzhang.wang/tags/%E5%93%B2%E5%AD%A6/">哲学</category>
+      <category domain="https://yuzhang.wang/categories/Java%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">Java学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/Java/">Java</category>
+      <category domain="https://yuzhang.wang/tags/%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1/">程序设计</category>
       <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
     <item>
@@ -75,21 +90,6 @@
       <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
     <item>
-      <title>C 语言：对象模型、内存与可验证程序</title>
-      <link>https://yuzhang.wang/335-c-language-course/</link>
-      <description>
-        <![CDATA[<blockquote>
-<p>C 语言的难点不是写出能通过编译的语句，而是证明每一个对象都有确定的类型、大小、生命周期和所有权，并说明所有可能输入下都不会越界、泄漏或触发未定义行为。</p>
-</blockquote>
-<h2 id="类型决定对象能做什么"><a]]>
-      </description>
-      <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</category>
-      <category domain="https://yuzhang.wang/tags/C%E8%AF%AD%E8%A8%80/">C语言</category>
-      <category domain="https://yuzhang.wang/tags/%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1/">程序设计</category>
-      <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
-    </item>
-    <item>
       <title>C/C++ 程序设计：生命周期、资源所有权与泛型</title>
       <link>https://yuzhang.wang/338-cpp-programming-course/</link>
       <description>
@@ -105,18 +105,18 @@
       <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
     <item>
-      <title>Java 程序设计：对象契约、多态与集合</title>
-      <link>https://yuzhang.wang/336-java-programming-course/</link>
+      <title>C 语言：对象模型、内存与可验证程序</title>
+      <link>https://yuzhang.wang/335-c-language-course/</link>
       <description>
         <![CDATA[<blockquote>
-<p>Java 程序设计的关键不是类越多越“面向对象”，而是每个对象都能维持可陈述的不变量，每个接口都能说明调用者可以依赖什么，每个异常都能区分失败原因。</p>
+<p>C 语言的难点不是写出能通过编译的语句，而是证明每一个对象都有确定的类型、大小、生命周期和所有权，并说明所有可能输入下都不会越界、泄漏或触发未定义行为。</p>
 </blockquote>
-<h2 id="封装就是维持对象不变量"><a]]>
+<h2 id="类型决定对象能做什么"><a]]>
       </description>
       <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/Java%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">Java学习笔记</category>
-      <category domain="https://yuzhang.wang/tags/Java/">Java</category>
+      <category domain="https://yuzhang.wang/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</category>
       <category domain="https://yuzhang.wang/tags/%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1/">程序设计</category>
+      <category domain="https://yuzhang.wang/tags/C%E8%AF%AD%E8%A8%80/">C语言</category>
       <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
     <item>
@@ -180,18 +180,18 @@
       <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
     <item>
-      <title>All Primes In N：基础数论与数值计算</title>
-      <link>https://yuzhang.wang/173-cpp-all-primes-in-n/</link>
+      <title>Average Student Grade：输入计算与控制流</title>
+      <link>https://yuzhang.wang/175-cpp-average-student-grade/</link>
       <description>
         <![CDATA[<blockquote>
-<p>源码目录：<code>C&amp;C++\15AllPrimesInN</code>。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。</p>
+<p>源码目录：<code>C&amp;C++\69AverageStudentGrade</code>。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。</p>
 </blockquote>
 <h2]]>
       </description>
       <author>YuZhangWang</author>
       <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
       <category domain="https://yuzhang.wang/tags/C/">C++</category>
-      <category domain="https://yuzhang.wang/tags/%E6%95%B0%E5%80%BC%E7%AE%97%E6%B3%95/">数值算法</category>
+      <category domain="https://yuzhang.wang/tags/%E6%95%B0%E6%8D%AE%E5%A4%84%E7%90%86/">数据处理</category>
       <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
@@ -225,6 +225,21 @@
       <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
+      <title>All Primes In N：基础数论与数值计算</title>
+      <link>https://yuzhang.wang/173-cpp-all-primes-in-n/</link>
+      <description>
+        <![CDATA[<blockquote>
+<p>源码目录：<code>C&amp;C++\15AllPrimesInN</code>。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。</p>
+</blockquote>
+<h2]]>
+      </description>
+      <author>YuZhangWang</author>
+      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <category domain="https://yuzhang.wang/tags/%E6%95%B0%E5%80%BC%E7%AE%97%E6%B3%95/">数值算法</category>
+      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
+    </item>
+    <item>
       <title>一百到二百之间的素数</title>
       <link>https://yuzhang.wang/172-cpp-all-primes-between100-and200/</link>
       <description>
@@ -240,33 +255,17 @@
       <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
-      <title>银行家算法</title>
-      <link>https://yuzhang.wang/176-cpp-banker-algorithm/</link>
+      <title>Binary Tree Final Algorithm Problem：树结构</title>
+      <link>https://yuzhang.wang/178-cpp-binary-tree-final-algorithm-problem/</link>
       <description>
         <![CDATA[<blockquote>
-<p>源码目录：<code>C&amp;C++\74BankerAlgorithm</code>。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。</p>
-</blockquote>
-<h2]]>
+<p>源码目录：<code>C&amp;C++\65BinaryTreeFinalAlgorithmProblem</code>。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。</p>
+</blockquote>]]>
       </description>
       <author>YuZhangWang</author>
       <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
       <category domain="https://yuzhang.wang/tags/C/">C++</category>
-      <category domain="https://yuzhang.wang/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E7%AE%97%E6%B3%95/">操作系统算法</category>
-      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>Average Student Grade：输入计算与控制流</title>
-      <link>https://yuzhang.wang/175-cpp-average-student-grade/</link>
-      <description>
-        <![CDATA[<blockquote>
-<p>源码目录：<code>C&amp;C++\69AverageStudentGrade</code>。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。</p>
-</blockquote>
-<h2]]>
-      </description>
-      <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
-      <category domain="https://yuzhang.wang/tags/C/">C++</category>
-      <category domain="https://yuzhang.wang/tags/%E6%95%B0%E6%8D%AE%E5%A4%84%E7%90%86/">数据处理</category>
+      <category domain="https://yuzhang.wang/tags/%E6%A0%91%E7%BB%93%E6%9E%84/">树结构</category>
       <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
@@ -300,17 +299,18 @@
       <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
-      <title>Binary Tree Final Algorithm Problem：树结构</title>
-      <link>https://yuzhang.wang/178-cpp-binary-tree-final-algorithm-problem/</link>
+      <title>银行家算法</title>
+      <link>https://yuzhang.wang/176-cpp-banker-algorithm/</link>
       <description>
         <![CDATA[<blockquote>
-<p>源码目录：<code>C&amp;C++\65BinaryTreeFinalAlgorithmProblem</code>。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。</p>
-</blockquote>]]>
+<p>源码目录：<code>C&amp;C++\74BankerAlgorithm</code>。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。</p>
+</blockquote>
+<h2]]>
       </description>
       <author>YuZhangWang</author>
       <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
       <category domain="https://yuzhang.wang/tags/C/">C++</category>
-      <category domain="https://yuzhang.wang/tags/%E6%A0%91%E7%BB%93%E6%9E%84/">树结构</category>
+      <category domain="https://yuzhang.wang/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E7%AE%97%E6%B3%95/">操作系统算法</category>
       <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
   </channel>

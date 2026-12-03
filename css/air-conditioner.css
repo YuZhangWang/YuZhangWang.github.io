@@ -54,6 +54,11 @@
   transition: none;
 }
 
+.aircon-credit h2::before {
+  content: none !important;
+  display: none !important;
+}
+
 .aircon-credit__body > p {
   margin: 0;
   color: var(--font-color);

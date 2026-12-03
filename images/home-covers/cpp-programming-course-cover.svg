@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="840" viewBox="0 0 1600 840">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#334f88"/>
+    <stop offset="1" stop-color="#111827"/>
+  </linearGradient>
+  <filter id="blur"><feGaussianBlur stdDeviation="32"/></filter>
+</defs>
+<rect width="1600" height="840" fill="url(#bg)"/>
+<circle cx="1330" cy="180" r="240" fill="#d88952" opacity=".55" filter="url(#blur)"/>
+<circle cx="1180" cy="690" r="330" fill="#d88952" opacity=".18" filter="url(#blur)"/>
+<path d="M0 690 C300 560 520 790 810 640 S1250 560 1600 680 V840 H0Z" fill="#fff" opacity=".08"/>
+<rect x="120" y="120" width="150" height="16" rx="8" fill="#d88952"/>
+<text x="120" y="210" font-size="34" letter-spacing="8" fill="#ffffff" opacity=".75" font-family="Microsoft YaHei, sans-serif">UNIVERSITY NOTE COURSE</text>
+<text x="120" y="340" font-size="72" font-weight="700" fill="#ffffff" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">C++ 程序设计讲义</text><text x="120" y="440" font-size="56" font-weight="700" fill="#ffffff" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">生命周期、STL 与泛型</text>
+<text x="120" y="625" font-size="34" fill="#ffffff" opacity=".85" font-family="Microsoft YaHei, sans-serif">C++ / 程序设计</text>
+<text x="120" y="710" font-size="28" fill="#ffffff" opacity=".62" font-family="Microsoft YaHei, sans-serif">Reorganized from handwritten study notes · 2026</text>
+</svg>
