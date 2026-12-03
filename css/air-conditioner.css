@@ -30,9 +30,13 @@
 }
 
 .aircon-credit > img {
+  display: block;
+  flex: none;
   width: 72px;
   height: 72px;
+  max-width: none;
   border-radius: 20px;
+  background: var(--card-bg);
   object-fit: cover;
 }
 

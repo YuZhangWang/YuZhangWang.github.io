@@ -15,18 +15,18 @@
     </image>
     <atom:link href="https://yuzhang.wang/rss2.xml" rel="self" type="application/rss+xml"/>
     <item>
-      <title>高等数学 I：从极限到积分的统一结构</title>
-      <link>https://yuzhang.wang/331-college-calculus-1-course/</link>
+      <title>马克思主义基本原理：概念、机制与证据</title>
+      <link>https://yuzhang.wang/332-marxism-basic-principles-course/</link>
       <description>
         <![CDATA[<blockquote>
-<p>微积分的主线不是一张公式表，而是两个相互逆运算的问题：怎样描述一点附近的变化，怎样把无数局部贡献累积成整体。本文从极限出发，把可导、积分、基本定理、误差和级数放在同一条逻辑链上。</p>
+<p>马克思主义理论不是一组可以替换主语的口号，而是一套分析社会关系、历史条件和实践结果的解释框架。判断一份分析是否成立，要看它能否说明机制、给出证据、区分层次，并允许反例检验。</p>
 </blockquote>
 <h2]]>
       </description>
       <author>YuZhangWang</author>
       <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
-      <category domain="https://yuzhang.wang/tags/%E9%AB%98%E7%AD%89%E6%95%B0%E5%AD%A6/">高等数学</category>
-      <category domain="https://yuzhang.wang/tags/%E5%BE%AE%E7%A7%AF%E5%88%86/">微积分</category>
+      <category domain="https://yuzhang.wang/tags/%E9%A9%AC%E5%85%8B%E6%80%9D%E4%B8%BB%E4%B9%89/">马克思主义</category>
+      <category domain="https://yuzhang.wang/tags/%E5%93%B2%E5%AD%A6/">哲学</category>
       <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
     <item>
@@ -45,6 +45,51 @@
       <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
     <item>
+      <title>高等数学 I：从极限到积分的统一结构</title>
+      <link>https://yuzhang.wang/331-college-calculus-1-course/</link>
+      <description>
+        <![CDATA[<blockquote>
+<p>微积分的主线不是一张公式表，而是两个相互逆运算的问题：怎样描述一点附近的变化，怎样把无数局部贡献累积成整体。本文从极限出发，把可导、积分、基本定理、误差和级数放在同一条逻辑链上。</p>
+</blockquote>
+<h2]]>
+      </description>
+      <author>YuZhangWang</author>
+      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
+      <category domain="https://yuzhang.wang/tags/%E9%AB%98%E7%AD%89%E6%95%B0%E5%AD%A6/">高等数学</category>
+      <category domain="https://yuzhang.wang/tags/%E5%BE%AE%E7%A7%AF%E5%88%86/">微积分</category>
+      <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
+    </item>
+    <item>
+      <title>大学英语 I：可复核的句子、段落与翻译</title>
+      <link>https://yuzhang.wang/334-college-english-1-course/</link>
+      <description>
+        <![CDATA[<blockquote>
+<p>英语写作不是把中文逐词替换成英文，也不是把模板背得更长。可复核的写法要求每个句子都说清主体、动作、证据强度和适用条件，让读者能够检查信息是否完整。</p>
+</blockquote>
+<h2 id="先判断句子有没有完整命题"><a]]>
+      </description>
+      <author>YuZhangWang</author>
+      <category domain="https://yuzhang.wang/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</category>
+      <category domain="https://yuzhang.wang/tags/%E5%A4%A7%E5%AD%A6%E8%8B%B1%E8%AF%AD/">大学英语</category>
+      <category domain="https://yuzhang.wang/tags/%E5%86%99%E4%BD%9C%E6%96%B9%E6%B3%95/">写作方法</category>
+      <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
+    </item>
+    <item>
+      <title>离散数学：定义驱动的证明</title>
+      <link>https://yuzhang.wang/340-discrete-mathematics-course/</link>
+      <description>
+        <![CDATA[<blockquote>
+<p>离散数学不是名词表，而是把自然语言问题转成形式对象，再用定义和推理规则得到结论。证明的每一步都应当能回答“为什么可以从上一行推出这一行”。</p>
+</blockquote>
+<h2 id="命题逻辑先固定真值"><a]]>
+      </description>
+      <author>YuZhangWang</author>
+      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
+      <category domain="https://yuzhang.wang/tags/%E7%A6%BB%E6%95%A3%E6%95%B0%E5%AD%A6/">离散数学</category>
+      <category domain="https://yuzhang.wang/tags/%E6%95%B0%E5%AD%A6%E8%AF%81%E6%98%8E/">数学证明</category>
+      <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
+    </item>
+    <item>
       <title>中国近现代史：主权、革命与现代国家形成</title>
       <link>https://yuzhang.wang/333-modern-chinese-history-course/</link>
       <description>
@@ -60,32 +105,17 @@
       <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
     <item>
-      <title>马克思主义基本原理：概念、机制与证据</title>
-      <link>https://yuzhang.wang/332-marxism-basic-principles-course/</link>
+      <title>Python 程序设计：从脚本到可测试程序</title>
+      <link>https://yuzhang.wang/337-python-programming-course/</link>
       <description>
         <![CDATA[<blockquote>
-<p>马克思主义理论不是一组可以替换主语的口号，而是一套分析社会关系、历史条件和实践结果的解释框架。判断一份分析是否成立，要看它能否说明机制、给出证据、区分层次，并允许反例检验。</p>
+<p>Python 语法短，不代表程序容易验证。真正可靠的脚本需要把状态、边界、异常和副作用分开，让输入层负责交互，计算层保持可重复，测试层能直接断言结果。</p>
 </blockquote>
-<h2]]>
+<h2 id="先从状态而不是语法看控制流"><a]]>
       </description>
       <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
-      <category domain="https://yuzhang.wang/tags/%E9%A9%AC%E5%85%8B%E6%80%9D%E4%B8%BB%E4%B9%89/">马克思主义</category>
-      <category domain="https://yuzhang.wang/tags/%E5%93%B2%E5%AD%A6/">哲学</category>
-      <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
-    </item>
-    <item>
-      <title>Java 程序设计：对象契约、多态与集合</title>
-      <link>https://yuzhang.wang/336-java-programming-course/</link>
-      <description>
-        <![CDATA[<blockquote>
-<p>Java 程序设计的关键不是类越多越“面向对象”，而是每个对象都能维持可陈述的不变量，每个接口都能说明调用者可以依赖什么，每个异常都能区分失败原因。</p>
-</blockquote>
-<h2 id="封装就是维持对象不变量"><a]]>
-      </description>
-      <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/Java%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">Java学习笔记</category>
-      <category domain="https://yuzhang.wang/tags/Java/">Java</category>
+      <category domain="https://yuzhang.wang/categories/Python%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">Python学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/Python/">Python</category>
       <category domain="https://yuzhang.wang/tags/%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1/">程序设计</category>
       <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
@@ -105,6 +135,21 @@
       <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
     <item>
+      <title>Java 程序设计：对象契约、多态与集合</title>
+      <link>https://yuzhang.wang/336-java-programming-course/</link>
+      <description>
+        <![CDATA[<blockquote>
+<p>Java 程序设计的关键不是类越多越“面向对象”，而是每个对象都能维持可陈述的不变量，每个接口都能说明调用者可以依赖什么，每个异常都能区分失败原因。</p>
+</blockquote>
+<h2 id="封装就是维持对象不变量"><a]]>
+      </description>
+      <author>YuZhangWang</author>
+      <category domain="https://yuzhang.wang/categories/Java%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">Java学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/Java/">Java</category>
+      <category domain="https://yuzhang.wang/tags/%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1/">程序设计</category>
+      <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
+    </item>
+    <item>
       <title>C/C++ 程序设计：生命周期、资源所有权与泛型</title>
       <link>https://yuzhang.wang/338-cpp-programming-course/</link>
       <description>
@@ -116,36 +161,6 @@
       <author>YuZhangWang</author>
       <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
       <category domain="https://yuzhang.wang/tags/C/">C++</category>
-      <category domain="https://yuzhang.wang/tags/%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1/">程序设计</category>
-      <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
-    </item>
-    <item>
-      <title>大学英语 I：可复核的句子、段落与翻译</title>
-      <link>https://yuzhang.wang/334-college-english-1-course/</link>
-      <description>
-        <![CDATA[<blockquote>
-<p>英语写作不是把中文逐词替换成英文，也不是把模板背得更长。可复核的写法要求每个句子都说清主体、动作、证据强度和适用条件，让读者能够检查信息是否完整。</p>
-</blockquote>
-<h2 id="先判断句子有没有完整命题"><a]]>
-      </description>
-      <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</category>
-      <category domain="https://yuzhang.wang/tags/%E5%A4%A7%E5%AD%A6%E8%8B%B1%E8%AF%AD/">大学英语</category>
-      <category domain="https://yuzhang.wang/tags/%E5%86%99%E4%BD%9C%E6%96%B9%E6%B3%95/">写作方法</category>
-      <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
-    </item>
-    <item>
-      <title>Python 程序设计：从脚本到可测试程序</title>
-      <link>https://yuzhang.wang/337-python-programming-course/</link>
-      <description>
-        <![CDATA[<blockquote>
-<p>Python 语法短，不代表程序容易验证。真正可靠的脚本需要把状态、边界、异常和副作用分开，让输入层负责交互，计算层保持可重复，测试层能直接断言结果。</p>
-</blockquote>
-<h2 id="先从状态而不是语法看控制流"><a]]>
-      </description>
-      <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/Python%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">Python学习笔记</category>
-      <category domain="https://yuzhang.wang/tags/Python/">Python</category>
       <category domain="https://yuzhang.wang/tags/%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1/">程序设计</category>
       <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
@@ -165,19 +180,19 @@
       <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
     <item>
-      <title>离散数学：定义驱动的证明</title>
-      <link>https://yuzhang.wang/340-discrete-mathematics-course/</link>
+      <title>Adjacency Table：图结构</title>
+      <link>https://yuzhang.wang/171-cpp-adjacency-table/</link>
       <description>
         <![CDATA[<blockquote>
-<p>离散数学不是名词表，而是把自然语言问题转成形式对象，再用定义和推理规则得到结论。证明的每一步都应当能回答“为什么可以从上一行推出这一行”。</p>
+<p>源码目录：<code>C&amp;C++\59AdjacencyTable</code>。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。</p>
 </blockquote>
-<h2 id="命题逻辑先固定真值"><a]]>
+<h2]]>
       </description>
       <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
-      <category domain="https://yuzhang.wang/tags/%E7%A6%BB%E6%95%A3%E6%95%B0%E5%AD%A6/">离散数学</category>
-      <category domain="https://yuzhang.wang/tags/%E6%95%B0%E5%AD%A6%E8%AF%81%E6%98%8E/">数学证明</category>
-      <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
+      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <category domain="https://yuzhang.wang/tags/%E5%9B%BE%E7%BB%93%E6%9E%84/">图结构</category>
+      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
       <title>All Primes In N：基础数论与数值计算</title>
@@ -192,21 +207,6 @@
       <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
       <category domain="https://yuzhang.wang/tags/C/">C++</category>
       <category domain="https://yuzhang.wang/tags/%E6%95%B0%E5%80%BC%E7%AE%97%E6%B3%95/">数值算法</category>
-      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>Adjacency Table：图结构</title>
-      <link>https://yuzhang.wang/171-cpp-adjacency-table/</link>
-      <description>
-        <![CDATA[<blockquote>
-<p>源码目录：<code>C&amp;C++\59AdjacencyTable</code>。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。</p>
-</blockquote>
-<h2]]>
-      </description>
-      <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
-      <category domain="https://yuzhang.wang/tags/C/">C++</category>
-      <category domain="https://yuzhang.wang/tags/%E5%9B%BE%E7%BB%93%E6%9E%84/">图结构</category>
       <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
@@ -240,21 +240,6 @@
       <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
-      <title>银行家算法</title>
-      <link>https://yuzhang.wang/176-cpp-banker-algorithm/</link>
-      <description>
-        <![CDATA[<blockquote>
-<p>源码目录：<code>C&amp;C++\74BankerAlgorithm</code>。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。</p>
-</blockquote>
-<h2]]>
-      </description>
-      <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
-      <category domain="https://yuzhang.wang/tags/C/">C++</category>
-      <category domain="https://yuzhang.wang/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E7%AE%97%E6%B3%95/">操作系统算法</category>
-      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
-    </item>
-    <item>
       <title>Average Student Grade：输入计算与控制流</title>
       <link>https://yuzhang.wang/175-cpp-average-student-grade/</link>
       <description>
@@ -270,17 +255,18 @@
       <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
-      <title>Binary Tree Final Algorithm Problem：树结构</title>
-      <link>https://yuzhang.wang/178-cpp-binary-tree-final-algorithm-problem/</link>
+      <title>银行家算法</title>
+      <link>https://yuzhang.wang/176-cpp-banker-algorithm/</link>
       <description>
         <![CDATA[<blockquote>
-<p>源码目录：<code>C&amp;C++\65BinaryTreeFinalAlgorithmProblem</code>。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。</p>
-</blockquote>]]>
+<p>源码目录：<code>C&amp;C++\74BankerAlgorithm</code>。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。</p>
+</blockquote>
+<h2]]>
       </description>
       <author>YuZhangWang</author>
       <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
       <category domain="https://yuzhang.wang/tags/C/">C++</category>
-      <category domain="https://yuzhang.wang/tags/%E6%A0%91%E7%BB%93%E6%9E%84/">树结构</category>
+      <category domain="https://yuzhang.wang/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E7%AE%97%E6%B3%95/">操作系统算法</category>
       <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
@@ -299,18 +285,33 @@
       <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
-      <title>校园导航系统</title>
-      <link>https://yuzhang.wang/182-cpp-campus-navigation-system/</link>
+      <title>Binary Tree On Board：树结构</title>
+      <link>https://yuzhang.wang/179-cpp-binary-tree-on-board/</link>
       <description>
         <![CDATA[<blockquote>
-<p>源码目录：<code>C&amp;C++\60CampusNavigationSystem</code>。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。</p>
+<p>源码目录：<code>C&amp;C++\55BinaryTreeOnBoard</code>。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。</p>
 </blockquote>
 <h2]]>
       </description>
       <author>YuZhangWang</author>
       <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
       <category domain="https://yuzhang.wang/tags/C/">C++</category>
-      <category domain="https://yuzhang.wang/tags/%E5%9B%BE%E7%BB%93%E6%9E%84/">图结构</category>
+      <category domain="https://yuzhang.wang/tags/%E6%A0%91%E7%BB%93%E6%9E%84/">树结构</category>
+      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Bracket Matching：括号匹配</title>
+      <link>https://yuzhang.wang/180-cpp-bracket-matching/</link>
+      <description>
+        <![CDATA[<blockquote>
+<p>源码目录：<code>C&amp;C++\85BracketMatching</code>。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。</p>
+</blockquote>
+<h2]]>
+      </description>
+      <author>YuZhangWang</author>
+      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <category domain="https://yuzhang.wang/tags/%E6%A0%88%E4%B8%8E%E6%8B%AC%E5%8F%B7%E5%8C%B9%E9%85%8D/">栈与括号匹配</category>
       <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
   </channel>
