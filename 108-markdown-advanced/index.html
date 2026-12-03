@@ -11,7 +11,68 @@
 })()
 </script><style>html { background-color: #fff; }
 html[data-theme="dark"] { background-color: #121212; }
-</style><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Markdown高阶语法手册 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="标签分类在编辑区任意行的列首位置输入以下代码给文稿标签： 标签： 数学 英语 Markdown 或者 Tags： 数学 英语 Markdown 删除线使用 ~~ 表示删除线。 这是一段错误的文本。 注脚使用 [^keyword] 表示注脚。 这是一个注脚1的样例。 这是第二个注脚2的样例。 LaTeX 公式行内公式：  质能守恒方程可以用一个很简洁的方程式 $E&#x3D;mc^2$ 来表达。 整行公式：">
+</style><script data-cfasync="false">(() => {
+  const loadReady = new Promise(resolve => {
+    if (document.readyState === 'complete') {
+      resolve()
+    } else {
+      window.addEventListener('load', resolve, { once: true })
+    }
+  })
+  const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve()
+
+  const nextFrame = () => new Promise(resolve => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(resolve)
+    })
+  })
+
+  const waitForImages = async () => {
+    const images = Array.from(document.images).filter(image => {
+      const rect = image.getBoundingClientRect()
+      return rect.width > 0 &&
+        rect.height > 0 &&
+        rect.bottom > 0 &&
+        rect.right > 0 &&
+        rect.top < innerHeight &&
+        rect.left < innerWidth
+    })
+
+    await Promise.allSettled(images.map(image => {
+      if (image.complete) return Promise.resolve()
+      return typeof image.decode === 'function'
+        ? image.decode()
+        : new Promise(resolve => {
+          image.addEventListener('load', resolve, { once: true })
+          image.addEventListener('error', resolve, { once: true })
+        })
+    }))
+  }
+
+  const waitForAnimations = async () => {
+    if (!document.getAnimations) return
+
+    const animations = document.getAnimations().filter(animation => {
+      const timing = animation.effect && animation.effect.getComputedTiming()
+      return timing &&
+        Number.isFinite(timing.endTime) &&
+        animation.playState !== 'finished'
+    })
+
+    await Promise.allSettled(animations.map(animation => animation.finished))
+  }
+
+  Promise.allSettled([loadReady, fontsReady])
+    .then(() => new Promise(resolve => setTimeout(resolve, 0)))
+    .then(() => nextFrame())
+    .then(() => waitForImages())
+    .then(() => waitForAnimations())
+    .then(() => nextFrame())
+    .then(() => {
+      document.documentElement.dataset.btfReady = 'true'
+    })
+})()
+</script><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Markdown高阶语法手册 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="标签分类在编辑区任意行的列首位置输入以下代码给文稿标签： 标签： 数学 英语 Markdown 或者 Tags： 数学 英语 Markdown 删除线使用 ~~ 表示删除线。 这是一段错误的文本。 注脚使用 [^keyword] 表示注脚。 这是一个注脚1的样例。 这是第二个注脚2的样例。 LaTeX 公式行内公式：  质能守恒方程可以用一个很简洁的方程式 $E&#x3D;mc^2$ 来表达。 整行公式：">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Markdown高阶语法手册">
 <meta property="og:url" content="https://yuzhang.wang/108-markdown-advanced/index.html">
@@ -39,7 +100,10 @@ html[data-theme="dark"] { background-color: #121212; }
       "url": "https://yuzhang.wang"
     }
   ]
-}</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/108-markdown-advanced/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/site-core.css?v=20261204-first-paint-3"><script data-cfasync="false">
+}</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/108-markdown-advanced/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="preload" href="/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/webfonts/fa-brands-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/webfonts/fa-regular-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site-core.css?v=20261204-first-paint-4"><script data-cfasync="false">
     (() => {
       
     const saveToLocal = {

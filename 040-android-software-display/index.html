@@ -11,7 +11,68 @@
 })()
 </script><style>html { background-color: #fff; }
 html[data-theme="dark"] { background-color: #121212; }
-</style><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Android软件应用名、显示文本和图标的修改 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="这些操作都是在app这个文件夹下，具体路径为app-&gt;src-&gt;main-&gt;resapp文件夹下存放的是所有的代码和资源res文件夹下存放的是图片、布局、字符串等资源draw开头文件夹存放的是图片layout文件夹存放的是布局文件mipmap开头文件夹存放的是图标内容，其中mipmap-xxhdpi是最主流的设备分辨率目录 应用名修改应用名在res-&gt;valus下 123&amp;">
+</style><script data-cfasync="false">(() => {
+  const loadReady = new Promise(resolve => {
+    if (document.readyState === 'complete') {
+      resolve()
+    } else {
+      window.addEventListener('load', resolve, { once: true })
+    }
+  })
+  const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve()
+
+  const nextFrame = () => new Promise(resolve => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(resolve)
+    })
+  })
+
+  const waitForImages = async () => {
+    const images = Array.from(document.images).filter(image => {
+      const rect = image.getBoundingClientRect()
+      return rect.width > 0 &&
+        rect.height > 0 &&
+        rect.bottom > 0 &&
+        rect.right > 0 &&
+        rect.top < innerHeight &&
+        rect.left < innerWidth
+    })
+
+    await Promise.allSettled(images.map(image => {
+      if (image.complete) return Promise.resolve()
+      return typeof image.decode === 'function'
+        ? image.decode()
+        : new Promise(resolve => {
+          image.addEventListener('load', resolve, { once: true })
+          image.addEventListener('error', resolve, { once: true })
+        })
+    }))
+  }
+
+  const waitForAnimations = async () => {
+    if (!document.getAnimations) return
+
+    const animations = document.getAnimations().filter(animation => {
+      const timing = animation.effect && animation.effect.getComputedTiming()
+      return timing &&
+        Number.isFinite(timing.endTime) &&
+        animation.playState !== 'finished'
+    })
+
+    await Promise.allSettled(animations.map(animation => animation.finished))
+  }
+
+  Promise.allSettled([loadReady, fontsReady])
+    .then(() => new Promise(resolve => setTimeout(resolve, 0)))
+    .then(() => nextFrame())
+    .then(() => waitForImages())
+    .then(() => waitForAnimations())
+    .then(() => nextFrame())
+    .then(() => {
+      document.documentElement.dataset.btfReady = 'true'
+    })
+})()
+</script><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Android软件应用名、显示文本和图标的修改 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="这些操作都是在app这个文件夹下，具体路径为app-&gt;src-&gt;main-&gt;resapp文件夹下存放的是所有的代码和资源res文件夹下存放的是图片、布局、字符串等资源draw开头文件夹存放的是图片layout文件夹存放的是布局文件mipmap开头文件夹存放的是图标内容，其中mipmap-xxhdpi是最主流的设备分辨率目录 应用名修改应用名在res-&gt;valus下 123&amp;">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Android软件应用名、显示文本和图标的修改">
 <meta property="og:url" content="https://yuzhang.wang/040-android-software-display/index.html">
@@ -39,7 +100,10 @@ html[data-theme="dark"] { background-color: #121212; }
       "url": "https://yuzhang.wang"
     }
   ]
-}</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/040-android-software-display/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/site-core.css?v=20261204-first-paint-3"><script data-cfasync="false">
+}</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/040-android-software-display/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="preload" href="/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/webfonts/fa-brands-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/webfonts/fa-regular-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site-core.css?v=20261204-first-paint-4"><script data-cfasync="false">
     (() => {
       
     const saveToLocal = {

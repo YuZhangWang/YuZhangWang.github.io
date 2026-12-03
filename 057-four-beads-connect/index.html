@@ -11,7 +11,68 @@
 })()
 </script><style>html { background-color: #fff; }
 html[data-theme="dark"] { background-color: #121212; }
-</style><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>四子连珠 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="问题描述设计一个玩家下棋的操作类，里面封装了棋盘、棋子类别和输赢次数等成员数据。操作类的函数包括有初始化棋盘、下棋、判断输赢等。定义一个类的对象，在调用类函数时直接使用对象名加函数名即可。将两个玩家定义为两个数组用于区分他们的信息，分别用’O’和’X’代表两个玩家所用棋子，然后分别对两个玩家通过已定义的类的对象调用类中的函数，完成下棋过程。进一步改进程序：(1)程序中用if else if格式的语">
+</style><script data-cfasync="false">(() => {
+  const loadReady = new Promise(resolve => {
+    if (document.readyState === 'complete') {
+      resolve()
+    } else {
+      window.addEventListener('load', resolve, { once: true })
+    }
+  })
+  const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve()
+
+  const nextFrame = () => new Promise(resolve => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(resolve)
+    })
+  })
+
+  const waitForImages = async () => {
+    const images = Array.from(document.images).filter(image => {
+      const rect = image.getBoundingClientRect()
+      return rect.width > 0 &&
+        rect.height > 0 &&
+        rect.bottom > 0 &&
+        rect.right > 0 &&
+        rect.top < innerHeight &&
+        rect.left < innerWidth
+    })
+
+    await Promise.allSettled(images.map(image => {
+      if (image.complete) return Promise.resolve()
+      return typeof image.decode === 'function'
+        ? image.decode()
+        : new Promise(resolve => {
+          image.addEventListener('load', resolve, { once: true })
+          image.addEventListener('error', resolve, { once: true })
+        })
+    }))
+  }
+
+  const waitForAnimations = async () => {
+    if (!document.getAnimations) return
+
+    const animations = document.getAnimations().filter(animation => {
+      const timing = animation.effect && animation.effect.getComputedTiming()
+      return timing &&
+        Number.isFinite(timing.endTime) &&
+        animation.playState !== 'finished'
+    })
+
+    await Promise.allSettled(animations.map(animation => animation.finished))
+  }
+
+  Promise.allSettled([loadReady, fontsReady])
+    .then(() => new Promise(resolve => setTimeout(resolve, 0)))
+    .then(() => nextFrame())
+    .then(() => waitForImages())
+    .then(() => waitForAnimations())
+    .then(() => nextFrame())
+    .then(() => {
+      document.documentElement.dataset.btfReady = 'true'
+    })
+})()
+</script><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>四子连珠 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="问题描述设计一个玩家下棋的操作类，里面封装了棋盘、棋子类别和输赢次数等成员数据。操作类的函数包括有初始化棋盘、下棋、判断输赢等。定义一个类的对象，在调用类函数时直接使用对象名加函数名即可。将两个玩家定义为两个数组用于区分他们的信息，分别用’O’和’X’代表两个玩家所用棋子，然后分别对两个玩家通过已定义的类的对象调用类中的函数，完成下棋过程。进一步改进程序：(1)程序中用if else if格式的语">
 <meta property="og:type" content="article">
 <meta property="og:title" content="四子连珠">
 <meta property="og:url" content="https://yuzhang.wang/057-four-beads-connect/index.html">
@@ -43,7 +104,10 @@ html[data-theme="dark"] { background-color: #121212; }
       "url": "https://yuzhang.wang"
     }
   ]
-}</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/057-four-beads-connect/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/site-core.css?v=20261204-first-paint-3"><script data-cfasync="false">
+}</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/057-four-beads-connect/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="preload" href="/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/webfonts/fa-brands-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/webfonts/fa-regular-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site-core.css?v=20261204-first-paint-4"><script data-cfasync="false">
     (() => {
       
     const saveToLocal = {

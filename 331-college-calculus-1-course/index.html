@@ -11,7 +11,68 @@
 })()
 </script><style>html { background-color: #fff; }
 html[data-theme="dark"] { background-color: #121212; }
-</style><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>高等数学 I：从极限到积分的统一结构 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="微积分的主线不是一张公式表，而是两个相互逆运算的问题：怎样描述一点附近的变化，怎样把无数局部贡献累积成整体。本文从极限出发，把可导、积分、基本定理、误差和级数放在同一条逻辑链上。  一元微积分到底研究什么给定函数 $y&#x3D;f(x)$，微分学关心“$x$ 发生很小变化时，$y$ 怎样变化”；积分学关心“许多很小的局部贡献加起来是多少”。在一点附近，如果函数能够被一条直线很好地近似，那么这条直线的斜率">
+</style><script data-cfasync="false">(() => {
+  const loadReady = new Promise(resolve => {
+    if (document.readyState === 'complete') {
+      resolve()
+    } else {
+      window.addEventListener('load', resolve, { once: true })
+    }
+  })
+  const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve()
+
+  const nextFrame = () => new Promise(resolve => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(resolve)
+    })
+  })
+
+  const waitForImages = async () => {
+    const images = Array.from(document.images).filter(image => {
+      const rect = image.getBoundingClientRect()
+      return rect.width > 0 &&
+        rect.height > 0 &&
+        rect.bottom > 0 &&
+        rect.right > 0 &&
+        rect.top < innerHeight &&
+        rect.left < innerWidth
+    })
+
+    await Promise.allSettled(images.map(image => {
+      if (image.complete) return Promise.resolve()
+      return typeof image.decode === 'function'
+        ? image.decode()
+        : new Promise(resolve => {
+          image.addEventListener('load', resolve, { once: true })
+          image.addEventListener('error', resolve, { once: true })
+        })
+    }))
+  }
+
+  const waitForAnimations = async () => {
+    if (!document.getAnimations) return
+
+    const animations = document.getAnimations().filter(animation => {
+      const timing = animation.effect && animation.effect.getComputedTiming()
+      return timing &&
+        Number.isFinite(timing.endTime) &&
+        animation.playState !== 'finished'
+    })
+
+    await Promise.allSettled(animations.map(animation => animation.finished))
+  }
+
+  Promise.allSettled([loadReady, fontsReady])
+    .then(() => new Promise(resolve => setTimeout(resolve, 0)))
+    .then(() => nextFrame())
+    .then(() => waitForImages())
+    .then(() => waitForAnimations())
+    .then(() => nextFrame())
+    .then(() => {
+      document.documentElement.dataset.btfReady = 'true'
+    })
+})()
+</script><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>高等数学 I：从极限到积分的统一结构 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="微积分的主线不是一张公式表，而是两个相互逆运算的问题：怎样描述一点附近的变化，怎样把无数局部贡献累积成整体。本文从极限出发，把可导、积分、基本定理、误差和级数放在同一条逻辑链上。  一元微积分到底研究什么给定函数 $y&#x3D;f(x)$，微分学关心“$x$ 发生很小变化时，$y$ 怎样变化”；积分学关心“许多很小的局部贡献加起来是多少”。在一点附近，如果函数能够被一条直线很好地近似，那么这条直线的斜率">
 <meta property="og:type" content="article">
 <meta property="og:title" content="高等数学 I：从极限到积分的统一结构">
 <meta property="og:url" content="https://yuzhang.wang/331-college-calculus-1-course/index.html">
@@ -40,7 +101,10 @@ html[data-theme="dark"] { background-color: #121212; }
       "url": "https://yuzhang.wang"
     }
   ]
-}</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/331-college-calculus-1-course/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/site-core.css?v=20261204-first-paint-3"><script data-cfasync="false">
+}</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/331-college-calculus-1-course/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="preload" href="/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/webfonts/fa-brands-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/webfonts/fa-regular-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site-core.css?v=20261204-first-paint-4"><script data-cfasync="false">
     (() => {
       
     const saveToLocal = {

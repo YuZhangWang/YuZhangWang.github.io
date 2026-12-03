@@ -11,7 +11,68 @@
 })()
 </script><style>html { background-color: #fff; }
 html[data-theme="dark"] { background-color: #121212; }
-</style><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>雨花台游记 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="来到了雨花台，感受到了浓烈的氛围，一股令人由衷肃穆的感觉。 一路上，遇到了两位老人，他们说，参加了抗美援朝、西藏平叛。听到这里令人不禁肃然起敬，那些书本上的历史，正是他们的人生经历。 老人说，他在抗美援朝被炸弹扎伤，右耳失聪，两耳严重损坏，白细胞损失了大半。但他还想回到这片埋葬着他战友的土地上，在这里，他能想起他曾经为祖国热血拼搏的岁月。这就是信仰的力量，一份根植内心，使人前仆后继的信仰，一份让人">
+</style><script data-cfasync="false">(() => {
+  const loadReady = new Promise(resolve => {
+    if (document.readyState === 'complete') {
+      resolve()
+    } else {
+      window.addEventListener('load', resolve, { once: true })
+    }
+  })
+  const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve()
+
+  const nextFrame = () => new Promise(resolve => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(resolve)
+    })
+  })
+
+  const waitForImages = async () => {
+    const images = Array.from(document.images).filter(image => {
+      const rect = image.getBoundingClientRect()
+      return rect.width > 0 &&
+        rect.height > 0 &&
+        rect.bottom > 0 &&
+        rect.right > 0 &&
+        rect.top < innerHeight &&
+        rect.left < innerWidth
+    })
+
+    await Promise.allSettled(images.map(image => {
+      if (image.complete) return Promise.resolve()
+      return typeof image.decode === 'function'
+        ? image.decode()
+        : new Promise(resolve => {
+          image.addEventListener('load', resolve, { once: true })
+          image.addEventListener('error', resolve, { once: true })
+        })
+    }))
+  }
+
+  const waitForAnimations = async () => {
+    if (!document.getAnimations) return
+
+    const animations = document.getAnimations().filter(animation => {
+      const timing = animation.effect && animation.effect.getComputedTiming()
+      return timing &&
+        Number.isFinite(timing.endTime) &&
+        animation.playState !== 'finished'
+    })
+
+    await Promise.allSettled(animations.map(animation => animation.finished))
+  }
+
+  Promise.allSettled([loadReady, fontsReady])
+    .then(() => new Promise(resolve => setTimeout(resolve, 0)))
+    .then(() => nextFrame())
+    .then(() => waitForImages())
+    .then(() => waitForAnimations())
+    .then(() => nextFrame())
+    .then(() => {
+      document.documentElement.dataset.btfReady = 'true'
+    })
+})()
+</script><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>雨花台游记 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="来到了雨花台，感受到了浓烈的氛围，一股令人由衷肃穆的感觉。 一路上，遇到了两位老人，他们说，参加了抗美援朝、西藏平叛。听到这里令人不禁肃然起敬，那些书本上的历史，正是他们的人生经历。 老人说，他在抗美援朝被炸弹扎伤，右耳失聪，两耳严重损坏，白细胞损失了大半。但他还想回到这片埋葬着他战友的土地上，在这里，他能想起他曾经为祖国热血拼搏的岁月。这就是信仰的力量，一份根植内心，使人前仆后继的信仰，一份让人">
 <meta property="og:type" content="article">
 <meta property="og:title" content="雨花台游记">
 <meta property="og:url" content="https://yuzhang.wang/074-yuhuatai-travel/index.html">
@@ -39,7 +100,10 @@ html[data-theme="dark"] { background-color: #121212; }
       "url": "https://yuzhang.wang"
     }
   ]
-}</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/074-yuhuatai-travel/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/site-core.css?v=20261204-first-paint-3"><script data-cfasync="false">
+}</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/074-yuhuatai-travel/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="preload" href="/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/webfonts/fa-brands-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/webfonts/fa-regular-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site-core.css?v=20261204-first-paint-4"><script data-cfasync="false">
     (() => {
       
     const saveToLocal = {

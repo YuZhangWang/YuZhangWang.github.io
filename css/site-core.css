@@ -10118,4 +10118,4 @@ figure.highlight pre .params {
 
 /* First meaningful paint: all core CSS above is parsed. */
 
-html body { visibility: visible !important; }
+html[data-btf-ready="true"] body { visibility: visible !important; }
