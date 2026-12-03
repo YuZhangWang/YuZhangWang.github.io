@@ -1,9 +1,3 @@
-/* 避免主题隐藏在屏幕外的侧栏按钮把整页撑出横向滚动条 */
-html,
-body {
-  overflow-x: clip;
-}
-
 /* 页脚备案行：图片、文字与猫图标的垂直中心对齐 */
 #footer .footer_custom_text .coin-title:first-child > img,
 #footer .footer_custom_text .coin-title:first-child > i {
@@ -58,6 +52,19 @@ body {
 #article-container .visitor-badge-fallback[hidden],
 #article-container .visitor-badge-live[hidden] {
   display: none !important;
+}
+
+/* 仅移除关于页感谢标题前的猫图标，不改变其他标题 */
+.page.type-about #article-container h2.about-thanks-title {
+  padding-left: 0 !important;
+}
+
+.page.type-about #article-container h2.about-thanks-title::before {
+  content: none !important;
+}
+
+.page.type-about #article-container h2.about-thanks-title:hover {
+  padding-left: 0 !important;
 }
 
 /* 关于页表格仅保留内部排版，不显示表格线 */

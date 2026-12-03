@@ -1,0 +1,80 @@
+#recent-posts .category-magnet-card {
+  width: 100%;
+  height: auto;
+}
+
+#catalog_magnet {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 10px 0;
+}
+
+.magnet_item {
+  flex-basis: calc(50% - 5px);
+  margin-bottom: 10px;
+  border-radius: 8px;
+  background: #f2f2f2;
+  transition: all 0.2s ease-in-out;
+}
+
+.magnet_item:hover {
+  background: rgb(127, 199, 244);
+}
+
+.magnet_link_more {
+  flex: 1;
+  color: #555;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.magnet_link {
+  color: #000;
+}
+
+.magnet_item:hover .magnet_link {
+  color: #fff;
+}
+
+.magnet_link_context {
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  font-size: 16px;
+  transition: all 0.2s ease-in-out;
+}
+
+.magnet_link_context:hover {
+  padding: 10px 20px;
+}
+
+.magnet_label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  font-weight: 500;
+}
+
+.magnet_icon {
+  margin-right: 0.25em;
+}
+
+.magnet_count {
+  margin-left: 0.25em;
+}
+
+.magnet_arrow {
+  flex: none;
+  padding: 0 4px;
+  border-radius: 8px;
+}
+
+@media screen and (max-width: 600px) {
+  .magnet_item {
+    flex-basis: 100%;
+  }
+}
