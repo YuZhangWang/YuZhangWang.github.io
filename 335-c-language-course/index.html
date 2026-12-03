@@ -11,7 +11,21 @@
 })()
 </script><style>html { background-color: #fff; }
 html[data-theme="dark"] { background-color: #121212; }
-</style><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>C 语言：对象模型、内存与可验证程序 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="C 语言的难点不是写出能通过编译的语句，而是证明每一个对象都有确定的类型、大小、生命周期和所有权，并说明所有可能输入下都不会越界、泄漏或触发未定义行为。  类型决定对象能做什么声明 123int count;double price;unsigned char byte;  不只是告诉编译器三个变量名。类型同时决定对象大小、对齐方式、可表示范围和允许的操作。sizeof(int) 在不同平台上可">
+html.btf-css-pending { overflow: hidden !important; }
+html.btf-css-pending body { visibility: hidden !important; }
+</style><script data-cfasync="false">(() => {
+  const root = document.documentElement
+  let cssGuardReleased = false
+
+  root.classList.add('btf-css-pending')
+
+  window.btfReleaseCssGuard = () => {
+    if (cssGuardReleased) return
+    cssGuardReleased = true
+    root.classList.remove('btf-css-pending')
+  }
+})()
+</script><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>C 语言：对象模型、内存与可验证程序 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="C 语言的难点不是写出能通过编译的语句，而是证明每一个对象都有确定的类型、大小、生命周期和所有权，并说明所有可能输入下都不会越界、泄漏或触发未定义行为。  类型决定对象能做什么声明 123int count;double price;unsigned char byte;  不只是告诉编译器三个变量名。类型同时决定对象大小、对齐方式、可表示范围和允许的操作。sizeof(int) 在不同平台上可">
 <meta property="og:type" content="article">
 <meta property="og:title" content="C 语言：对象模型、内存与可验证程序">
 <meta property="og:url" content="https://yuzhang.wang/335-c-language-course/index.html">
@@ -40,7 +54,7 @@ html[data-theme="dark"] { background-color: #121212; }
       "url": "https://yuzhang.wang"
     }
   ]
-}</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/335-c-language-course/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3" onerror="this.onerror=null;this.href=this.href+'&amp;retry='+Date.now()"><link rel="stylesheet" href="/css/fontawesome.min.css?v=6.1.1" onerror="this.onerror=null;this.href=this.href+'&amp;retry='+Date.now()"><script data-cfasync="false">
+}</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/335-c-language-course/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3" onload="window.btfReleaseCssGuard &amp;&amp; window.btfReleaseCssGuard()" onerror="this.onerror=null;this.href=this.href+'&amp;retry='+Date.now()"><link rel="stylesheet" href="/css/fontawesome.min.css?v=6.1.1" onerror="this.onerror=null;this.href=this.href+'&amp;retry='+Date.now()"><script data-cfasync="false">
     (() => {
       
     const saveToLocal = {

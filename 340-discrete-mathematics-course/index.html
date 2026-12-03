@@ -11,7 +11,21 @@
 })()
 </script><style>html { background-color: #fff; }
 html[data-theme="dark"] { background-color: #121212; }
-</style><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>离散数学：定义驱动的证明 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="离散数学不是名词表，而是把自然语言问题转成形式对象，再用定义和推理规则得到结论。证明的每一步都应当能回答“为什么可以从上一行推出这一行”。  命题逻辑先固定真值命题是能够判定真假的陈述。联结词的真值由输入命题决定。最容易误解的是实质蕴含： $$ p\to q\equiv\neg p\lor q. $$ 当前件 $p$ 为假时，$p\to q$ 整体为真。它并不表示 $p$ 与 $q$ 有现实因果">
+html.btf-css-pending { overflow: hidden !important; }
+html.btf-css-pending body { visibility: hidden !important; }
+</style><script data-cfasync="false">(() => {
+  const root = document.documentElement
+  let cssGuardReleased = false
+
+  root.classList.add('btf-css-pending')
+
+  window.btfReleaseCssGuard = () => {
+    if (cssGuardReleased) return
+    cssGuardReleased = true
+    root.classList.remove('btf-css-pending')
+  }
+})()
+</script><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>离散数学：定义驱动的证明 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="离散数学不是名词表，而是把自然语言问题转成形式对象，再用定义和推理规则得到结论。证明的每一步都应当能回答“为什么可以从上一行推出这一行”。  命题逻辑先固定真值命题是能够判定真假的陈述。联结词的真值由输入命题决定。最容易误解的是实质蕴含： $$ p\to q\equiv\neg p\lor q. $$ 当前件 $p$ 为假时，$p\to q$ 整体为真。它并不表示 $p$ 与 $q$ 有现实因果">
 <meta property="og:type" content="article">
 <meta property="og:title" content="离散数学：定义驱动的证明">
 <meta property="og:url" content="https://yuzhang.wang/340-discrete-mathematics-course/index.html">
@@ -40,7 +54,7 @@ html[data-theme="dark"] { background-color: #121212; }
       "url": "https://yuzhang.wang"
     }
   ]
-}</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/340-discrete-mathematics-course/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3" onerror="this.onerror=null;this.href=this.href+'&amp;retry='+Date.now()"><link rel="stylesheet" href="/css/fontawesome.min.css?v=6.1.1" onerror="this.onerror=null;this.href=this.href+'&amp;retry='+Date.now()"><script data-cfasync="false">
+}</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/340-discrete-mathematics-course/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3" onload="window.btfReleaseCssGuard &amp;&amp; window.btfReleaseCssGuard()" onerror="this.onerror=null;this.href=this.href+'&amp;retry='+Date.now()"><link rel="stylesheet" href="/css/fontawesome.min.css?v=6.1.1" onerror="this.onerror=null;this.href=this.href+'&amp;retry='+Date.now()"><script data-cfasync="false">
     (() => {
       
     const saveToLocal = {

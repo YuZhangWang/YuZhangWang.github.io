@@ -11,7 +11,21 @@
 })()
 </script><style>html { background-color: #fff; }
 html[data-theme="dark"] { background-color: #121212; }
-</style><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>DeepSeek-V4.1-Flash 与 GLM-5.3-Flash 的代码级对照 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="本文写作于 2026 年 9 月 10 日傍晚。DeepSeek-V4.1-Flash 的权重在同日凌晨（UTC 02:17）才被推到 Hugging Face，GLM-5.3-Flash 发布于 2026 年 8 月 25 日。文中的性能数字，凡未标注“本地实测”的，全部来自厂商模型卡、官方文档或官方博客，属于自报数据；截至写作时我没有找到可复现的独立第三方评测。本文的比较单位是代码、协议与工">
+html.btf-css-pending { overflow: hidden !important; }
+html.btf-css-pending body { visibility: hidden !important; }
+</style><script data-cfasync="false">(() => {
+  const root = document.documentElement
+  let cssGuardReleased = false
+
+  root.classList.add('btf-css-pending')
+
+  window.btfReleaseCssGuard = () => {
+    if (cssGuardReleased) return
+    cssGuardReleased = true
+    root.classList.remove('btf-css-pending')
+  }
+})()
+</script><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>DeepSeek-V4.1-Flash 与 GLM-5.3-Flash 的代码级对照 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="本文写作于 2026 年 9 月 10 日傍晚。DeepSeek-V4.1-Flash 的权重在同日凌晨（UTC 02:17）才被推到 Hugging Face，GLM-5.3-Flash 发布于 2026 年 8 月 25 日。文中的性能数字，凡未标注“本地实测”的，全部来自厂商模型卡、官方文档或官方博客，属于自报数据；截至写作时我没有找到可复现的独立第三方评测。本文的比较单位是代码、协议与工">
 <meta property="og:type" content="article">
 <meta property="og:title" content="DeepSeek-V4.1-Flash 与 GLM-5.3-Flash 的代码级对照">
 <meta property="og:url" content="https://yuzhang.wang/165-ds41-vs-glm53f/index.html">
@@ -40,7 +54,7 @@ html[data-theme="dark"] { background-color: #121212; }
       "url": "https://yuzhang.wang"
     }
   ]
-}</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/165-ds41-vs-glm53f/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3" onerror="this.onerror=null;this.href=this.href+'&amp;retry='+Date.now()"><link rel="stylesheet" href="/css/fontawesome.min.css?v=6.1.1" onerror="this.onerror=null;this.href=this.href+'&amp;retry='+Date.now()"><script data-cfasync="false">
+}</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/165-ds41-vs-glm53f/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3" onload="window.btfReleaseCssGuard &amp;&amp; window.btfReleaseCssGuard()" onerror="this.onerror=null;this.href=this.href+'&amp;retry='+Date.now()"><link rel="stylesheet" href="/css/fontawesome.min.css?v=6.1.1" onerror="this.onerror=null;this.href=this.href+'&amp;retry='+Date.now()"><script data-cfasync="false">
     (() => {
       
     const saveToLocal = {

@@ -11,7 +11,21 @@
 })()
 </script><style>html { background-color: #fff; }
 html[data-theme="dark"] { background-color: #121212; }
-</style><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Mermaid 图表语法与渲染验证 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="本文用于验证博客本地的 Mermaid 12 渲染链路。所有图都使用 mermaid fenced code block，不使用旧版 Liquid 标签。  渲染链路代码块先用 &#96;&#96;&#96;mermaid 标记，再由 scripts&#x2F;mermaid_fence.js 转换成 .mermaid-wrap。页面加载本地 &#x2F;js&#x2F;mermaid.min.js 后生成 SVG。若显示源码，应先检查生成 HTM">
+html.btf-css-pending { overflow: hidden !important; }
+html.btf-css-pending body { visibility: hidden !important; }
+</style><script data-cfasync="false">(() => {
+  const root = document.documentElement
+  let cssGuardReleased = false
+
+  root.classList.add('btf-css-pending')
+
+  window.btfReleaseCssGuard = () => {
+    if (cssGuardReleased) return
+    cssGuardReleased = true
+    root.classList.remove('btf-css-pending')
+  }
+})()
+</script><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Mermaid 图表语法与渲染验证 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="本文用于验证博客本地的 Mermaid 12 渲染链路。所有图都使用 mermaid fenced code block，不使用旧版 Liquid 标签。  渲染链路代码块先用 &#96;&#96;&#96;mermaid 标记，再由 scripts&#x2F;mermaid_fence.js 转换成 .mermaid-wrap。页面加载本地 &#x2F;js&#x2F;mermaid.min.js 后生成 SVG。若显示源码，应先检查生成 HTM">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Mermaid 图表语法与渲染验证">
 <meta property="og:url" content="https://yuzhang.wang/123-chart-creation/index.html">
@@ -40,7 +54,7 @@ html[data-theme="dark"] { background-color: #121212; }
       "url": "https://yuzhang.wang"
     }
   ]
-}</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/123-chart-creation/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3" onerror="this.onerror=null;this.href=this.href+'&amp;retry='+Date.now()"><link rel="stylesheet" href="/css/fontawesome.min.css?v=6.1.1" onerror="this.onerror=null;this.href=this.href+'&amp;retry='+Date.now()"><script data-cfasync="false">
+}</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/123-chart-creation/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3" onload="window.btfReleaseCssGuard &amp;&amp; window.btfReleaseCssGuard()" onerror="this.onerror=null;this.href=this.href+'&amp;retry='+Date.now()"><link rel="stylesheet" href="/css/fontawesome.min.css?v=6.1.1" onerror="this.onerror=null;this.href=this.href+'&amp;retry='+Date.now()"><script data-cfasync="false">
     (() => {
       
     const saveToLocal = {

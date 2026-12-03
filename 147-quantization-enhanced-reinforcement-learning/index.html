@@ -11,7 +11,21 @@
 })()
 </script><style>html { background-color: #fff; }
 html[data-theme="dark"] { background-color: #121212; }
-</style><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>量化增强强化学习（QeRL）：突破大语言模型训练效率与性能的新范式 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="摘要 强化学习（RL）对大语言模型（LLMs）推理能力的培养至关重要，然而传统RL训练方法面临着巨大的资源消耗问题，包括显存占用高与推演周期长等挑战。本文系统阐述了量化增强强化学习（Quantization-enhanced Reinforcement Learning， QeRL）框架的创新理念与技术实现。QeRL通过整合NVFP4量化技术与低秩适应（LoRA）方法，在不牺牲模型性能的前提下，显">
+html.btf-css-pending { overflow: hidden !important; }
+html.btf-css-pending body { visibility: hidden !important; }
+</style><script data-cfasync="false">(() => {
+  const root = document.documentElement
+  let cssGuardReleased = false
+
+  root.classList.add('btf-css-pending')
+
+  window.btfReleaseCssGuard = () => {
+    if (cssGuardReleased) return
+    cssGuardReleased = true
+    root.classList.remove('btf-css-pending')
+  }
+})()
+</script><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>量化增强强化学习（QeRL）：突破大语言模型训练效率与性能的新范式 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="摘要 强化学习（RL）对大语言模型（LLMs）推理能力的培养至关重要，然而传统RL训练方法面临着巨大的资源消耗问题，包括显存占用高与推演周期长等挑战。本文系统阐述了量化增强强化学习（Quantization-enhanced Reinforcement Learning， QeRL）框架的创新理念与技术实现。QeRL通过整合NVFP4量化技术与低秩适应（LoRA）方法，在不牺牲模型性能的前提下，显">
 <meta property="og:type" content="article">
 <meta property="og:title" content="量化增强强化学习（QeRL）：突破大语言模型训练效率与性能的新范式">
 <meta property="og:url" content="https://yuzhang.wang/147-quantization-enhanced-reinforcement-learning/index.html">
@@ -39,7 +53,7 @@ html[data-theme="dark"] { background-color: #121212; }
       "url": "https://yuzhang.wang"
     }
   ]
-}</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/147-quantization-enhanced-reinforcement-learning/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3" onerror="this.onerror=null;this.href=this.href+'&amp;retry='+Date.now()"><link rel="stylesheet" href="/css/fontawesome.min.css?v=6.1.1" onerror="this.onerror=null;this.href=this.href+'&amp;retry='+Date.now()"><script data-cfasync="false">
+}</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/147-quantization-enhanced-reinforcement-learning/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3" onload="window.btfReleaseCssGuard &amp;&amp; window.btfReleaseCssGuard()" onerror="this.onerror=null;this.href=this.href+'&amp;retry='+Date.now()"><link rel="stylesheet" href="/css/fontawesome.min.css?v=6.1.1" onerror="this.onerror=null;this.href=this.href+'&amp;retry='+Date.now()"><script data-cfasync="false">
     (() => {
       
     const saveToLocal = {

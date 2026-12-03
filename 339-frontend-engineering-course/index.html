@@ -11,7 +11,21 @@
 })()
 </script><style>html { background-color: #fff; }
 html[data-theme="dark"] { background-color: #121212; }
-</style><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>前端基础：浏览器渲染链与可访问交互 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="前端不是把元素摆到截图上看起来正确。浏览器要解析 HTML、计算 CSS 层叠、完成布局和绘制，再执行脚本处理事件；每一步都可能产生不同结果。  一次页面加载发生了什么浏览器收到 HTML 后建立 DOM 树，遇到 CSS 建立 CSSOM，两者结合形成渲染树。随后计算每个元素的位置和尺寸，绘制文字、背景、边框和图片。JavaScript 可以读取 DOM、修改类名、插入节点或改变样式，从而触发">
+html.btf-css-pending { overflow: hidden !important; }
+html.btf-css-pending body { visibility: hidden !important; }
+</style><script data-cfasync="false">(() => {
+  const root = document.documentElement
+  let cssGuardReleased = false
+
+  root.classList.add('btf-css-pending')
+
+  window.btfReleaseCssGuard = () => {
+    if (cssGuardReleased) return
+    cssGuardReleased = true
+    root.classList.remove('btf-css-pending')
+  }
+})()
+</script><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>前端基础：浏览器渲染链与可访问交互 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="前端不是把元素摆到截图上看起来正确。浏览器要解析 HTML、计算 CSS 层叠、完成布局和绘制，再执行脚本处理事件；每一步都可能产生不同结果。  一次页面加载发生了什么浏览器收到 HTML 后建立 DOM 树，遇到 CSS 建立 CSSOM，两者结合形成渲染树。随后计算每个元素的位置和尺寸，绘制文字、背景、边框和图片。JavaScript 可以读取 DOM、修改类名、插入节点或改变样式，从而触发">
 <meta property="og:type" content="article">
 <meta property="og:title" content="前端基础：浏览器渲染链与可访问交互">
 <meta property="og:url" content="https://yuzhang.wang/339-frontend-engineering-course/index.html">
@@ -40,7 +54,7 @@ html[data-theme="dark"] { background-color: #121212; }
       "url": "https://yuzhang.wang"
     }
   ]
-}</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/339-frontend-engineering-course/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3" onerror="this.onerror=null;this.href=this.href+'&amp;retry='+Date.now()"><link rel="stylesheet" href="/css/fontawesome.min.css?v=6.1.1" onerror="this.onerror=null;this.href=this.href+'&amp;retry='+Date.now()"><script data-cfasync="false">
+}</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/339-frontend-engineering-course/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3" onload="window.btfReleaseCssGuard &amp;&amp; window.btfReleaseCssGuard()" onerror="this.onerror=null;this.href=this.href+'&amp;retry='+Date.now()"><link rel="stylesheet" href="/css/fontawesome.min.css?v=6.1.1" onerror="this.onerror=null;this.href=this.href+'&amp;retry='+Date.now()"><script data-cfasync="false">
     (() => {
       
     const saveToLocal = {
