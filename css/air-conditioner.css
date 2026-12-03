@@ -59,6 +59,21 @@
   display: none !important;
 }
 
+.page.type-air-conditioner #article-container .aircon-credit h2#aircon-credit-title,
+.page.type-air-conditioner #article-container .aircon-credit h2#aircon-credit-title:hover,
+.page.type-air-conditioner #article-container .aircon-credit h2#aircon-credit-title:focus,
+.page.type-air-conditioner #article-container .aircon-credit h2#aircon-credit-title:focus-visible {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+  color: #49b1f5 !important;
+  background: transparent !important;
+  text-shadow: none !important;
+  transform: none !important;
+  text-decoration: none !important;
+  transition: none !important;
+  cursor: default !important;
+}
+
 .aircon-credit__body > p {
   margin: 0;
   color: var(--font-color);
