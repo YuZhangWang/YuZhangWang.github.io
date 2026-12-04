@@ -36,6 +36,31 @@
   animation: none !important;
 }
 
+/* SPA-style page transitions run only after a visitor follows an internal link. */
+@media (prefers-reduced-motion: no-preference) {
+  html.btf-pjax-ready #body-wrap {
+    transition:
+      opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+
+  html.btf-pjax-leaving #body-wrap {
+    opacity: 0.18;
+    transform: translateY(-3px);
+  }
+
+  html.btf-pjax-entering #body-wrap {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  html.btf-pjax-entering.btf-pjax-entered #body-wrap {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* 彩带 canvas 位于内容后方；仅在彩带真正创建后让底色层透出。 */
 html.ribbon-ready body,
 html.ribbon-ready #page {
@@ -78,6 +103,7 @@ html.ribbon-ready #tag {
 .page.type-about #article-container h2.about-thanks-title:hover {
   padding-left: 0 !important;
 }
+
 
 /* 关于页表格仅保留内部排版，不显示表格线 */
 .page.type-about #article-container table {
@@ -1202,3 +1228,4 @@ html {
     transition: none;
   }
 }
+

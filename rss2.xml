@@ -15,36 +15,6 @@
     </image>
     <atom:link href="https://yuzhang.wang/rss2.xml" rel="self" type="application/rss+xml"/>
     <item>
-      <title>高等数学 I：从极限到积分的统一结构</title>
-      <link>https://yuzhang.wang/331-college-calculus-1-course/</link>
-      <description>
-        <![CDATA[<blockquote>
-<p>微积分的主线不是一张公式表，而是两个相互逆运算的问题：怎样描述一点附近的变化，怎样把无数局部贡献累积成整体。本文从极限出发，把可导、积分、基本定理、误差和级数放在同一条逻辑链上。</p>
-</blockquote>
-<h2]]>
-      </description>
-      <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
-      <category domain="https://yuzhang.wang/tags/%E9%AB%98%E7%AD%89%E6%95%B0%E5%AD%A6/">高等数学</category>
-      <category domain="https://yuzhang.wang/tags/%E5%BE%AE%E7%A7%AF%E5%88%86/">微积分</category>
-      <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
-    </item>
-    <item>
-      <title>C 语言：对象模型、内存与可验证程序</title>
-      <link>https://yuzhang.wang/335-c-language-course/</link>
-      <description>
-        <![CDATA[<blockquote>
-<p>C 语言的难点不是写出能通过编译的语句，而是证明每一个对象都有确定的类型、大小、生命周期和所有权，并说明所有可能输入下都不会越界、泄漏或触发未定义行为。</p>
-</blockquote>
-<h2 id="类型决定对象能做什么"><a]]>
-      </description>
-      <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</category>
-      <category domain="https://yuzhang.wang/tags/C%E8%AF%AD%E8%A8%80/">C语言</category>
-      <category domain="https://yuzhang.wang/tags/%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1/">程序设计</category>
-      <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
-    </item>
-    <item>
       <title>中国近现代史：主权、革命与现代国家形成</title>
       <link>https://yuzhang.wang/333-modern-chinese-history-course/</link>
       <description>
@@ -57,6 +27,21 @@
       <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
       <category domain="https://yuzhang.wang/tags/%E4%B8%AD%E5%9B%BD%E8%BF%91%E7%8E%B0%E4%BB%A3%E5%8F%B2/">中国近现代史</category>
       <category domain="https://yuzhang.wang/tags/%E5%8E%86%E5%8F%B2%E5%AD%A6/">历史学</category>
+      <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
+    </item>
+    <item>
+      <title>高等数学 I：从极限到积分的统一结构</title>
+      <link>https://yuzhang.wang/331-college-calculus-1-course/</link>
+      <description>
+        <![CDATA[<blockquote>
+<p>微积分的主线不是一张公式表，而是两个相互逆运算的问题：怎样描述一点附近的变化，怎样把无数局部贡献累积成整体。本文从极限出发，把可导、积分、基本定理、误差和级数放在同一条逻辑链上。</p>
+</blockquote>
+<h2]]>
+      </description>
+      <author>YuZhangWang</author>
+      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
+      <category domain="https://yuzhang.wang/tags/%E9%AB%98%E7%AD%89%E6%95%B0%E5%AD%A6/">高等数学</category>
+      <category domain="https://yuzhang.wang/tags/%E5%BE%AE%E7%A7%AF%E5%88%86/">微积分</category>
       <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
     <item>
@@ -75,47 +60,17 @@
       <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
     <item>
-      <title>Java 程序设计：对象契约、多态与集合</title>
-      <link>https://yuzhang.wang/336-java-programming-course/</link>
+      <title>C 语言：对象模型、内存与可验证程序</title>
+      <link>https://yuzhang.wang/335-c-language-course/</link>
       <description>
         <![CDATA[<blockquote>
-<p>Java 程序设计的关键不是类越多越“面向对象”，而是每个对象都能维持可陈述的不变量，每个接口都能说明调用者可以依赖什么，每个异常都能区分失败原因。</p>
+<p>C 语言的难点不是写出能通过编译的语句，而是证明每一个对象都有确定的类型、大小、生命周期和所有权，并说明所有可能输入下都不会越界、泄漏或触发未定义行为。</p>
 </blockquote>
-<h2 id="封装就是维持对象不变量"><a]]>
+<h2 id="类型决定对象能做什么"><a]]>
       </description>
       <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/Java%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">Java学习笔记</category>
-      <category domain="https://yuzhang.wang/tags/Java/">Java</category>
-      <category domain="https://yuzhang.wang/tags/%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1/">程序设计</category>
-      <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
-    </item>
-    <item>
-      <title>前端基础：浏览器渲染链与可访问交互</title>
-      <link>https://yuzhang.wang/339-frontend-engineering-course/</link>
-      <description>
-        <![CDATA[<blockquote>
-<p>前端不是把元素摆到截图上看起来正确。浏览器要解析 HTML、计算 CSS 层叠、完成布局和绘制，再执行脚本处理事件；每一步都可能产生不同结果。</p>
-</blockquote>
-<h2 id="一次页面加载发生了什么"><a]]>
-      </description>
-      <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E5%89%8D%E7%AB%AF%E4%B8%89%E5%89%91%E5%AE%A2%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">前端三剑客学习笔记</category>
-      <category domain="https://yuzhang.wang/tags/%E5%89%8D%E7%AB%AF/">前端</category>
-      <category domain="https://yuzhang.wang/tags/Web%E5%B7%A5%E7%A8%8B/">Web工程</category>
-      <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
-    </item>
-    <item>
-      <title>C/C++ 程序设计：生命周期、资源所有权与泛型</title>
-      <link>https://yuzhang.wang/338-cpp-programming-course/</link>
-      <description>
-        <![CDATA[<blockquote>
-<p>C++ 同时追求高性能、类型安全和资源安全。真正的核心不是记住多少 <code>new/delete</code> 语法，而是理解对象何时创建、资源由谁拥有、复制和移动会做什么、模板在什么条件下才合法。</p>
-</blockquote>
-<h2]]>
-      </description>
-      <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
-      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <category domain="https://yuzhang.wang/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</category>
+      <category domain="https://yuzhang.wang/tags/C%E8%AF%AD%E8%A8%80/">C语言</category>
       <category domain="https://yuzhang.wang/tags/%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1/">程序设计</category>
       <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
@@ -135,6 +90,21 @@
       <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
     <item>
+      <title>Java 程序设计：对象契约、多态与集合</title>
+      <link>https://yuzhang.wang/336-java-programming-course/</link>
+      <description>
+        <![CDATA[<blockquote>
+<p>Java 程序设计的关键不是类越多越“面向对象”，而是每个对象都能维持可陈述的不变量，每个接口都能说明调用者可以依赖什么，每个异常都能区分失败原因。</p>
+</blockquote>
+<h2 id="封装就是维持对象不变量"><a]]>
+      </description>
+      <author>YuZhangWang</author>
+      <category domain="https://yuzhang.wang/categories/Java%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">Java学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/Java/">Java</category>
+      <category domain="https://yuzhang.wang/tags/%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1/">程序设计</category>
+      <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
+    </item>
+    <item>
       <title>Python 程序设计：从脚本到可测试程序</title>
       <link>https://yuzhang.wang/337-python-programming-course/</link>
       <description>
@@ -150,18 +120,18 @@
       <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
     <item>
-      <title>数据结构：不变量、复杂度与实现选择</title>
-      <link>https://yuzhang.wang/341-data-structures-course/</link>
+      <title>C/C++ 程序设计：生命周期、资源所有权与泛型</title>
+      <link>https://yuzhang.wang/338-cpp-programming-course/</link>
       <description>
         <![CDATA[<blockquote>
-<p>数据结构不是链表、栈、队列的代码模板，而是一组值、允许操作和操作必须维持的条件。实现是否正确，要看容量、链接、边界和复杂度能否同时被证明。</p>
+<p>C++ 同时追求高性能、类型安全和资源安全。真正的核心不是记住多少 <code>new/delete</code> 语法，而是理解对象何时创建、资源由谁拥有、复制和移动会做什么、模板在什么条件下才合法。</p>
 </blockquote>
-<h2 id="先定义抽象类型，再选择存储"><a]]>
+<h2]]>
       </description>
       <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">数据结构学习笔记</category>
-      <category domain="https://yuzhang.wang/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/">数据结构</category>
-      <category domain="https://yuzhang.wang/tags/%E7%AE%97%E6%B3%95%E5%88%86%E6%9E%90/">算法分析</category>
+      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <category domain="https://yuzhang.wang/tags/%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1/">程序设计</category>
       <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
     <item>
@@ -180,19 +150,34 @@
       <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
     <item>
-      <title>All Primes In N：基础数论与数值计算</title>
-      <link>https://yuzhang.wang/173-cpp-all-primes-in-n/</link>
+      <title>前端基础：浏览器渲染链与可访问交互</title>
+      <link>https://yuzhang.wang/339-frontend-engineering-course/</link>
       <description>
         <![CDATA[<blockquote>
-<p>源码目录：<code>C&amp;C++\15AllPrimesInN</code>。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。</p>
+<p>前端不是把元素摆到截图上看起来正确。浏览器要解析 HTML、计算 CSS 层叠、完成布局和绘制，再执行脚本处理事件；每一步都可能产生不同结果。</p>
 </blockquote>
-<h2]]>
+<h2 id="一次页面加载发生了什么"><a]]>
       </description>
       <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
-      <category domain="https://yuzhang.wang/tags/C/">C++</category>
-      <category domain="https://yuzhang.wang/tags/%E6%95%B0%E5%80%BC%E7%AE%97%E6%B3%95/">数值算法</category>
-      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
+      <category domain="https://yuzhang.wang/categories/%E5%89%8D%E7%AB%AF%E4%B8%89%E5%89%91%E5%AE%A2%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">前端三剑客学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/%E5%89%8D%E7%AB%AF/">前端</category>
+      <category domain="https://yuzhang.wang/tags/Web%E5%B7%A5%E7%A8%8B/">Web工程</category>
+      <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
+    </item>
+    <item>
+      <title>数据结构：不变量、复杂度与实现选择</title>
+      <link>https://yuzhang.wang/341-data-structures-course/</link>
+      <description>
+        <![CDATA[<blockquote>
+<p>数据结构不是链表、栈、队列的代码模板，而是一组值、允许操作和操作必须维持的条件。实现是否正确，要看容量、链接、边界和复杂度能否同时被证明。</p>
+</blockquote>
+<h2 id="先定义抽象类型，再选择存储"><a]]>
+      </description>
+      <author>YuZhangWang</author>
+      <category domain="https://yuzhang.wang/categories/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">数据结构学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/">数据结构</category>
+      <category domain="https://yuzhang.wang/tags/%E7%AE%97%E6%B3%95%E5%88%86%E6%9E%90/">算法分析</category>
+      <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
     <item>
       <title>Adjacency Table：图结构</title>
@@ -225,6 +210,21 @@
       <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
+      <title>All Primes In N：基础数论与数值计算</title>
+      <link>https://yuzhang.wang/173-cpp-all-primes-in-n/</link>
+      <description>
+        <![CDATA[<blockquote>
+<p>源码目录：<code>C&amp;C++\15AllPrimesInN</code>。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。</p>
+</blockquote>
+<h2]]>
+      </description>
+      <author>YuZhangWang</author>
+      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <category domain="https://yuzhang.wang/tags/%E6%95%B0%E5%80%BC%E7%AE%97%E6%B3%95/">数值算法</category>
+      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
+    </item>
+    <item>
       <title>Approximate Pi：基础数论与数值计算</title>
       <link>https://yuzhang.wang/174-cpp-approximate-pi/</link>
       <description>
@@ -237,6 +237,21 @@
       <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
       <category domain="https://yuzhang.wang/tags/C/">C++</category>
       <category domain="https://yuzhang.wang/tags/%E6%95%B0%E5%80%BC%E7%AE%97%E6%B3%95/">数值算法</category>
+      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Binary Sorted Tree：树结构</title>
+      <link>https://yuzhang.wang/177-cpp-binary-sorted-tree/</link>
+      <description>
+        <![CDATA[<blockquote>
+<p>源码目录：<code>C&amp;C++\63BinarySortedTree</code>。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。</p>
+</blockquote>
+<h2]]>
+      </description>
+      <author>YuZhangWang</author>
+      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <category domain="https://yuzhang.wang/tags/%E6%A0%91%E7%BB%93%E6%9E%84/">树结构</category>
       <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
@@ -270,6 +285,21 @@
       <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
     <item>
+      <title>Circular Linked List：线性数据结构</title>
+      <link>https://yuzhang.wang/183-cpp-circular-linked-list/</link>
+      <description>
+        <![CDATA[<blockquote>
+<p>源码目录：<code>C&amp;C++\49CircularLinkedList</code>。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。</p>
+</blockquote>
+<h2]]>
+      </description>
+      <author>YuZhangWang</author>
+      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/%E9%93%BE%E8%A1%A8/">链表</category>
+      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
+    </item>
+    <item>
       <title>Binary Tree Final Algorithm Problem：树结构</title>
       <link>https://yuzhang.wang/178-cpp-binary-tree-final-algorithm-problem/</link>
       <description>
@@ -281,36 +311,6 @@
       <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
       <category domain="https://yuzhang.wang/tags/C/">C++</category>
       <category domain="https://yuzhang.wang/tags/%E6%A0%91%E7%BB%93%E6%9E%84/">树结构</category>
-      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>Binary Sorted Tree：树结构</title>
-      <link>https://yuzhang.wang/177-cpp-binary-sorted-tree/</link>
-      <description>
-        <![CDATA[<blockquote>
-<p>源码目录：<code>C&amp;C++\63BinarySortedTree</code>。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。</p>
-</blockquote>
-<h2]]>
-      </description>
-      <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
-      <category domain="https://yuzhang.wang/tags/C/">C++</category>
-      <category domain="https://yuzhang.wang/tags/%E6%A0%91%E7%BB%93%E6%9E%84/">树结构</category>
-      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>校园导航系统</title>
-      <link>https://yuzhang.wang/182-cpp-campus-navigation-system/</link>
-      <description>
-        <![CDATA[<blockquote>
-<p>源码目录：<code>C&amp;C++\60CampusNavigationSystem</code>。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。</p>
-</blockquote>
-<h2]]>
-      </description>
-      <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
-      <category domain="https://yuzhang.wang/tags/C/">C++</category>
-      <category domain="https://yuzhang.wang/tags/%E5%9B%BE%E7%BB%93%E6%9E%84/">图结构</category>
       <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
   </channel>
