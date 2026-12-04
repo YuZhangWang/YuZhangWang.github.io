@@ -48620,6 +48620,7 @@ flowchart LR
 
 <aside class="aircon-credit" aria-labelledby="aircon-credit-title">
   <img
+    class="no-lightbox"
     src="/images/yunyoujun-avatar.jpg"
     alt=""
     data-no-figcaption
