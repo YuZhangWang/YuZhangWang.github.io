@@ -1,0 +1,1341 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><script data-cfasync="false">(() => {
+  try {
+    const stored = JSON.parse(localStorage.getItem('theme') || 'null')
+    const savedTheme = stored && stored.value
+    const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+    document.documentElement.dataset.theme =
+      savedTheme === 'dark' || savedTheme === 'light'
+        ? savedTheme
+        : systemDark ? 'dark' : 'light'
+  } catch {}
+})()
+</script><script data-cfasync="false">(() => {
+  window.addEventListener('error', event => {
+    const target = event.target
+    if (!target || !target.dataset) return
+
+    if (target.tagName === 'IMG' && target.dataset.btfFallback) {
+      if (target.dataset.btfFallbackApplied) return
+      target.dataset.btfFallbackApplied = 'true'
+      target.src = target.dataset.btfFallback
+      return
+    }
+
+    if (target.tagName === 'LINK' && target.dataset.btfRetry === 'true') {
+      if (target.dataset.btfRetryApplied) return
+      target.dataset.btfRetryApplied = 'true'
+      const retryUrl = new URL(target.href, location.href)
+      retryUrl.searchParams.set('retry', Date.now())
+      target.href = retryUrl.href
+    }
+  }, true)
+})()
+</script><style>html { background-color: #fff; }
+html[data-theme="dark"] { background-color: #121212; }
+#btf-first-paint-guard {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background: #fff;
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 90ms linear;
+}
+html[data-theme="dark"] #btf-first-paint-guard {
+  background: #121212;
+}
+</style><script data-cfasync="false">(() => {
+  const coreReady = new Promise(resolve => {
+    const check = () => {
+      const coreLink = document.querySelector('link[data-btf-core]')
+      if (coreLink && coreLink.sheet) {
+        resolve()
+        return
+      }
+      setTimeout(check, 16)
+    }
+    check()
+  })
+  const domReady = new Promise(resolve => {
+    const check = () => {
+      if (document.readyState === 'loading') {
+        setTimeout(check, 16)
+      } else {
+        resolve()
+      }
+    }
+    check()
+  })
+
+  const nextFrame = () => new Promise(resolve => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(resolve)
+    })
+  })
+
+  const waitForImages = async () => {
+    const images = Array.from(document.images).filter(image => {
+      const rect = image.getBoundingClientRect()
+      return rect.width > 0 &&
+        rect.height > 0 &&
+        rect.bottom > 0 &&
+        rect.right > 0 &&
+        rect.top < innerHeight &&
+        rect.left < innerWidth
+    })
+
+    await Promise.allSettled(images.map(image => {
+      if (image.complete) return Promise.resolve()
+      return typeof image.decode === 'function'
+        ? image.decode()
+        : new Promise(resolve => {
+          image.addEventListener('load', resolve, { once: true })
+          image.addEventListener('error', resolve, { once: true })
+        })
+    }))
+  }
+
+  const waitForAnimations = async () => {
+    if (!document.getAnimations) return
+
+    const pendingAnimations = () => document.getAnimations().filter(animation => {
+      const timing = animation.effect && animation.effect.getComputedTiming()
+      return timing &&
+        Number.isFinite(timing.endTime) &&
+        animation.playState !== 'idle' &&
+        animation.playState !== 'finished'
+    })
+
+    const delay = milliseconds => new Promise(resolve => {
+      setTimeout(resolve, milliseconds)
+    })
+
+    let quietFrames = 0
+    const deadline = performance.now() + 3000
+
+    while (performance.now() < deadline) {
+      const animations = pendingAnimations()
+      if (animations.length) {
+        quietFrames = 0
+        await Promise.allSettled(animations.map(animation => {
+          return Promise.race([animation.finished, delay(250)])
+        }))
+        continue
+      }
+
+      quietFrames += 1
+      if (quietFrames >= 3) return
+      await nextFrame()
+    }
+  }
+
+  Promise.allSettled([domReady, coreReady])
+    .then(() => new Promise(resolve => setTimeout(resolve, 0)))
+    .then(() => document.fonts ? document.fonts.ready : Promise.resolve())
+    .then(() => nextFrame())
+    .then(() => waitForImages())
+    .then(() => waitForAnimations())
+    .then(() => document.fonts ? document.fonts.ready : Promise.resolve())
+    .then(() => waitForAnimations())
+    .then(() => nextFrame())
+    .then(() => {
+      const guard = document.getElementById('btf-first-paint-guard')
+      const finishReveal = () => {
+        if (guard) guard.style.display = 'none'
+        if (document.body) document.body.style.removeProperty('pointer-events')
+        nextFrame().then(() => {
+          document.documentElement.dataset.btfReady = 'true'
+        })
+      }
+
+      if (!guard) {
+        finishReveal()
+        return
+      }
+
+      let revealed = false
+      const revealOnce = () => {
+        if (revealed) return
+        revealed = true
+        finishReveal()
+      }
+      guard.addEventListener('transitionend', revealOnce, { once: true })
+      setTimeout(revealOnce, 160)
+      guard.style.opacity = '0'
+    })
+
+  const hideBeforeNavigation = () => {
+    if (!document.body) return
+    document.body.style.setProperty('pointer-events', 'none', 'important')
+    const guard = document.getElementById('btf-first-paint-guard')
+    if (guard) {
+      guard.style.opacity = '1'
+      guard.style.display = 'block'
+    }
+  }
+
+  window.addEventListener('pagehide', hideBeforeNavigation)
+  window.addEventListener('beforeunload', hideBeforeNavigation)
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return
+    document.body?.style.removeProperty('pointer-events')
+    const guard = document.getElementById('btf-first-paint-guard')
+    if (guard) {
+      guard.style.opacity = '1'
+      guard.style.display = 'none'
+    }
+  })
+})()
+</script><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>即时影响因子不是“明年 IF”：从实时比例到可校准预测 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="“即时影响因子”不是 Clarivate 官方发布的指标。比较稳妥的说法是：它是在正式 JIF 封账以前，用某一数据快照对 JIF 分子、分母和未来引用累积作出的估计。本文区分“观察比例”与“预测值”，所有示例只用于解释方法，不替代 Journal Citation Reports 的正式结果。  名称本身就有歧义同一个“即时影响因子”，至少可能表示三种不同的量。    说法 实际含义 能否称为">
+<meta property="og:type" content="article">
+<meta property="og:title" content="即时影响因子不是“明年 IF”：从实时比例到可校准预测">
+<meta property="og:url" content="https://yuzhang.wang/343-instant-impact-factor/index.html">
+<meta property="og:site_name" content="YuZhangWang的领域">
+<meta property="og:description" content="“即时影响因子”不是 Clarivate 官方发布的指标。比较稳妥的说法是：它是在正式 JIF 封账以前，用某一数据快照对 JIF 分子、分母和未来引用累积作出的估计。本文区分“观察比例”与“预测值”，所有示例只用于解释方法，不替代 Journal Citation Reports 的正式结果。  名称本身就有歧义同一个“即时影响因子”，至少可能表示三种不同的量。    说法 实际含义 能否称为">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-instant-impact-factor-cover.svg">
+<meta property="article:published_time" content="2026-12-04T19:51:35.000Z">
+<meta property="article:modified_time" content="2026-12-04T19:51:35.000Z">
+<meta property="article:author" content="YuZhangWang">
+<meta property="article:tag" content="期刊评价">
+<meta property="article:tag" content="科学计量">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-instant-impact-factor-cover.svg"><script data-cfasync="false" type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "即时影响因子不是“明年 IF”：从实时比例到可校准预测",
+  "url": "https://yuzhang.wang/343-instant-impact-factor/",
+  "image": "https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-instant-impact-factor-cover.svg",
+  "datePublished": "2026-12-04T19:51:35.000Z",
+  "dateModified": "2026-12-04T19:51:35.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "YuZhangWang",
+      "url": "https://yuzhang.wang"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/343-instant-impact-factor/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="preload" href="/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/webfonts/fa-brands-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/webfonts/fa-regular-400.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/site-core.css?v=20261204-navigation-19" data-btf-core data-btf-retry="true" fetchpriority="high"><link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.min.css" media="print" onload="this.media='all'"><script data-cfasync="false">
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!true && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const mediaQueryDark = window.matchMedia('(prefers-color-scheme: dark)')
+          const mediaQueryLight = window.matchMedia('(prefers-color-scheme: light)')
+
+          if (theme === undefined) {
+            if (mediaQueryLight.matches) activateLightMode()
+            else if (mediaQueryDark.matches) activateDarkMode()
+            else {
+              const hour = new Date().getHours()
+              const start = 6
+              const end = 18
+              const isNight =
+                start < end
+                    ? hour < start || hour >= end
+                    : hour >= start || hour < end
+              isNight ? activateDarkMode() : activateLightMode()
+            }
+            mediaQueryDark.addEventListener('change', e => {
+              if (saveToLocal.get('theme') === undefined) {
+                e.matches ? activateDarkMode() : activateLightMode()
+              }
+            })
+          } else {
+            theme === 'light' ? activateLightMode() : activateDarkMode()
+          }
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script data-cfasync="false">const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":400,"highlightFullpage":true,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: {"limitCount":500,"languages":{"author":"作者: YuZhangWang","link":"链接: ","source":"来源: YuZhangWang的领域","info":"著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。"}},
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://gcore.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: true,
+  islazyloadPlugin: false,
+  isAnchor: true,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: true
+}</script><script data-cfasync="false" id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '即时影响因子不是“明年 IF”：从实时比例到可校准预测',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="preload" as="image" href="/images/site-avatar.png" fetchpriority="high"><!-- hexo injector head_end start --><link rel="stylesheet" href="/css/history-calendar.css?v=20261204-2"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/rss2.xml" title="YuZhangWang的领域" type="application/rss+xml">
+</head><body style="pointer-events:none"><div id="btf-first-paint-guard" aria-hidden="true"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/images/site-avatar.png" data-btf-fallback="/img/friend_404.gif" alt="avatar" loading='lazy'/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">347</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">393</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="/images/site-avatar.png" alt="Logo" loading="eager" fetchpriority="high"><span class="site-name">YuZhangWang的领域</span></a><a class="nav-page-title" href="/"><span class="site-name">即时影响因子不是“明年 IF”：从实时比例到可校准预测</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">即时影响因子不是“明年 IF”：从实时比例到可校准预测</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="fa-fw post-meta-icon fas fa-history"></i><span class="post-meta-label">更新于</span><time datetime="2026-12-04T19:51:35.000Z" title="更新于 2026-12-05 03:51:35">2026-12-05</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">0.3w</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>14 分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:365,&quot;messagePrev&quot;:&quot;距离上次更新已经过去&quot;,&quot;messageNext&quot;:&quot;天,文章内容可能与实际操作有一定出入&quot;,&quot;postUpdate&quot;:&quot;2026-12-05 03:51:35&quot;}" hidden></div><blockquote>
+<p>“即时影响因子”不是 Clarivate 官方发布的指标。比较稳妥的说法是：它是在正式 JIF 封账以前，用某一数据快照对 JIF 分子、分母和未来引用累积作出的估计。本文区分“观察比例”与“预测值”，所有示例只用于解释方法，不替代 Journal Citation Reports 的正式结果。</p>
+</blockquote>
+<h2 id="名称本身就有歧义"><a href="#名称本身就有歧义" class="headerlink" title="名称本身就有歧义"></a>名称本身就有歧义</h2><p>同一个“即时影响因子”，至少可能表示三种不同的量。</p>
+<table>
+<thead>
+<tr>
+<th>说法</th>
+<th>实际含义</th>
+<th>能否称为 JIF</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>年内已累计引用数除以可引用项数</td>
+<td>在截止时刻能观察到的比例</td>
+<td>不能，分子尚未封账</td>
+</tr>
+<tr>
+<td>根据历史引用曲线外推后的最终值</td>
+<td>对正式 JIF 的统计预测</td>
+<td>只能称为估计或预测</td>
+</tr>
+<tr>
+<td>另一数据库中两年平均被引数</td>
+<td>与 JIF 相似但不完全同口径的指标</td>
+<td>不能与官方 JIF 直接互换</td>
+</tr>
+</tbody></table>
+<p>这三件事混在一起，最容易产生一种错觉：网页上出现一个更大的数字，就表示“明年影响因子必然大涨”。实际上，截止日期、数据源、文献类型、年份归属和分母修订只要有一项不同，数字就不可直接比较。</p>
+<h2 id="JIF-计算的对象"><a href="#JIF-计算的对象" class="headerlink" title="JIF 计算的对象"></a>JIF 计算的对象</h2><p>Clarivate 的 JIF 口径可以概括为：分子是目标年份内，对前两年发表内容产生的引用；分母是这两个年份中的可引用项。用集合表示：</p>
+<p>$$
+\mathrm{JIF}_{j,Y}
+=
+\frac{
+\displaystyle\sum_{i\in A^{N}_{j,Y-1}\cup A^{N}_{j,Y-2}}
+c_i(Y)
+}{
+\left|A^{C}_{j,Y-1}\cup A^{C}_{j,Y-2}\right|
+}.
+$$</p>
+<p>这里，$c_i(Y)$ 是文献 $i$ 在年份 $Y$ 收到的引用数。上标 $N$ 表示进入分子统计的文献集合，上标 $C$ 表示进入分母的 citable items。两个集合的筛选规则不应被随意混用。</p>
+<p>这解释了为什么 Web of Science 中一种常见做法需要谨慎：先在两年文献集合上读取 Citation Report 的年内引用总数，再单独筛选 Article 与 Review 来计算分母。它可以作为近似监测，但不能因为界面上这样点了几下，就声称得到了一份官方 JIF。</p>
+<p>年度归属也是同一问题。Early Access、最终出版年、在线首发年以及数据库后来的修订，都可能改变某篇论文落在哪个 cohort 中。做可复现计算时，必须把“使用哪个年份字段”写入数据字典，而不能只保留一个搜索结果截图。</p>
+<h2 id="实时比例天然不是最终值"><a href="#实时比例天然不是最终值" class="headerlink" title="实时比例天然不是最终值"></a>实时比例天然不是最终值</h2><p>在年份尚未结束时，令截止时刻为 $t$，把已观察到的年内引用数作为当前分子，把已识别的可引用项作为当前分母。最直接的实时比例是：</p>
+<p>$$
+R_{j,Y}(t)
+=
+\frac{N^{\mathrm{obs}}_{j,Y}(t)}
+{D^{\mathrm{obs}}_{j,Y}(t)}.
+$$</p>
+<p>只要年份还没结束，后续引用通常还会继续进入分子。在数据库没有回撤记录且分母已经稳定的理想情况下，最终分子不少于当前分子，因此实时比例通常是最终比值的下界，而不是无偏预测。</p>
+<p>真实系统更复杂。索引更新会滞后，Early Access 记录会被重新归类，校勘和撤稿会改变元数据，分母也可能在后续处理中修订。于是“当前比例低”既可能意味着最终值确实较低，也可能只是快照太早、数据尚未补全。</p>
+<p>这也说明“A 的即时值只有 4，B、C、D、E 都有 7 到 8，所以 A 必然掉队”推理过强。相同领域、相近体量的期刊可以在同一时点比较趋势，但要得出稳定结论，还要控制引用累积速度、综述比例、载文量、特殊议题和数据库覆盖差异。</p>
+<h2 id="Genome-Biology-的三个数字为什么不同"><a href="#Genome-Biology-的三个数字为什么不同" class="headerlink" title="Genome Biology 的三个数字为什么不同"></a>Genome Biology 的三个数字为什么不同</h2><p>截至 2026 年 12 月 5 日的 OpenAlex 快照，Genome Biology 对应 source <code>S81160022</code>，2024 与 2025 年共有 765 条作品记录。按 OpenAlex 的类型标签，其中 710 条为 article，24 条为 review，其余 31 条属于 erratum、editorial、letter 或 software-paper。</p>
+<p>用 OpenAlex 的 <code>counts_by_year</code> 汇总该批作品在 2026 年收到的引用，可以得到下面的观察值；它不是 JCR 官方 JIF。</p>
+<table>
+<thead>
+<tr>
+<th>量</th>
+<th align="right">数值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>全部作品数</td>
+<td align="right">765</td>
+<td>OpenAlex 在两年窗口中的记录</td>
+</tr>
+<tr>
+<td>Article + Review</td>
+<td align="right">734</td>
+<td>本文示例采用的可引用项近似</td>
+</tr>
+<tr>
+<td>全部作品的 2026 年引用</td>
+<td align="right">9,383</td>
+<td>按 OpenAlex 引用图统计</td>
+</tr>
+<tr>
+<td>仅 Article + Review 的引用</td>
+<td align="right">9,348</td>
+<td>排除其他类型后的敏感性结果</td>
+</tr>
+<tr>
+<td>全部引用除以可引用项</td>
+<td align="right">12.78</td>
+<td>数据库内观察比例</td>
+</tr>
+<tr>
+<td>一致地只取 Article + Review</td>
+<td align="right">12.74</td>
+<td>分子、分母同口径的敏感性结果</td>
+</tr>
+<tr>
+<td>OpenAlex <code>2yr_mean_citedness</code></td>
+<td align="right">12.03</td>
+<td>另一个时间窗、且不限制为 Article&#x2F;Review</td>
+</tr>
+</tbody></table>
+<p>另一份材料在 Web of Science 界面中给出的示例是 5,610 除以 733，得到 7.65。两个数字相差很大，并不能简单推出谁“算错了”。OpenAlex 与 Web of Science 的文献覆盖范围、引用图、类型分类、出版年归属和窗口定义都不同；<code>2yr_mean_citedness</code> 又采用“上一个完整日历年的引用”和“所有作品进入分母”的规则。</p>
+<p>真正重要的不是记住 12.78 还是 7.65，而是每次报告都同时写出：</p>
+<ul>
+<li>数据源与快照时间；</li>
+<li>目标引用年；</li>
+<li>两年 cohort 的年份字段；</li>
+<li>分子文献集合；</li>
+<li>分母文献集合；</li>
+<li>指标名称和版本。</li>
+</ul>
+<p>缺少这些信息时，小数位再多也只是精确的含糊。</p>
+<h2 id="从观察比例到预测值"><a href="#从观察比例到预测值" class="headerlink" title="从观察比例到预测值"></a>从观察比例到预测值</h2><p>一个可校准的预测器，不应只拿当前分子除以日历进度。不同论文发表月份不同，综述和原创研究的引用速度不同，数据库补录也存在滞后。</p>
+<p>更合理的第一层模型，是估计同一期刊、同一文献类型在历史年份中于截止时刻 $t$ 已累积到全年引用量的比例。令 $m_{g,t}$ 为类型 $g$ 的历史累积比例，则可以先用当前引用数作逆加权：</p>
+<p>$$
+\hat C_{j,Y}(t)
+=
+\sum_{i\in A_j}
+\frac{c_i(t)}{m_{g(i),a_i(t)}}.
+$$</p>
+<p>其中，$a_i(t)$ 表示论文 $i$ 截至 $t$ 的年龄或发表季度。这个模型至少承认一件事：不是每一篇论文都在 1 月 1 日同时开始积累引用。</p>
+<p>然后才得到预测比值：</p>
+<p>$$
+\widehat{\mathrm{JIF}}_{j,Y\mid t}
+=
+\frac{\hat C_{j,Y}(t)}
+{\hat D_{j,Y}}.
+$$</p>
+<p>如果期刊样本量小，可以加入层级模型：先估计同领域、同文献类型的累积曲线，再用该期刊自己的历史残差进行收缩。这样能避免一个只有二十篇论文的小期刊因为两三篇高被引文章而过度放大。</p>
+<p>但点估计仍然不够。还需要报告预测区间，例如用历史回测残差的经验分位数给出 80% 区间。区间宽度本身就是有用信息：它告诉读者，这本刊的预测是“稳定高位”，还是“样本太少，暂时无法区分”。</p>
+<h2 id="回测比模型名字更重要"><a href="#回测比模型名字更重要" class="headerlink" title="回测比模型名字更重要"></a>回测比模型名字更重要</h2><p>验证方法应采用滚动起点，而不是在同一年的数据上随机切分。</p>
+<p>对每一个历史目标年 $Y$，只使用该年某个月份以前可见的数据，预测该年最终 JIF；再与实际封账结果比较。至少报告以下量：</p>
+<table>
+<thead>
+<tr>
+<th>诊断量</th>
+<th>回答的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MAE &#x2F; RMSE</td>
+<td>点预测通常错多少</td>
+</tr>
+<tr>
+<td>80% 区间覆盖率</td>
+<td>不确定性是否诚实</td>
+</tr>
+<tr>
+<td>期刊排名相关系数</td>
+<td>相对比较是否稳定</td>
+</tr>
+<tr>
+<td>分领域的系统偏差</td>
+<td>是否总高估或低估某类期刊</td>
+</tr>
+<tr>
+<td>不同截止月份的表现</td>
+<td>从几月份起预测才有用</td>
+</tr>
+</tbody></table>
+<p>如果算法在 11 月很准、在 4 月很差，就必须把“12 月即时值”和“全年可预测值”分开宣传。若 80% 区间在回测中只覆盖了真实值 35%，这个区间就不是保守，而是装饰。</p>
+<h2 id="一个最小可复现实现"><a href="#一个最小可复现实现" class="headerlink" title="一个最小可复现实现"></a>一个最小可复现实现</h2><p>下面的代码演示如何从 OpenAlex 获取作品级年度引用，并计算一个明确的“OpenAlex 观察比例”。它没有调用 JCR，也没有假装自己是官方 JIF。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> collections <span class="keyword">import</span> Counter</span><br><span class="line"><span class="keyword">from</span> urllib.parse <span class="keyword">import</span> urlencode</span><br><span class="line"><span class="keyword">from</span> urllib.request <span class="keyword">import</span> Request, urlopen</span><br><span class="line"><span class="keyword">import</span> json</span><br><span class="line"></span><br><span class="line">SOURCE_ID = <span class="string">&quot;S81160022&quot;</span></span><br><span class="line">TARGET_YEAR = <span class="number">2026</span></span><br><span class="line">COHORTS = (TARGET_YEAR - <span class="number">1</span>, TARGET_YEAR - <span class="number">2</span>)</span><br><span class="line">CITABLE_TYPES = &#123;<span class="string">&quot;article&quot;</span>, <span class="string">&quot;review&quot;</span>&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">get_json</span>(<span class="params">url</span>):</span><br><span class="line">    req = Request(url, headers=&#123;<span class="string">&quot;User-Agent&quot;</span>: <span class="string">&quot;journal-monitor/1.0&quot;</span>&#125;)</span><br><span class="line">    <span class="keyword">with</span> urlopen(req, timeout=<span class="number">30</span>) <span class="keyword">as</span> response:</span><br><span class="line">        <span class="keyword">return</span> json.load(response)</span><br><span class="line"></span><br><span class="line">works = []</span><br><span class="line"><span class="keyword">for</span> page <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">1</span>, <span class="number">10</span>):</span><br><span class="line">    params = &#123;</span><br><span class="line">        <span class="string">&quot;filter&quot;</span>: (</span><br><span class="line">            <span class="string">f&quot;primary_location.source.id:<span class="subst">&#123;SOURCE_ID&#125;</span>,&quot;</span></span><br><span class="line">            <span class="string">f&quot;publication_year:<span class="subst">&#123;<span class="string">&#x27;|&#x27;</span>.join(<span class="built_in">map</span>(<span class="built_in">str</span>, COHORTS))&#125;</span>&quot;</span></span><br><span class="line">        ),</span><br><span class="line">        <span class="string">&quot;per-page&quot;</span>: <span class="number">200</span>,</span><br><span class="line">        <span class="string">&quot;page&quot;</span>: page,</span><br><span class="line">        <span class="string">&quot;select&quot;</span>: <span class="string">&quot;id,type,counts_by_year&quot;</span>,</span><br><span class="line">    &#125;</span><br><span class="line">    payload = get_json(</span><br><span class="line">        <span class="string">&quot;https://api.openalex.org/works?&quot;</span> + urlencode(params)</span><br><span class="line">    )</span><br><span class="line">    works.extend(payload[<span class="string">&quot;results&quot;</span>])</span><br><span class="line">    <span class="keyword">if</span> page * <span class="number">200</span> &gt;= payload[<span class="string">&quot;meta&quot;</span>][<span class="string">&quot;count&quot;</span>]:</span><br><span class="line">        <span class="keyword">break</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">citations_in_target</span>(<span class="params">work</span>):</span><br><span class="line">    row = <span class="built_in">next</span>(</span><br><span class="line">        (item <span class="keyword">for</span> item <span class="keyword">in</span> work[<span class="string">&quot;counts_by_year&quot;</span>]</span><br><span class="line">         <span class="keyword">if</span> item[<span class="string">&quot;year&quot;</span>] == TARGET_YEAR),</span><br><span class="line">        <span class="literal">None</span>,</span><br><span class="line">    )</span><br><span class="line">    <span class="keyword">return</span> <span class="built_in">int</span>(row[<span class="string">&quot;cited_by_count&quot;</span>]) <span class="keyword">if</span> row <span class="keyword">else</span> <span class="number">0</span></span><br><span class="line"></span><br><span class="line">citation_all = <span class="built_in">sum</span>(citations_in_target(w) <span class="keyword">for</span> w <span class="keyword">in</span> works)</span><br><span class="line">citable = [w <span class="keyword">for</span> w <span class="keyword">in</span> works <span class="keyword">if</span> w[<span class="string">&quot;type&quot;</span>] <span class="keyword">in</span> CITABLE_TYPES]</span><br><span class="line">citation_citable = <span class="built_in">sum</span>(citations_in_target(w) <span class="keyword">for</span> w <span class="keyword">in</span> citable)</span><br><span class="line"></span><br><span class="line"><span class="built_in">print</span>(<span class="string">&quot;types:&quot;</span>, Counter(w[<span class="string">&quot;type&quot;</span>] <span class="keyword">for</span> w <span class="keyword">in</span> works))</span><br><span class="line"><span class="built_in">print</span>(<span class="string">&quot;all / citable:&quot;</span>, citation_all / <span class="built_in">len</span>(citable))</span><br><span class="line"><span class="built_in">print</span>(<span class="string">&quot;citable / citable:&quot;</span>, citation_citable / <span class="built_in">len</span>(citable))</span><br></pre></td></tr></table></figure>
+
+<p>规模化使用时应申请 OpenAlex API key，并缓存作品级数据；网页每次重新请求通常不是最快的方案。更重要的工程优化是把文献主键、类型、出版年、引用年份和快照时间写入规范化表，只增量拉取变化记录。</p>
+<h2 id="什么样的数据链更可信"><a href="#什么样的数据链更可信" class="headerlink" title="什么样的数据链更可信"></a>什么样的数据链更可信</h2><p>不存在一个只靠网站名字就能解决的“权威即时 IF”。更合理的结构是分层：</p>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>首选来源</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>正式结果</td>
+<td><a target="_blank" rel="noopener" href="https://clarivate.com/academia-government/scientific-and-academic-research/research-funding-analytics/journal-citation-reports/">Journal Citation Reports</a></td>
+<td>封账后的官方 JIF、类别和引文明细</td>
+</tr>
+<tr>
+<td>开放监测</td>
+<td><a target="_blank" rel="noopener" href="https://docs.openalex.org/api-entities/sources/source-object">OpenAlex</a></td>
+<td>可编程的出版记录、引用年份和相似指标</td>
+</tr>
+<tr>
+<td>元数据核对</td>
+<td><a target="_blank" rel="noopener" href="https://www.crossref.org/documentation/retrieve-metadata/rest-api/">Crossref REST API</a></td>
+<td>DOI、出版日期、资源类型与版本</td>
+</tr>
+<tr>
+<td>引用关系</td>
+<td><a target="_blank" rel="noopener" href="https://opencitations.net/index/coci">OpenCitations</a></td>
+<td>开放引用链接和可审计的引文网络</td>
+</tr>
+</tbody></table>
+<p>如果要做一个比聚合站更可靠的页面，至少应公开计算方法、快照版本、截止时间、文献类型映射和回测结果。只在页面上标一个“实时更新”，并不构成科学可信度。</p>
+<h2 id="投稿不是投资，但也不能假装没有成本"><a href="#投稿不是投资，但也不能假装没有成本" class="headerlink" title="投稿不是投资，但也不能假装没有成本"></a>投稿不是投资，但也不能假装没有成本</h2><p>我认同对“论文投稿堪比投资”的反感，但需要把批评说准。把选刊描述成投资，问题不在于承认时间、风险和机会成本存在；这些成本是真实的。问题在于，投资收益函数可能悄悄取代科研目标，让影响因子成为唯一回报，把研究问题、可复现性、同行阅读和长期贡献都降为附属项。</p>
+<p>同样，完全拒绝所有取舍也不诚实。一个研究者必须在有限时间内决定是否补充实验、是否等待更合适的审稿渠道、是否支付开放获取费用。合理的做法不是装作没有成本，而是先固定价值函数，再选择指标：</p>
+<ul>
+<li>期刊是否真正适合研究问题；</li>
+<li>同行评审和数据政策是否可靠；</li>
+<li>目标读者能否读到；</li>
+<li>编审速度、费用和风险是否可接受；</li>
+<li>期刊指标只是其中一个输入，而不是论文质量的替身。</li>
+</ul>
+<p>JIF 是一个期刊级聚合量。它不能证明某篇论文重要，也不能直接评价一个研究者。正式使用时还应参考全文、专家判断、引用分布和领域归一化指标，而不是把一个小数当作学术价值本身。</p>
+<h2 id="结论"><a href="#结论" class="headerlink" title="结论"></a>结论</h2><p>“即时影响因子”可以作为早期监测，但必须把三件事分开：当前观察比例、对最终 JIF 的预测、另一个数据库中的相似指标。正式 JIF 只能由 Clarivate 在封账后确认；开放数据能做的是可复现监测和经过回测的预测。</p>
+<p>一个真正更快、更可靠的系统，不是刷新更勤的网页，而是能回答四个问题：它用了什么数据，算的是谁，误差多大，什么时候会失效。</p>
+<h2 id="Reference"><a href="#Reference" class="headerlink" title="Reference"></a>Reference</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://www.leeshen.net/articles/96bdce8b3279d187daaa0471d50a2a05/">沈大力：即时影响因子计算（2026版）</a></li>
+<li><a target="_blank" rel="noopener" href="https://clarivate.com/academia-government/scientific-and-academic-research/research-funding-analytics/journal-citation-reports/">Clarivate：Journal Citation Reports</a></li>
+<li><a target="_blank" rel="noopener" href="https://docs.openalex.org/api-entities/sources/source-object">OpenAlex：Source attributes</a></li>
+<li><a target="_blank" rel="noopener" href="https://help.openalex.org/data/common-attributes/">OpenAlex：Common attributes and 2yr_mean_citedness</a></li>
+<li><a target="_blank" rel="noopener" href="https://api.openalex.org/sources/S81160022">OpenAlex：Genome Biology source record</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.crossref.org/documentation/retrieve-metadata/rest-api/">Crossref：REST API metadata</a></li>
+<li><a target="_blank" rel="noopener" href="https://opencitations.net/index/coci">OpenCitations：COCI citation data</a></li>
+<li><a target="_blank" rel="noopener" href="https://doi.org/10.1136/bmj.314.7079.497">Seglen：Why the impact factor of journals should not be used for evaluating research</a></li>
+<li><a target="_blank" rel="noopener" href="https://sfdora.org/read/">DORA：San Francisco Declaration on Research Assessment</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.leidenmanifesto.org/">Leiden Manifesto for Research Metrics</a></li>
+</ul>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://yuzhang.wang">YuZhangWang</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://yuzhang.wang/343-instant-impact-factor/">https://yuzhang.wang/343-instant-impact-factor/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://yuzhang.wang" target="_blank">YuZhangWang的领域</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E6%9C%9F%E5%88%8A%E8%AF%84%E4%BB%B7/">期刊评价</a><a class="post-meta__tags" href="/tags/%E7%A7%91%E5%AD%A6%E8%AE%A1%E9%87%8F/">科学计量</a></div><div class="post-share"><div class="social-share" data-image="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-instant-impact-factor-cover.svg" data-sites="wechat,qq,weibo"></div><link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script data-cfasync="false" src="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195242695.jpg" target="_blank"><img class="post-qr-code-img" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195242695.jpg" alt="支付宝" loading='lazy'/></a><div class="post-qr-code-desc">支付宝</div></li><li class="reward-item"><a href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195556282.png" target="_blank"><img class="post-qr-code-img" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195556282.png" alt="微信" loading='lazy'/></a><div class="post-qr-code-desc">微信</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/344-hive-spark-cost-model/" title="Hive 与 Spark 不是背答案：从执行计划到数据倾斜的成本模型"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-hive-spark-cost-cover.svg" data-btf-fallback="/img/404.jpg" alt="cover of previous post" loading='lazy'><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">Hive 与 Spark 不是背答案：从执行计划到数据倾斜的成本模型</div></div><div class="info-2"><div class="info-item-1"> 面试问答适合快速回忆术语，却不适合直接指导生产调优。本文不以“背完多少题”为目标，而是把 Hive、Spark 和 MapReduce 的判断放回具体版本、数据分布、执行计划与资源环境中。同一个参数在不同版本和负载下未必产生同样结果，所有性能结论都应由可复现实验支持。  绝对化答案为什么不可靠“Parquet 比 ORC 快”“Spark 一定比 Hive 快”“遇到 null 就加随机数”“设置更多 reduce 就能消除倾斜”，这些句子都省略了主语和条件。数据库优化不是背诵参数名称，而是回答一个更具体的问题：  在给定数据规模、查询模式、文件布局、引擎版本和资源约束下，哪一个计划减少了哪一种成本？  同样一句 SQL，可能因为分区剪裁而少扫描 99% 的数据，也可能因为一个超大 key 在 shuffle 后把单个 task 拖到最后。看起来相同的运行时间，可能分别由扫描、排序、溢写、网络传输或任务调度主导。 因此，一篇有价值的技术文章不能只给结论，还要说明模型、观察方式和反例。 先分清存储、引擎与资源调度Hive、Spark 和 YARN 经常被放在同一张架构图里，但它们...</div></div></div></a><a class="pagination-related" href="/342-first-paint-navigation-reliability/" title="首帧稳定与导航流畅性：一次可验证的 Butterfly 站点治理"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/first-paint-navigation-cover.svg" data-btf-fallback="/img/404.jpg" alt="cover of next post" loading='lazy'><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">首帧稳定与导航流畅性：一次可验证的 Butterfly 站点治理</div></div><div class="info-2"><div class="info-item-1"> 页面加载问题最难的部分不是“让它变快”，而是证明它在不同浏览器、不同缓存状态和不同网络速度下都不会先显示一个错误的界面。本文记录本站从无样式首帧、错误导航、资源加载失败，到 PJAX 导航过渡和 Cloudflare 缓存治理的完整改造链。  问题到底是什么最典型的现象是：页面先出现浏览器默认的蓝色链接、没有约束的巨大头像、跑到右侧的侧栏、只显示半截的卡片，过一瞬间才恢复成正常主题。它有时出现在 Firefox，有时出现在 Edge；有时刷新就消失，有时清空缓存后才出现。 这不是“空调页面爆炸”，也不是某一个单独页面坏了。空调页、文章页、归档页和首页都可能触发，说明问题位于所有页面共享的 HTML、CSS、JavaScript 和缓存链上。 这类故障的正式名称是 Flash of Unstyled Content（FOUC，无样式内容闪烁）。它只说明浏览器在样式尚未可靠生效时已经完成了一次绘制，并不自动说明责任属于浏览器、Hexo 或 Butterfly。要定位责任，必须把加载链拆开：  flowchart LR   A[HTML 开始解析] --&gt; B[关键 CSS 是...</div></div></div></a></nav><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="giscus-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/images/site-avatar.png" data-btf-fallback="/img/friend_404.gif" alt="avatar" loading="eager" fetchpriority="high"/></div><div class="author-info-name">YuZhangWang</div><div class="author-info-description">PLUSULTRA!</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">347</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">393</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://yuzhang-wang.translate.goog/?_x_tr_sl=zh-CN&amp;_x_tr_tl=en&amp;_x_tr_hl=zh-CN&amp;_x_tr_pto=wapp"><i class="fa-solid fa-earth-americas"></i><span>English Version Blog</span></a><div class="card-info-social-icons"><a class="social-icon" href="mailto:YuZhangWang233@163.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a><a class="social-icon" href="https://github.com/YuZhangWang" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="https://space.bilibili.com/19474542" target="_blank" title="bilibili"><i class="fab fa-bilibili" style="color: #FB7299;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/mmqrcode1615295634051.png" target="_blank" title="WeChat"><i class="fab fa-weixin" style="color: #199D18;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/qrcode_1615295622746.jpg" target="_blank" title="QQ"><i class="fab fa-qq" style="color: #4AABE7;"></i></a><a class="social-icon" href="https://yuzhang.wang/rss2.xml" target="_blank" title="RSS"><i class="fa-solid fa-rss" style="color: #F99C36;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">1.视频发布于B站，文章发布于博客</br> 2.待修复bug:无</br> 3.待优化地方:无</br></div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%8D%E7%A7%B0%E6%9C%AC%E8%BA%AB%E5%B0%B1%E6%9C%89%E6%AD%A7%E4%B9%89"><span class="toc-number">1.</span> <span class="toc-text">名称本身就有歧义</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#JIF-%E8%AE%A1%E7%AE%97%E7%9A%84%E5%AF%B9%E8%B1%A1"><span class="toc-number">2.</span> <span class="toc-text">JIF 计算的对象</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E6%97%B6%E6%AF%94%E4%BE%8B%E5%A4%A9%E7%84%B6%E4%B8%8D%E6%98%AF%E6%9C%80%E7%BB%88%E5%80%BC"><span class="toc-number">3.</span> <span class="toc-text">实时比例天然不是最终值</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Genome-Biology-%E7%9A%84%E4%B8%89%E4%B8%AA%E6%95%B0%E5%AD%97%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E5%90%8C"><span class="toc-number">4.</span> <span class="toc-text">Genome Biology 的三个数字为什么不同</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%8E%E8%A7%82%E5%AF%9F%E6%AF%94%E4%BE%8B%E5%88%B0%E9%A2%84%E6%B5%8B%E5%80%BC"><span class="toc-number">5.</span> <span class="toc-text">从观察比例到预测值</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9E%E6%B5%8B%E6%AF%94%E6%A8%A1%E5%9E%8B%E5%90%8D%E5%AD%97%E6%9B%B4%E9%87%8D%E8%A6%81"><span class="toc-number">6.</span> <span class="toc-text">回测比模型名字更重要</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E4%B8%AA%E6%9C%80%E5%B0%8F%E5%8F%AF%E5%A4%8D%E7%8E%B0%E5%AE%9E%E7%8E%B0"><span class="toc-number">7.</span> <span class="toc-text">一个最小可复现实现</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%80%E4%B9%88%E6%A0%B7%E7%9A%84%E6%95%B0%E6%8D%AE%E9%93%BE%E6%9B%B4%E5%8F%AF%E4%BF%A1"><span class="toc-number">8.</span> <span class="toc-text">什么样的数据链更可信</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8A%95%E7%A8%BF%E4%B8%8D%E6%98%AF%E6%8A%95%E8%B5%84%EF%BC%8C%E4%BD%86%E4%B9%9F%E4%B8%8D%E8%83%BD%E5%81%87%E8%A3%85%E6%B2%A1%E6%9C%89%E6%88%90%E6%9C%AC"><span class="toc-number">9.</span> <span class="toc-text">投稿不是投资，但也不能假装没有成本</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E8%AE%BA"><span class="toc-number">10.</span> <span class="toc-text">结论</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Reference"><span class="toc-number">11.</span> <span class="toc-text">Reference</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/347-information-theoretic-privacy/" title="数据没上传不等于信息没泄露：从条件互信息到差分隐私"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-information-privacy-cover.svg" data-btf-fallback="/img/404.jpg" alt="数据没上传不等于信息没泄露：从条件互信息到差分隐私" loading='lazy'/></a><div class="content"><a class="title" href="/347-information-theoretic-privacy/" title="数据没上传不等于信息没泄露：从条件互信息到差分隐私">数据没上传不等于信息没泄露：从条件互信息到差分隐私</a><time datetime="2026-12-04T19:53:55.000Z" title="更新于 2026-12-05 03:53:55">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/346-distributed-sgd-time-to-target/" title="每轮更快不等于收敛更快：分布式 SGD 的时间到目标分析"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-distributed-efficiency-cover.svg" data-btf-fallback="/img/404.jpg" alt="每轮更快不等于收敛更快：分布式 SGD 的时间到目标分析" loading='lazy'/></a><div class="content"><a class="title" href="/346-distributed-sgd-time-to-target/" title="每轮更快不等于收敛更快：分布式 SGD 的时间到目标分析">每轮更快不等于收敛更快：分布式 SGD 的时间到目标分析</a><time datetime="2026-12-04T19:53:20.000Z" title="更新于 2026-12-05 03:53:20">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/345-dirichlet-federated-partition/" title="Dirichlet 不是一个 α：联邦学习中的方向、浓度与样本约束"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@fffac0eea4b6b3c6ad3d985ef91bcfbc68a2ec7e/img/20261205-dirichlet-federated-cover.svg" data-btf-fallback="/img/404.jpg" alt="Dirichlet 不是一个 α：联邦学习中的方向、浓度与样本约束" loading='lazy'/></a><div class="content"><a class="title" href="/345-dirichlet-federated-partition/" title="Dirichlet 不是一个 α：联邦学习中的方向、浓度与样本约束">Dirichlet 不是一个 α：联邦学习中的方向、浓度与样本约束</a><time datetime="2026-12-04T19:52:45.000Z" title="更新于 2026-12-05 03:52:45">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/344-hive-spark-cost-model/" title="Hive 与 Spark 不是背答案：从执行计划到数据倾斜的成本模型"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-hive-spark-cost-cover.svg" data-btf-fallback="/img/404.jpg" alt="Hive 与 Spark 不是背答案：从执行计划到数据倾斜的成本模型" loading='lazy'/></a><div class="content"><a class="title" href="/344-hive-spark-cost-model/" title="Hive 与 Spark 不是背答案：从执行计划到数据倾斜的成本模型">Hive 与 Spark 不是背答案：从执行计划到数据倾斜的成本模型</a><time datetime="2026-12-04T19:52:10.000Z" title="更新于 2026-12-05 03:52:10">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/343-instant-impact-factor/" title="即时影响因子不是“明年 IF”：从实时比例到可校准预测"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-instant-impact-factor-cover.svg" data-btf-fallback="/img/404.jpg" alt="即时影响因子不是“明年 IF”：从实时比例到可校准预测" loading='lazy'/></a><div class="content"><a class="title" href="/343-instant-impact-factor/" title="即时影响因子不是“明年 IF”：从实时比例到可校准预测">即时影响因子不是“明年 IF”：从实时比例到可校准预测</a><time datetime="2026-12-04T19:51:35.000Z" title="更新于 2026-12-05 03:51:35">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/342-first-paint-navigation-reliability/" title="首帧稳定与导航流畅性：一次可验证的 Butterfly 站点治理"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/first-paint-navigation-cover.svg" data-btf-fallback="/img/404.jpg" alt="首帧稳定与导航流畅性：一次可验证的 Butterfly 站点治理" loading='lazy'/></a><div class="content"><a class="title" href="/342-first-paint-navigation-reliability/" title="首帧稳定与导航流畅性：一次可验证的 Butterfly 站点治理">首帧稳定与导航流畅性：一次可验证的 Butterfly 站点治理</a><time datetime="2026-12-04T05:49:49.000Z" title="更新于 2026-12-04 13:49:49">2026-12-04</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"></div><div class="footer_custom_text"><div class="coin-title"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" alt="Moe" style="height:1.3em" loading='lazy'/>&nbsp;萌ICP备<a href="https://icp.gov.moe/?keyword=20238869" target="_blank" rel="noopener noreferrer">20238869</a>号&nbsp;<i class="fa-fw fas fa-duotone fa-cat"></i>&nbsp;<a href="https://github.com/YuZhangWang" target="_blank" rel="noopener noreferrer">YuZhangWang</a>&nbsp;©2019-Present</div><div class="coin-title">Powered By&nbsp;<a href="https://hexo.io/zh-cn/index.html" target="_blank" rel="noopener noreferrer">Hexo</a>&nbsp;|&nbsp;Theme By&nbsp;<a href="https://github.com/jerryc127/hexo-theme-butterfly" target="_blank" rel="noopener noreferrer">Butterfly</a></div><div class="coin-title"><a href="https://www.cloudflare.com" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202509140110525.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures01@main/img/20210826081712.svg" alt="Cloudflare" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://www.jsdelivr.com" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" alt="Jsdelivr" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://blogwe.com/" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" alt="博客大全" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://vim-adventures.com/" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" alt="vim-adventures" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://qwerty.kaiyi.cool/" target="_blank" rel="nofollow noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" alt="qwerty-learner" style="height:1.3em" loading='lazy'/></a></div></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script data-cfasync="false" src="/js/utils.js?v=20261205-load-comment-guard-1"></script><script data-cfasync="false" src="/js/main.js?v=20261205-caption-controls-1"></script><script data-cfasync="false" src="https://gcore.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.umd.min.js"></script><script data-cfasync="false" src="/js/instantpage.js?v=5.2.0" type="module"></script><div class="js-pjax"><script data-cfasync="false">(() => {
+  const changeScriptToMath = article => {
+    article.querySelectorAll('script[type^="math/tex"]').forEach(el => {
+      const display = /mode=display/.test(el.type)
+      const node = document.createElement(display ? 'div' : 'span')
+      node.textContent = display
+        ? `$$${el.textContent}$$`
+        : `$${el.textContent}$`
+      el.parentNode.replaceChild(node, el)
+    })
+  }
+
+  const loadMathjax = () => {
+    const article = document.getElementById('article-container')
+    if (!article || article.querySelector('.hbe-container')) return
+    changeScriptToMath(article)
+
+    if (!window.MathJax) {
+      window.MathJax = {
+        loader: {
+          load: [
+            // Four font extension packages (optional)
+            //- '[tex]/bbm',
+            //- '[tex]/bboldx',
+            //- '[tex]/dsfont',
+            '[tex]/mhchem'
+          ],
+          paths: {
+            'mathjax-newcm': '[mathjax]/../@mathjax/mathjax-newcm-font',
+
+            //- // Four font extension packages (optional)
+            //- 'mathjax-bbm-extension': '[mathjax]/../@mathjax/mathjax-bbm-font-extension',
+            //- 'mathjax-bboldx-extension': '[mathjax]/../@mathjax/mathjax-bboldx-font-extension',
+            //- 'mathjax-dsfont-extension': '[mathjax]/../@mathjax/mathjax-dsfont-font-extension',
+            'mathjax-mhchem-extension': '[mathjax]/../@mathjax/mathjax-mhchem-font-extension'
+          }
+        },
+        output: {
+          font: 'mathjax-newcm',
+        },
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          tags: 'none',
+          packages: {
+            '[+]': [
+              'mhchem'
+            ]
+          }
+        },
+        chtml: {
+          scale: 1.1
+        },
+        options: {
+          enableMenu: true,
+          menuOptions: {
+            settings: {
+              enrich: false  // Turn off Braille and voice narration text automatic generation
+            }
+          },
+        }
+      }
+
+      const script = document.createElement('script')
+      script.src = 'https://gcore.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.min.js'
+      script.id = 'MathJax-script'
+      script.async = true
+      document.head.appendChild(script)
+    } else {
+      MathJax.typesetClear()
+      MathJax.typesetPromise([ article ])
+    }
+  }
+
+  btf.addGlobalFn('encrypt', loadMathjax, 'mathjax')
+  if (window.pjax) loadMathjax()
+  else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadMathjax)
+  else loadMathjax()
+})()</script><script data-cfasync="false">(() => {
+  const parseViewBox = viewBox => {
+    if (!viewBox) return null
+    const parts = viewBox.trim().split(/[\s,]+/).map(n => Number(n))
+    if (parts.length !== 4 || parts.some(n => Number.isNaN(n))) return null
+    return parts
+  }
+
+  const getSvgViewBox = svg => {
+    const attr = parseViewBox(svg.getAttribute('viewBox'))
+    if (attr) return attr
+
+    // Fallback: use bbox to build a viewBox
+    try {
+      const bbox = svg.getBBox()
+      if (bbox && bbox.width && bbox.height) return [bbox.x, bbox.y, bbox.width, bbox.height]
+    } catch (e) {
+      // getBBox may fail on some edge cases; ignore
+    }
+
+    const w = Number(svg.getAttribute('width')) || 0
+    const h = Number(svg.getAttribute('height')) || 0
+    if (w > 0 && h > 0) return [0, 0, w, h]
+    return [0, 0, 100, 100]
+  }
+
+  const setSvgViewBox = (svg, vb) => {
+    svg.setAttribute('viewBox', `${vb[0]} ${vb[1]} ${vb[2]} ${vb[3]}`)
+  }
+
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
+
+  const openSvgInNewTab = ({ source, initViewBox }) => {
+    const getClonedSvg = () => {
+      if (typeof source === 'string') {
+        const template = document.createElement('template')
+        template.innerHTML = source.trim()
+        const svg = template.content.querySelector('svg')
+        return svg ? svg.cloneNode(true) : null
+      }
+      if (source && typeof source.cloneNode === 'function') {
+        return source.cloneNode(true)
+      }
+      return null
+    }
+
+    const clone = getClonedSvg()
+    if (!clone) return
+    if (initViewBox && initViewBox.length === 4) {
+      clone.setAttribute('viewBox', initViewBox.join(' '))
+    }
+    if (!clone.getAttribute('xmlns')) clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+    if (!clone.getAttribute('xmlns:xlink') && clone.innerHTML.includes('xlink:')) {
+      clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink')
+    }
+    // inject background to match current theme
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
+    const bg = getComputedStyle(document.body).backgroundColor || (isDark ? '#1e1e1e' : '#ffffff')
+    if (!clone.style.background) clone.style.background = bg
+
+    const serializer = new XMLSerializer()
+    const svgSource = serializer.serializeToString(clone)
+    const htmlSource = `<!doctype html><html><head><meta charset="utf-8" />
+      <style>
+        html, body { width: 100%; height: 100%; margin: 0; display: flex; align-items: center; justify-content: center; background: ${bg}; }
+        svg { max-width: 100%; max-height: 100%; height: auto; width: auto; }
+      </style>
+      </head><body>${svgSource}<\/body><\/html>`
+    const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    window.open(url, '_blank', 'noopener')
+
+    setTimeout(() => URL.revokeObjectURL(url), 5000)
+  }
+
+  const attachMermaidViewerButton = wrap => {
+    let btn = wrap.querySelector('.mermaid-open-btn')
+    if (!btn) {
+      btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'mermaid-open-btn'
+      wrap.appendChild(btn)
+    }
+
+    btn.innerHTML = '<i class="fa fa-search fa-fw" aria-hidden="true"></i>'
+
+    if (!btn.__mermaidViewerBound) {
+      btn.addEventListener('click', e => {
+        e.preventDefault()
+        e.stopPropagation()
+        const svg = wrap.__mermaidOriginalSvg || wrap.querySelector('svg')
+        if (!svg) return
+        const initViewBox = wrap.__mermaidInitViewBox
+        openSvgInNewTab({ source: svg, initViewBox })
+      })
+      btn.__mermaidViewerBound = true
+    }
+  }
+
+  // Zoom around a point (px, py) in the SVG viewport (in viewBox coordinates)
+  const zoomAtPoint = (vb, factor, px, py) => {
+    const w = vb[2] * factor
+    const h = vb[3] * factor
+    const nx = px - (px - vb[0]) * factor
+    const ny = py - (py - vb[1]) * factor
+    return [nx, ny, w, h]
+  }
+
+  const initMermaidGestures = wrap => {
+    // Clean up previous event listeners and pending frames
+    if (wrap.__mermaidAbortController) {
+      wrap.__mermaidAbortController.abort()
+      if (wrap.__mermaidRafId) cancelAnimationFrame(wrap.__mermaidRafId)
+    }
+    const ac = new AbortController()
+    wrap.__mermaidAbortController = ac
+    const svg = wrap.querySelector('svg')
+    if (!svg) return
+
+    // Ensure viewBox exists so gestures always work
+    const initVb = getSvgViewBox(svg)
+    wrap.__mermaidInitViewBox = initVb
+    wrap.__mermaidCurViewBox = initVb.slice()
+    setSvgViewBox(svg, initVb)
+    // Disable default gestures to prevent scroll chaining and pinch-zoom penetration in Chrome
+    svg.style.touchAction = 'none'
+
+    // Cache BoundingClientRect, throttled on scroll to reduce reflow
+    let cachedRect = svg.getBoundingClientRect()
+    let rectDirty = false
+    const markRectDirty = () => { rectDirty = true }
+    window.addEventListener('resize', markRectDirty, { signal: ac.signal })
+    window.addEventListener('scroll', markRectDirty, { signal: ac.signal, capture: true })
+    const getRect = () => {
+      if (rectDirty) {
+        cachedRect = svg.getBoundingClientRect()
+        rectDirty = false
+      }
+      return cachedRect
+    }
+
+    // Precompute clamp bounds from initial viewBox
+    const minW = initVb[2] * 0.1
+    const maxW = initVb[2] * 10
+    const minH = initVb[3] * 0.1
+    const maxH = initVb[3] * 10
+    const clampVb = vb => {
+      const out = vb.slice()
+      out[2] = clamp(out[2], minW, maxW)
+      out[3] = clamp(out[3], minH, maxH)
+      return out
+    }
+
+    // Throttle DOM updates using requestAnimationFrame
+    let pendingVb = null
+    let rafId = null
+    const applyVb = () => {
+      if (pendingVb) {
+        wrap.__mermaidCurViewBox = pendingVb
+        setSvgViewBox(svg, pendingVb)
+        pendingVb = null
+      }
+      rafId = null
+      wrap.__mermaidRafId = null
+    }
+    const setCurVb = vb => {
+      pendingVb = clampVb(vb)
+      if (!rafId) {
+        rafId = requestAnimationFrame(applyVb)
+        wrap.__mermaidRafId = rafId
+      }
+    }
+
+    const state = {
+      pointers: new Map(),
+      startVb: null,
+      startDist: 0,
+      lastPointerX: 0,
+      lastPointerY: 0
+    }
+
+    const onPointerDown = e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return
+      svg.setPointerCapture(e.pointerId)
+      const curVb = wrap.__mermaidCurViewBox
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (state.pointers.size === 1) {
+        state.startVb = curVb.slice()
+        state.lastPointerX = e.clientX
+        state.lastPointerY = e.clientY
+      } else if (state.pointers.size === 2) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        state.startDist = Math.hypot(dx, dy)
+        state.startVb = curVb.slice()
+      }
+    }
+
+    const onPointerMove = e => {
+      if (!state.pointers.has(e.pointerId)) return
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      const curVb = wrap.__mermaidCurViewBox
+      const rect = getRect()
+      if (state.pointers.size === 1 && state.startVb) {
+        const p = state.pointers.values().next().value
+        const dxClient = p.x - state.lastPointerX
+        const dyClient = p.y - state.lastPointerY
+        state.lastPointerX = p.x
+        state.lastPointerY = p.y
+        const dx = dxClient * (curVb[2] / rect.width)
+        const dy = dyClient * (curVb[3] / rect.height)
+        setCurVb([curVb[0] - dx, curVb[1] - dy, curVb[2], curVb[3]])
+        return
+      }
+      if (state.pointers.size === 2 && state.startVb && state.startDist > 0) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        const dist = Math.hypot(dx, dy)
+        if (!dist) return
+        const factor = state.startDist / dist
+        const cx = (pts[0].x + pts[1].x) / 2
+        const cy = (pts[0].y + pts[1].y) / 2
+        const px = curVb[0] + (cx - rect.left) * (curVb[2] / rect.width)
+        const py = curVb[1] + (cy - rect.top) * (curVb[3] / rect.height)
+        setCurVb(zoomAtPoint(state.startVb, factor, px, py))
+      }
+    }
+
+    const onPointerUpOrCancel = e => {
+      // Release PointerCapture to avoid event capture anomalies
+      if (svg.hasPointerCapture && svg.hasPointerCapture(e.pointerId)) {
+        svg.releasePointerCapture(e.pointerId)
+      }
+      state.pointers.delete(e.pointerId)
+      if (state.pointers.size === 0) {
+        state.startVb = null
+        state.startDist = 0
+      } else if (state.pointers.size === 1) {
+        const p = state.pointers.values().next().value
+        state.lastPointerX = p.x
+        state.lastPointerY = p.y
+      }
+    }
+
+    const onWheel = e => {
+      // Prevent event bubbling from triggering external scroll
+      e.preventDefault()
+      e.stopPropagation()
+      // Normalize deltaY across deltaMode (Chrome uses pixels, Safari uses lines)
+      let delta = e.deltaY
+      if (e.deltaMode === 1) delta *= 16
+      else if (e.deltaMode === 2) delta *= 400
+
+      // Continuous zoom factor: smoother than fixed 1.1/0.9 steps
+      const zoomFactor = Math.pow(1.001, delta)
+
+      const curVb = wrap.__mermaidCurViewBox
+      const rect = getRect()
+      const px = curVb[0] + (e.clientX - rect.left) * (curVb[2] / rect.width)
+      const py = curVb[1] + (e.clientY - rect.top) * (curVb[3] / rect.height)
+      setCurVb(zoomAtPoint(curVb, zoomFactor, px, py))
+    }
+
+    const onDblClick = () => {
+      const init = wrap.__mermaidInitViewBox
+      if (init) setCurVb(init)
+    }
+
+    svg.addEventListener('pointerdown', onPointerDown, { signal: ac.signal })
+    svg.addEventListener('pointermove', onPointerMove, { signal: ac.signal })
+    svg.addEventListener('pointerup', onPointerUpOrCancel, { signal: ac.signal })
+    svg.addEventListener('pointercancel', onPointerUpOrCancel, { signal: ac.signal })
+    svg.addEventListener('wheel', onWheel, { passive: false, signal: ac.signal })
+    svg.addEventListener('dblclick', onDblClick, { signal: ac.signal })
+  }
+
+  const runMermaid = ele => {
+    window.loadMermaid = true
+    const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default'
+    ele.forEach((item, index) => {
+      const mermaidSrc = item.firstElementChild
+      // Clean up event listeners and stale content before re-rendering
+      if (item.__mermaidAbortController) {
+        item.__mermaidAbortController.abort()
+      }
+      const oldSvg = item.querySelector('svg')
+      if (oldSvg) oldSvg.remove()
+      const oldError = item.querySelector('.mermaid-error')
+      if (oldError) oldError.remove()
+      let config = {}
+      try {
+        config = mermaidSrc.dataset.config ? JSON.parse(mermaidSrc.dataset.config) : {}
+      } catch (e) {
+        console.warn('[mermaid] failed to parse dataset.config:', e)
+      }
+      if (!config.theme) {
+        config.theme = theme
+      }
+      const mermaidThemeConfig = `%%{init: ${JSON.stringify(config)}}%%\n`
+      const mermaidID = `mermaid-${index}`
+      const mermaidDefinition = mermaidThemeConfig + mermaidSrc.textContent
+
+      const renderMermaid = svg => {
+        mermaidSrc.insertAdjacentHTML('afterend', svg)
+        const renderedSvg = item.querySelector('svg')
+        const renderedViewBox = renderedSvg && getSvgViewBox(renderedSvg)
+        if (renderedViewBox && renderedViewBox[2] / renderedViewBox[3] > 12) {
+          item.classList.add('mermaid-panorama')
+        }
+        if (true) initMermaidGestures(item)
+        item.__mermaidOriginalSvg = svg
+        if (true) attachMermaidViewerButton(item)
+      }
+
+      const handleError = err => {
+        console.error(`[mermaid] render failed for block #${index}:`, err)
+        const errorEl = document.createElement('div')
+        errorEl.className = 'mermaid-error'
+        errorEl.textContent = `Mermaid render error: ${err.message || err}`
+        mermaidSrc.insertAdjacentElement('afterend', errorEl)
+      }
+
+      try {
+        const renderFn = mermaid.render(mermaidID, mermaidDefinition)
+        // mermaid v9 and v10 compatibility
+        if (typeof renderFn === 'string') {
+          renderMermaid(renderFn)
+        } else {
+          renderFn.then(({ svg }) => renderMermaid(svg)).catch(handleError)
+        }
+      } catch (err) {
+        handleError(err)
+      }
+    })
+  }
+
+  const codeToMermaid = $article => {
+    const codeMermaidEle = $article.querySelectorAll('pre > code.mermaid')
+    if (codeMermaidEle.length === 0) return
+
+    codeMermaidEle.forEach(ele => {
+      const preEle = document.createElement('pre')
+      preEle.className = 'mermaid-src'
+      preEle.hidden = true
+      preEle.textContent = ele.textContent
+      const newEle = document.createElement('div')
+      newEle.className = 'mermaid-wrap'
+      newEle.appendChild(preEle)
+      ele.parentNode.replaceWith(newEle)
+    })
+  }
+
+  const loadMermaid = () => {
+    const $article = document.getElementById('article-container')
+    if (!$article) return
+
+    if (true) codeToMermaid($article)
+    const $mermaid = $article.querySelectorAll('.mermaid-wrap')
+    if ($mermaid.length === 0) return
+
+    const runMermaidFn = () => runMermaid($mermaid)
+    btf.addGlobalFn('themeChange', runMermaidFn, 'mermaid')
+    window.loadMermaid ? runMermaidFn() : btf.getScript('/js/mermaid.min.js?v=12.4.0').then(runMermaidFn)
+  }
+
+  btf.addGlobalFn('encrypt', loadMermaid, 'mermaid')
+  window.pjax ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid)
+})()</script><script data-cfasync="false">(() => {
+  const hasShuoshuoData = false
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo' && hasShuoshuoData
+  const option = {"data-mapping":"title","data-strict":1,"data-reactions-enabled":1,"data-emit-metadata":0,"data-input-position":"top","data-lang":"zh-CN"}
+
+  const getGiscusTheme = theme => theme === 'dark' ? 'dark' : 'light'
+
+  const createScriptElement = config => {
+    const ele = document.createElement('script')
+    Object.entries(config).forEach(([key, value]) => {
+      ele.setAttribute(key, value)
+    })
+    return ele
+  }
+
+  const loadGiscus = (el = document, key) => {
+    const mappingConfig = isShuoshuo
+      ? { 'data-mapping': 'specific', 'data-term': key }
+      : { 'data-mapping': (option && option['data-mapping']) || 'pathname' }
+
+    const giscusConfig = {
+      src: 'https://giscus.app/client.js',
+      'data-repo': 'YuZhangWang/YuZhangWang.github.io',
+      'data-repo-id': 'MDEwOlJlcG9zaXRvcnkzNDY4MTQyNjE=',
+      'data-category-id': 'DIC_kwDOFKv3Nc4CQ6NC',
+      'data-theme': getGiscusTheme(document.documentElement.getAttribute('data-theme')),
+      'data-reactions-enabled': '1',
+      crossorigin: 'anonymous',
+      async: true,
+      ...option,
+      ...mappingConfig
+    }
+
+    const scriptElement = createScriptElement(giscusConfig)
+
+    el.querySelector('#giscus-wrap').appendChild(scriptElement)
+
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyGiscus = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+  }
+
+  const changeGiscusTheme = theme => {
+    const iframe = document.querySelector('#giscus-wrap iframe')
+    if (iframe) {
+      const message = {
+        giscus: {
+          setConfig: {
+            theme: getGiscusTheme(theme)
+          }
+        }
+      }
+      iframe.contentWindow.postMessage(message, 'https://giscus.app')
+    }
+  }
+
+  btf.addGlobalFn('themeChange', changeGiscusTheme, 'giscus')
+
+  if (isShuoshuo) {
+    'Giscus' === 'Giscus'
+      ? window.shuoshuoComment = { loadComment: loadGiscus }
+      : window.loadOtherComment = loadGiscus
+    return
+  }
+
+  if ('Giscus' === 'Giscus' || !true) {
+    if (true) btf.loadComment(document.getElementById('giscus-wrap'), loadGiscus)
+    else loadGiscus()
+  } else {
+    window.loadOtherComment = loadGiscus
+  }
+})()</script></div><script data-cfasync="false" defer src="/js/air-conditioner-cache-cleanup.js?v=20261201"></script><script data-cfasync="false">(() => {
+  const loadRibbon = () => {
+    if (document.getElementById('ribbon')) return
+    const script = document.createElement('script')
+    script.id = 'ribbon'
+    script.src = '/js/canvas-ribbon.min.js?v=20261204-1'
+    script.setAttribute('size', '150')
+    script.setAttribute('alpha', '0.6')
+    script.setAttribute('zIndex', '-1')
+    script.setAttribute('mobile', 'true')
+    script.dataset.click = 'false'
+    script.onload = () => {
+      requestAnimationFrame(() => {
+        const canvas = Array.from(document.body.children)
+          .find(element => element.tagName === 'CANVAS' && !element.id)
+        if (!canvas) return
+        canvas.id = 'ribbon-canvas'
+        document.documentElement.classList.add('ribbon-ready')
+      })
+    }
+    document.body.appendChild(script)
+  }
+  const schedule = () => {
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(loadRibbon, { timeout: 1200 })
+    } else {
+      setTimeout(loadRibbon, 200)
+    }
+  }
+  if (document.readyState === 'complete') schedule()
+  else window.addEventListener('load', schedule, { once: true })
+})()
+</script><script data-cfasync="false" src="/js/pjax.min.js?v=0.2.8" defer="defer"></script><script data-cfasync="false">document.addEventListener('DOMContentLoaded', () => {
+  const pjaxSelectors = ["meta[property=\"og:image\"]","meta[property=\"og:title\"]","meta[property=\"og:url\"]","meta[property=\"og:description\"]","link[rel=\"canonical\"]","head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
+  const root = document.documentElement
+  const transitionClassNames = [
+    'btf-pjax-ready',
+    'btf-pjax-leaving',
+    'btf-pjax-entering',
+    'btf-pjax-entered'
+  ]
+
+  const clearTransition = () => {
+    root.classList.remove(...transitionClassNames.slice(1))
+  }
+
+  const resetTransition = () => {
+    clearTransition()
+    requestAnimationFrame(() => root.classList.add('btf-pjax-ready'))
+  }
+
+  window.pjax = new Pjax({
+    elements: 'a:not([target="_blank"]):not([data-fancybox])',
+    selectors: pjaxSelectors,
+    cacheBust: false,
+    analytics: false,
+    scrollRestoration: false
+  })
+
+  const triggerPjaxFn = (val) => {
+    if (!val) return
+    Object.values(val).forEach(fn => {
+      try {
+        fn()
+      } catch (err) {
+        console.debug('Pjax callback failed:', err)
+      }
+    })
+  }
+
+  document.addEventListener('pjax:send', () => {
+    document.body?.setAttribute('aria-busy', 'true')
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.classList.remove('btf-pjax-entering', 'btf-pjax-entered')
+      root.classList.add('btf-pjax-ready', 'btf-pjax-leaving')
+    }
+
+    // removeEventListener
+    btf.removeGlobalFnEvent('pjaxSendOnce')
+    btf.removeGlobalFnEvent('themeChange')
+
+    // reset readmode
+    const $bodyClassList = document.body.classList
+    if ($bodyClassList.contains('read-mode')) $bodyClassList.remove('read-mode')
+
+    triggerPjaxFn(window.globalFn.pjaxSend)
+  })
+
+  document.addEventListener('pjax:complete', () => {
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.classList.remove('btf-pjax-leaving')
+      root.classList.add('btf-pjax-entering')
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          root.classList.add('btf-pjax-entered')
+          setTimeout(() => {
+            clearTransition()
+            document.body?.removeAttribute('aria-busy')
+          }, 180)
+        })
+      })
+    } else {
+      document.body?.removeAttribute('aria-busy')
+    }
+
+    btf.removeGlobalFnEvent('pjaxCompleteOnce')
+    document.querySelectorAll('script[data-pjax]').forEach(item => {
+      if (!item.parentNode) return
+      const newScript = document.createElement('script')
+      const content = item.text || item.textContent || ''
+      Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+      newScript.appendChild(document.createTextNode(content))
+      item.parentNode.replaceChild(newScript, item)
+    })
+
+    triggerPjaxFn(window.globalFn.pjaxComplete)
+  })
+
+  document.addEventListener('pjax:error', e => {
+    resetTransition()
+    document.body?.removeAttribute('aria-busy')
+    const responseURL = e.request && e.request.responseURL
+    if (e.request && e.request.status === 404) {
+      true
+        ? pjax.loadUrl('/404.html')
+        : responseURL && (window.location.href = responseURL)
+    } else if (responseURL) {
+      window.location.href = responseURL
+    }
+  })
+
+  requestAnimationFrame(() => root.classList.add('btf-pjax-ready'))
+})</script><script data-cfasync="false">(() => {
+  const loadCounter = () => {
+    if (document.getElementById('busuanzi-script')) return
+    const script = document.createElement('script')
+    script.id = 'busuanzi-script'
+    script.async = true
+    script.src = '//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js'
+    document.body.appendChild(script)
+  }
+  const schedule = () => {
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(loadCounter, { timeout: 1800 })
+    } else {
+      setTimeout(loadCounter, 300)
+    }
+  }
+  if (document.readyState === 'complete') schedule()
+  else window.addEventListener('load', schedule, { once: true })
+})()
+</script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script data-cfasync="false" src="/js/search/local-search.js?v=5.7.3"></script></div></div><!-- hexo injector body_end start --><script data-cfasync="false" data-pjax src="/js/history-calendar.js?v=20261204-3"></script><!-- hexo injector body_end end --><script data-cfasync="false" data-butterfly-live2d>
+  (() => {
+    const initLive2D = () => {
+      if (window.L2Dwidget && window.L2Dwidget.__codexInitialized) return
+      const start = () => {
+        if (!window.L2Dwidget) return
+        window.L2Dwidget.__codexInitialized = true
+        window.L2Dwidget.init({"model":{"jsonPath":"/live2dw/assets/wanko.model.json"},"display":{"position":"left","width":150,"height":300},"mobile":{"show":false},"log":false,"pluginJsPath":"lib/","pluginModelPath":"assets/","pluginRootPath":"live2dw/","tagMode":false})
+      }
+      if (window.L2Dwidget) {
+        start()
+        return
+      }
+      const script = document.createElement('script')
+      script.src = "/live2dw/lib/L2Dwidget.min.js"
+      script.onload = start
+      document.body.appendChild(script)
+    }
+    const schedule = () => {
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(initLive2D, { timeout: 1500 })
+      } else {
+        setTimeout(initLive2D, 300)
+      }
+    }
+    if (document.readyState === 'complete') schedule()
+    else window.addEventListener('load', schedule, { once: true })
+  })()
+  </script></body></html>
