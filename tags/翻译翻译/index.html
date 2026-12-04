@@ -46,11 +46,15 @@ html[data-theme="dark"] #btf-first-paint-guard {
 }
 </style><script data-cfasync="false">(() => {
   const coreReady = new Promise(resolve => {
-    if (window.btfCoreStylesReady) {
-      resolve()
-    } else {
-      window.addEventListener('btf-core-styles-ready', resolve, { once: true })
+    const check = () => {
+      const coreLink = document.querySelector('link[data-btf-core]')
+      if (coreLink && coreLink.sheet) {
+        resolve()
+        return
+      }
+      setTimeout(check, 16)
     }
+    check()
   })
   const domReady = new Promise(resolve => {
     const check = () => {
@@ -215,7 +219,7 @@ html[data-theme="dark"] #btf-first-paint-guard {
 <meta name="twitter:image" content="https://yuzhang.wang/images/site-avatar.png"><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/tags/%E7%BF%BB%E8%AF%91%E7%BF%BB%E8%AF%91/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="preload" href="/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/webfonts/fa-brands-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/webfonts/fa-regular-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/site-core.css?v=20261204-first-paint-14" media="print" data-btf-retry="true" onload="this.media='all';window.btfCoreStylesReady=true;window.dispatchEvent(new Event('btf-core-styles-ready'))"><script data-cfasync="false">
+<link rel="stylesheet" href="/css/site-core.css?v=20261204-first-paint-15" data-btf-core data-btf-retry="true" fetchpriority="high"><script data-cfasync="false">
     (() => {
       
     const saveToLocal = {
