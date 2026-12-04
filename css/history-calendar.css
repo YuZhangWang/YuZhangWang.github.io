@@ -15,6 +15,12 @@
   word-break: break-word;
 }
 
+/* Swiper's later stylesheet also targets .swiper-slide; win explicitly so the
+   custom flex layout cannot be replaced by Swiper's default block display. */
+.swiper-slide.history_slide {
+  display: flex;
+}
+
 .history_slide_time {
   flex: none;
   color: var(--theme-color);

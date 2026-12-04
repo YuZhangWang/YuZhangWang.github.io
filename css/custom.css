@@ -38,24 +38,30 @@
 
 /* SPA-style page transitions run only after a visitor follows an internal link. */
 @media (prefers-reduced-motion: no-preference) {
-  html.btf-pjax-ready #body-wrap {
-    transition:
-      opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
-    will-change: opacity, transform;
-  }
-
+  /* Keep the current page fully visible while PJAX fetches the next document. */
   html.btf-pjax-leaving #body-wrap {
-    opacity: 0.18;
-    transform: translateY(-3px);
+    opacity: 1;
+    transform: none;
   }
 
   html.btf-pjax-entering #body-wrap {
-    opacity: 0;
-    transform: translateY(6px);
+    animation: btf-pjax-enter 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: opacity, transform;
   }
 
   html.btf-pjax-entering.btf-pjax-entered #body-wrap {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes btf-pjax-enter {
+  from {
+    opacity: 0.72;
+    transform: translateY(4px);
+  }
+
+  to {
     opacity: 1;
     transform: translateY(0);
   }
