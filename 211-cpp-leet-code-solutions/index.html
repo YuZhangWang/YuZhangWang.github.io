@@ -29,12 +29,15 @@ html[data-theme="dark"] #btf-first-paint-guard {
       window.addEventListener('btf-core-styles-ready', resolve, { once: true })
     }
   })
-  const loadReady = new Promise(resolve => {
-    if (document.readyState === 'complete') {
-      resolve()
-    } else {
-      window.addEventListener('load', resolve, { once: true })
+  const domReady = new Promise(resolve => {
+    const check = () => {
+      if (document.readyState === 'loading') {
+        setTimeout(check, 16)
+      } else {
+        resolve()
+      }
     }
+    check()
   })
 
   const nextFrame = () => new Promise(resolve => {
@@ -78,7 +81,7 @@ html[data-theme="dark"] #btf-first-paint-guard {
     await Promise.allSettled(animations.map(animation => animation.finished))
   }
 
-  Promise.allSettled([loadReady, coreReady])
+  Promise.allSettled([domReady, coreReady])
     .then(() => new Promise(resolve => setTimeout(resolve, 0)))
     .then(() => document.fonts ? document.fonts.ready : Promise.resolve())
     .then(() => nextFrame())
@@ -140,7 +143,7 @@ html[data-theme="dark"] #btf-first-paint-guard {
 }</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/211-cpp-leet-code-solutions/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="preload" href="/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/webfonts/fa-brands-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/webfonts/fa-regular-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/site-core.css?v=20261204-first-paint-5" media="print" onload="this.media='all';window.btfCoreStylesReady=true;window.dispatchEvent(new Event('btf-core-styles-ready'))" onerror="this.onerror=null;this.href=this.href+'&amp;retry='+Date.now()"><script data-cfasync="false">
+<link rel="stylesheet" href="/css/site-core.css?v=20261204-first-paint-6" media="print" onload="this.media='all';window.btfCoreStylesReady=true;window.dispatchEvent(new Event('btf-core-styles-ready'))" onerror="this.onerror=null;this.href=this.href+'&amp;retry='+Date.now()"><script data-cfasync="false">
     (() => {
       
     const saveToLocal = {
