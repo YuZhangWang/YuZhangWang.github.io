@@ -48289,6 +48289,252 @@ $$</p>
       </tags>
   </entry>
   <entry>
+    <title>首帧稳定与导航流畅性：一次可验证的 Butterfly 站点治理</title>
+    <url>/342-first-paint-navigation-reliability/</url>
+    <content><![CDATA[<blockquote>
+<p>页面加载问题最难的部分不是“让它变快”，而是证明它在不同浏览器、不同缓存状态和不同网络速度下都不会先显示一个错误的界面。本文记录本站从无样式首帧、错误导航、资源加载失败，到 PJAX 导航过渡和 Cloudflare 缓存治理的完整改造链。</p>
+</blockquote>
+<h2 id="问题到底是什么"><a href="#问题到底是什么" class="headerlink" title="问题到底是什么"></a>问题到底是什么</h2><p>最典型的现象是：页面先出现浏览器默认的蓝色链接、没有约束的巨大头像、跑到右侧的侧栏、只显示半截的卡片，过一瞬间才恢复成正常主题。它有时出现在 Firefox，有时出现在 Edge；有时刷新就消失，有时清空缓存后才出现。</p>
+<p>这不是“空调页面爆炸”，也不是某一个单独页面坏了。空调页、文章页、归档页和首页都可能触发，说明问题位于所有页面共享的 HTML、CSS、JavaScript 和缓存链上。</p>
+<p>这类故障的正式名称是 <strong>Flash of Unstyled Content（FOUC，无样式内容闪烁）</strong>。它只说明浏览器在样式尚未可靠生效时已经完成了一次绘制，并不自动说明责任属于浏览器、Hexo 或 Butterfly。要定位责任，必须把加载链拆开：</p>
+<div class="mermaid-wrap"><pre class="mermaid-src" hidden>
+flowchart LR
+  A[HTML 开始解析] --&gt; B[关键 CSS 是否阻塞渲染]
+  B --&gt; C[DOMContentLoaded]
+  C --&gt; D[主题 JS 测量导航宽度]
+  D --&gt; E[字体与图片就绪]
+  E --&gt; F[稳定首帧]
+  F --&gt; G[PJAX 页面切换]
+</pre></div>
+
+<p>只要 B 到 D 的顺序不可靠，主题 JS 就可能在错误的布局宽度上计算菜单；只要 F 之前没有保护，用户就会看见错误的中间状态；只要 Cloudflare 缓存了旧 HTML，源码修好也可能仍旧返回旧结构。</p>
+<h2 id="先划清-Hexo、Butterfly-与站点配置的边界"><a href="#先划清-Hexo、Butterfly-与站点配置的边界" class="headerlink" title="先划清 Hexo、Butterfly 与站点配置的边界"></a>先划清 Hexo、Butterfly 与站点配置的边界</h2><p>全网检索中，相同现象并非孤例：</p>
+<ul>
+<li><a href="https://stackoverflow.com/questions/3221561/eliminate-flash-of-unstyled-content">Stack Overflow：Eliminate flash of unstyled content</a> 讨论的关键是把样式放到 JavaScript 布局测量之前，而不是用长时间的空白遮住问题。</li>
+<li><a href="https://stackoverflow.com/questions/21147149/flash-of-unstyled-content-fouc-in-firefox-only-is-ff-slow-renderer">Stack Overflow：Flash of unstyled content in Firefox only?</a> 记录了“其他浏览器正常、Firefox 先闪一下”的具体案例，答案指向字体、样式表与强制布局的时序。</li>
+<li><a href="https://github.com/jerryc127/hexo-theme-butterfly/issues/65">Butterfly #65</a> 包含界面渲染异常的截图；<a href="https://github.com/jerryc127/hexo-theme-butterfly/issues/910">Butterfly #910</a> 展示了整站布局和样式失效的截图，最终通过升级 Hexo 与重装依赖解决。</li>
+<li><a href="https://github.com/jerryc127/hexo-theme-butterfly/issues/1731">Butterfly #1731</a> 记录了 PJAX 后导航异常，触发条件包括第三方脚本被浏览器拦截。</li>
+<li><a href="https://github.com/ppoffice/hexo-theme-icarus/issues/1403">Icarus #1403</a> 和 <a href="https://github.com/next-theme/hexo-theme-next/pull/965">NexT #965</a> 都把渲染阻塞 CSS 与非关键 CSS 的分层视为主题性能问题。</li>
+</ul>
+<p>结论是：FOUC 本身是浏览器渲染链问题，Hexo 负责生成页面，Butterfly 提供默认布局与脚本，站点自定义配置则能放大或消除风险。默认主题没有使用“先隐藏整页几分钟”的逻辑；本站过去的问题主要来自自定义 CSS 加载方式、资源覆盖配置、主题 JS 测量时机和旧缓存叠加。</p>
+<p>因此，不能为了显得“上游有问题”提交一个无法复现的 Butterfly PR。上游需要的是可单独复现、与默认配置无关的证据；本站自己引入的错误必须先在本站修复。</p>
+<h2 id="从-Codex-历史意见中整理出的改造范围"><a href="#从-Codex-历史意见中整理出的改造范围" class="headerlink" title="从 Codex 历史意见中整理出的改造范围"></a>从 Codex 历史意见中整理出的改造范围</h2><p>根据可检索的 Codex 记录，网站要求可以归并为以下工程主题：</p>
+<table>
+<thead>
+<tr>
+<th>主题</th>
+<th>典型要求或故障</th>
+<th>主要落点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>主题与配置</td>
+<td>更新 Butterfly、对比配置、清理旧配置、避免升级后格式失效</td>
+<td><code>themes/butterfly/_config.yml</code>、<code>_config.butterfly.yml</code></td>
+</tr>
+<tr>
+<td>首帧稳定性</td>
+<td>蓝链、巨大头像、错误侧栏、半截卡片、导航变成手机样式</td>
+<td><code>head.pug</code>、<code>layout.pug</code>、<code>critical-mobile-nav.css</code>、<code>custom.css</code></td>
+</tr>
+<tr>
+<td>空调页</td>
+<td>自托管空调、保留完整交互、桌面背景、友链样式、柜机居中、缓存提示</td>
+<td><code>source/air-conditioner/</code>、<code>source/css/air-conditioner.css</code></td>
+</tr>
+<tr>
+<td>页面背景</td>
+<td>分类、标签、影视、番剧、相册、友链、项目、简历、关于使用透明背景；归档补齐；文章页保持干净</td>
+<td><code>source/css/custom.css</code></td>
+</tr>
+<tr>
+<td>导航与侧栏</td>
+<td>桌面导航不能被 JS 误判成汉堡菜单；目录滚动和返回顶部要稳定</td>
+<td><code>themes/butterfly/source/js/main.js</code>、<code>rightside.pug</code></td>
+</tr>
+<tr>
+<td>图标与对齐</td>
+<td>页脚备案图标、社交图标、简历中英文切换、友链圆形头像</td>
+<td><code>footer.pug</code>、<code>page.pug</code>、<code>card_author.pug</code>、<code>custom.css</code></td>
+</tr>
+<tr>
+<td>公式与图表</td>
+<td>MathJax 不重复、不截断、不横向溢出；Mermaid 不退回源码</td>
+<td>主题 MathJax&#x2F;Mermaid 模板、本地运行时</td>
+</tr>
+<tr>
+<td>动态资源</td>
+<td>彩带、看板娘、历史上的今天、评论不能阻塞首屏</td>
+<td><code>canvas-ribbon.min.js</code>、<code>history-calendar.js</code>、PJAX 回调</td>
+</tr>
+<tr>
+<td>性能与缓存</td>
+<td>参数配置、资源自托管、CSS&#x2F;JS 压缩、Cloudflare 缓存命中</td>
+<td><code>build-site-core.js</code>、<code>minify-site-assets.js</code>、Cloudflare Cache Rules</td>
+</tr>
+<tr>
+<td>部署</td>
+<td>生成、提交、推送、验证远端 SHA、清理临时产物</td>
+<td><code>hexo-deploy</code> 脚本与站点仓库</td>
+</tr>
+</tbody></table>
+<p>历史记录里还有大量页面细节，例如首页字数单位从 <code>k</code> 改为 <code>w</code>、项目页跟随明暗主题、友链头像改圆形、归档页补透明背景、文章日期复核、结构化数据启用、评论和分享脚本兼容 PJAX。这些改动有一个共同标准：<strong>最终视觉必须保持原样，只修复不稳定、不一致和明显的工程错误。</strong></p>
+<h2 id="根因一：关键-CSS-没有阻塞首帧"><a href="#根因一：关键-CSS-没有阻塞首帧" class="headerlink" title="根因一：关键 CSS 没有阻塞首帧"></a>根因一：关键 CSS 没有阻塞首帧</h2><p>旧版为了“异步加载 CSS”，曾经使用过 <code>media=&quot;print&quot;</code> 加 <code>onload</code> 改回 <code>all</code> 的写法。这个技巧适合非关键样式，不适合决定整站布局的核心 CSS。</p>
+<p>在本站环境中，它会造成下面的竞态：</p>
+<ol>
+<li>HTML 已经解析出导航和侧边栏；</li>
+<li>核心 CSS 还没真正参与渲染；</li>
+<li><code>main.js</code> 在 <code>DOMContentLoaded</code> 中读取菜单宽度；</li>
+<li>无样式状态下菜单宽度被算成数倍于真实值；</li>
+<li>主题错误地加入 <code>hide-menu</code>；</li>
+<li>CSS 随后生效，但错误的桌面汉堡菜单已经留下。</li>
+</ol>
+<p>修复方式不是在脚本里继续猜宽度，而是先恢复正确的资源语义：关键 CSS 必须在 <code>&lt;head&gt;</code> 中正常阻塞渲染。</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">link(</span><br><span class="line">  rel=&#x27;stylesheet&#x27;</span><br><span class="line">  href=url_for(theme.site_core_css || theme.asset.main_css)</span><br><span class="line">  data-btf-core</span><br><span class="line">  data-btf-retry=&#x27;true&#x27;</span><br><span class="line">  fetchpriority=&#x27;high&#x27;</span><br><span class="line">)</span><br></pre></td></tr></table></figure>
+
+<p>只有关键 CSS 具备 <code>link.sheet</code> 后，首帧保护才开始判断布局；字体、首屏图片、有限动画和合成帧再依次稳定。这里等待的是“可以正确绘制”，而不是故意拖延首屏。</p>
+<p>核心文件是 <a href="https://github.com/YuZhangWang/YuZhangWang.github.io">head.pug</a> 对应的本地主题模板、<code>scripts/build-site-core.js</code> 和 <code>source/css/critical-mobile-nav.css</code>。</p>
+<h2 id="根因二：CDN-覆盖配置缩进错误"><a href="#根因二：CDN-覆盖配置缩进错误" class="headerlink" title="根因二：CDN 覆盖配置缩进错误"></a>根因二：CDN 覆盖配置缩进错误</h2><p>比 CSS 时序更隐蔽的一点是配置结构。<code>_config.butterfly.yml</code> 中有一段资源覆盖曾经被错误地放在 <code>fontawesome:</code> 键下，而 Butterfly 真正读取的位置是 <code>CDN.option</code>。</p>
+<p>错误结构使下面的“本地 Mermaid”“本地彩带”“本地 PJAX”注释看起来很完整，但生成结果仍继续请求 jsDelivr。正确结构应当是：</p>
+<figure class="highlight yaml"><table><tr><td class="code"><pre><span class="line"><span class="attr">CDN:</span></span><br><span class="line">  <span class="attr">internal_provider:</span> <span class="string">local</span></span><br><span class="line">  <span class="attr">third_party_provider:</span> <span class="string">custom</span></span><br><span class="line">  <span class="attr">custom_format:</span> <span class="string">https://gcore.jsdelivr.net/npm/&lt;name&gt;@&lt;version&gt;/&lt;min_file&gt;</span></span><br><span class="line">  <span class="attr">option:</span></span><br><span class="line">    <span class="attr">main_css:</span> <span class="string">/css/site-core.css?v=20261204-navigation-18</span></span><br><span class="line">    <span class="attr">main:</span> <span class="string">/js/main.js?v=20261204-navigation-17</span></span><br><span class="line">    <span class="attr">utils:</span> <span class="string">/js/utils.js?v=20261204-navigation-17</span></span><br><span class="line">    <span class="attr">pjax:</span> <span class="string">/js/pjax.min.js?v=0.2.8</span></span><br><span class="line">    <span class="attr">instantpage:</span> <span class="string">/js/instantpage.js?v=5.2.0</span></span><br><span class="line">    <span class="attr">mermaid:</span> <span class="string">/js/mermaid.min.js?v=12.4.0</span></span><br><span class="line">    <span class="attr">canvas_ribbon:</span> <span class="string">/js/canvas-ribbon.min.js?v=20261204-1</span></span><br></pre></td></tr></table></figure>
+
+<p>修复后，生成 HTML 必须同时出现站内路径和版本号。只修改 YAML 文本、不检查生成 HTML，仍然无法证明覆盖生效。</p>
+<h2 id="根因三：资源越多，失败组合越多"><a href="#根因三：资源越多，失败组合越多" class="headerlink" title="根因三：资源越多，失败组合越多"></a>根因三：资源越多，失败组合越多</h2><p>本站还做过两项保守优化：</p>
+<ol>
+<li>把主题内部 CSS 合并为 <code>site-core.css</code>，避免多个小样式表形成长依赖链；</li>
+<li>将 PJAX、instant.page、Mermaid、彩带和主脚本改为站内托管并显式带版本号。</li>
+</ol>
+<p>CSS 合并后使用 CleanCSS 只做安全压缩，原始体积从 358,595 字节降到 309,105 字节。JavaScript 使用 Terser 只移除空白和注释，不改变变量名，也不做激进压缩。</p>
+<p>Swiper 是例外。它的样式使用了 CSS 原生嵌套，旧式压缩器会误判结构，实测甚至能把根元素隐藏成白屏。因此最终方案是：</p>
+<ul>
+<li>不把 Swiper 放入关键首帧 CSS；</li>
+<li><code>history-calendar.js</code> 只在历史日历进入视口、确实需要轮播时再加载 Swiper 样式和脚本；</li>
+<li>保留原文件，不为了少几 KB 引入不可验证的样式重写。</li>
+</ul>
+<p>这项失败本身说明：性能优化必须以可回归的页面结果为边界。“体积更小”不能作为牺牲正确性的理由。</p>
+<h2 id="根因四：站内导航在重新加载整页"><a href="#根因四：站内导航在重新加载整页" class="headerlink" title="根因四：站内导航在重新加载整页"></a>根因四：站内导航在重新加载整页</h2><p>内容正确之后，第二个问题是页面之间切换缺少连贯感。Butterfly 作者站点的顺滑感主要来自两件事：站内链接预取，以及 PJAX 只替换页面主体，不重新加载整个浏览器文档。</p>
+<p>本站没有复制作者站点的视觉设置，只采用同一类机制：</p>
+<figure class="highlight yaml"><table><tr><td class="code"><pre><span class="line"><span class="attr">pjax:</span></span><br><span class="line">  <span class="attr">enable:</span> <span class="literal">true</span></span><br><span class="line"></span><br><span class="line"><span class="attr">instantpage:</span> <span class="literal">true</span></span><br></pre></td></tr></table></figure>
+
+<p><code>pjax.pug</code> 在切换期间增加四类状态：</p>
+<figure class="highlight js"><table><tr><td class="code"><pre><span class="line"><span class="string">&#x27;btf-pjax-ready&#x27;</span></span><br><span class="line"><span class="string">&#x27;btf-pjax-leaving&#x27;</span></span><br><span class="line"><span class="string">&#x27;btf-pjax-entering&#x27;</span></span><br><span class="line"><span class="string">&#x27;btf-pjax-entered&#x27;</span></span><br></pre></td></tr></table></figure>
+
+<p>进出的透明度与 6 像素位移放在 <code>source/css/custom.css</code> 中，只作用于 <code>#body-wrap</code>。桌面导航、侧栏、背景和文章排版没有改变。对于 <code>prefers-reduced-motion: reduce</code>，不播放位移和淡出。</p>
+<p>PC 端实测点击“归档”后，<code>btf-pjax-leaving → btf-pjax-entering → btf-pjax-entered</code> 正常执行；页面标题和 URL 更新，导航仍为 <code>show</code>，菜单宽度保持 896px，浏览器文档没有被整页重载。前进、后退和空调页 iframe 也保持可用。</p>
+<h2 id="根因五：Cloudflare-缓存了旧-HTML"><a href="#根因五：Cloudflare-缓存了旧-HTML" class="headerlink" title="根因五：Cloudflare 缓存了旧 HTML"></a>根因五：Cloudflare 缓存了旧 HTML</h2><p>源码正确并不等于访问结果正确。Cloudflare 的边缘节点可能在一个时间段内继续返回旧 HTML，因此部署后必须：</p>
+<ol>
+<li>等 GitHub Pages 构建到 <code>built</code>；</li>
+<li>核对远端 master SHA；</li>
+<li>清除 Cloudflare 缓存；</li>
+<li>用带随机查询参数的 URL 验证新 HTML；</li>
+<li>再次检查静态资源是否命中边缘缓存。</li>
+</ol>
+<p>当前 Cloudflare 配置保持了对视觉没有影响的加速项：Brotli、Early Hints、HTTP&#x2F;3、TLS 1.3、0-RTT 开启，Rocket Loader 关闭，邮件地址混淆关闭。静态资源增加了 Cache Rule，对 <code>/css/</code>、<code>/js/</code>、<code>/webfonts/</code>、<code>/images/</code>、<code>/live2dw/</code> 使用边缘长缓存，并支持过期后后台更新。HTML 仍遵循 GitHub Pages 的短缓存，避免旧页面长期驻留。</p>
+<h2 id="页面级修改不等于全站治乱"><a href="#页面级修改不等于全站治乱" class="headerlink" title="页面级修改不等于全站治乱"></a>页面级修改不等于全站治乱</h2><p>空调页的改动始终限定在空调页：静态应用、iframe 尺寸、遥控器、机型、背景和缓存清理脚本都放在独立目录，不进入全站首帧 CSS。更多功能中的柜机切换曾出现一个真实的布局错误：柜机宽度从 600px 变成 220px 后没有水平居中，结果贴到左侧。组件库的修复是为 <code>.acw-unit</code> 增加：</p>
+<figure class="highlight css"><table><tr><td class="code"><pre><span class="line"><span class="attribute">margin</span>: <span class="number">0</span> auto;</span><br></pre></td></tr></table></figure>
+
+<p>这个改动同时同步到 Vue、React 和 Web Component 的共享样式，并用浏览器测量确认柜机中心点与舞台中心点完全一致。</p>
+<p>页面背景也遵循同样边界：</p>
+<ul>
+<li>分类、标签、影视、番剧、相册、友链、项目、简历、关于使用轻量透明背景；</li>
+<li>归档补齐同类背景；</li>
+<li>文章正文保持干净背景和稳定双栏；</li>
+<li>只修改 <code>source/css/custom.css</code> 中对应页面类型的选择器，不把空调页面的样式扩散到全站。</li>
+</ul>
+<p>图标对齐、CV 中英文切换、页脚备案行、友链圆形头像等修改也使用局部选择器。共同原则是：<strong>问题发生在哪个组件，就修复哪个组件，不用全局 <code>!important</code> 把未知影响压下去。</strong></p>
+<h2 id="验证结果"><a href="#验证结果" class="headerlink" title="验证结果"></a>验证结果</h2><p>线上部署完成后做了下列检查：</p>
+<table>
+<thead>
+<tr>
+<th>检查项</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GitHub Pages 构建</td>
+<td><code>5e6d74eba</code>，状态 <code>built</code></td>
+</tr>
+<tr>
+<td>远端 GitHub master</td>
+<td>与本地 SHA 一致</td>
+</tr>
+<tr>
+<td>Cloudflare</td>
+<td>清除缓存成功；HTML 返回 <code>navigation-18</code></td>
+</tr>
+<tr>
+<td>本地关键资源</td>
+<td><code>/js/pjax.min.js</code>、<code>/js/instantpage.js</code>、<code>/js/main.js</code> 均为站内路径</td>
+</tr>
+<tr>
+<td>旧资源残留</td>
+<td>未发现 <code>first-paint-7</code> 或 Cloudflare 邮件混淆脚本</td>
+</tr>
+<tr>
+<td>桌面文章压力测试</td>
+<td>5&#x2F;5 通过；导航 <code>show</code>、汉堡按钮隐藏、核心样式表 ready、错误样本 0</td>
+</tr>
+<tr>
+<td>多页面验证</td>
+<td>首页、归档、分类、文章、空调页全部通过</td>
+</tr>
+<tr>
+<td>移动端验证</td>
+<td>390×844 下正确切换为汉堡菜单，核心样式表 ready</td>
+</tr>
+<tr>
+<td>PJAX 线上验证</td>
+<td>页面同文档切换，过渡事件完整，导航未回退成手机样式</td>
+</tr>
+<tr>
+<td>Lighthouse 桌面</td>
+<td>88 分，FCP&#x2F;LCP 1.33 s，TBT 63 ms，CLS 0.007</td>
+</tr>
+<tr>
+<td>Lighthouse 移动</td>
+<td>70 分，FCP&#x2F;LCP 2.27 s，CLS 0.0024</td>
+</tr>
+</tbody></table>
+<p>Lighthouse 会受到远程网络、第三方评论和广告脚本影响，分数不是绝对排名。更关键的是：模拟 3G 和缓存禁用的首帧压力测试中，再没有出现错误导航和未样式化页面；首屏释放后也没有重新计算成 <code>hide-menu</code>。</p>
+<h2 id="这件事真正的难点"><a href="#这件事真正的难点" class="headerlink" title="这件事真正的难点"></a>这件事真正的难点</h2><p>这不是一道“把 CSS 放回 head”就看完了的题。它包含五个层次：</p>
+<ol>
+<li>浏览器渲染时序；</li>
+<li>Hexo 生成顺序；</li>
+<li>Butterfly 模板与 JS 测量；</li>
+<li>自定义配置和本地资源覆盖；</li>
+<li>Cloudflare 边缘缓存。</li>
+</ol>
+<p>任何一层单独看起来都像正确答案。只改 CSS，旧 Cloudflare HTML 仍可能覆盖；只清缓存，错误的 CDN 路径仍会重新制造问题；只开 PJAX，首帧保护若没做好，会把错误布局复制到站内跳转里。</p>
+<p>这次改造的可迁移经验是：</p>
+<ul>
+<li>先复现，再修复；</li>
+<li>用生成 HTML 验证配置，而不是只看 YAML；</li>
+<li>用 DOM、网络和截图验证浏览器行为，而不是只看构建成功；</li>
+<li>性能优化必须保留回滚条件和视觉回归；</li>
+<li>上游 PR 只能提交能脱离个人配置独立复现的问题。</li>
+</ul>
+<p>网站最终要追求的“丝滑”不是某一个动画，而是从 HTML 请求到首次绘制、再到站内切换的整条链路都没有错误状态。</p>
+<h2 id="Reference"><a href="#Reference" class="headerlink" title="Reference"></a>Reference</h2><ul>
+<li><a href="https://stackoverflow.com/questions/3221561/eliminate-flash-of-unstyled-content">Stack Overflow: Eliminate flash of unstyled content</a></li>
+<li><a href="https://stackoverflow.com/questions/21147149/flash-of-unstyled-content-fouc-in-firefox-only-is-ff-slow-renderer">Stack Overflow: Flash of unstyled content in Firefox only</a></li>
+<li><a href="https://bugzilla.mozilla.org/show_bug.cgi?id=1404468">Firefox Bug 1404468</a></li>
+<li><a href="https://github.com/jerryc127/hexo-theme-butterfly/issues/65">Butterfly issue #65</a></li>
+<li><a href="https://github.com/jerryc127/hexo-theme-butterfly/issues/910">Butterfly issue #910</a></li>
+<li><a href="https://github.com/jerryc127/hexo-theme-butterfly/issues/1731">Butterfly issue #1731</a></li>
+<li><a href="https://github.com/ppoffice/hexo-theme-icarus/issues/1403">Icarus issue #1403</a></li>
+<li><a href="https://github.com/next-theme/hexo-theme-next/pull/965">NexT pull request #965</a></li>
+<li><a href="https://developers.cloudflare.com/cache/how-to/cache-rules/">Cloudflare Cache Rules documentation</a></li>
+</ul>
+]]></content>
+      <categories>
+        <category>技能学习记录</category>
+      </categories>
+      <tags>
+        <tag>网站</tag>
+        <tag>Butterfly</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>关于</title>
     <url>/about/index.html</url>
     <content><![CDATA[<!-- 欢迎界面并展示访问次数 -->

@@ -6,7 +6,7 @@
     <description>PLUSULTRA!</description>
     <language>zh-CN</language>
     <copyright>All rights reserved 2026, YuZhangWang</copyright>
-    <lastBuildDate>Thu, 03 Dec 2026 16:02:10 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 04 Dec 2026 05:49:49 GMT</lastBuildDate>
     <generator>Hexo</generator>
     <image>
       <url>https://yuzhang.wang/icon.png</url>
@@ -14,6 +14,19 @@
       <link>https://yuzhang.wang/</link>
     </image>
     <atom:link href="https://yuzhang.wang/rss2.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>首帧稳定与导航流畅性：一次可验证的 Butterfly 站点治理</title>
+      <link>https://yuzhang.wang/342-first-paint-navigation-reliability/</link>
+      <description>
+        <![CDATA[<blockquote>
+<p>页面加载问题最难的部分不是“让它变快”，而是证明它在不同浏览器、不同缓存状态和不同网络速度下都不会先显示一个错误的界面。本文记录本站从无样式首帧、错误导航、资源加载失败，到 PJAX 导航过渡和 Cloudflare]]>
+      </description>
+      <author>YuZhangWang</author>
+      <category domain="https://yuzhang.wang/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</category>
+      <category domain="https://yuzhang.wang/tags/%E7%BD%91%E7%AB%99/">网站</category>
+      <category domain="https://yuzhang.wang/tags/Butterfly/">Butterfly</category>
+      <pubDate>Fri, 04 Dec 2026 05:49:49 GMT</pubDate>
+    </item>
     <item>
       <title>中国近现代史：主权、革命与现代国家形成</title>
       <link>https://yuzhang.wang/333-modern-chinese-history-course/</link>
@@ -297,20 +310,6 @@
       <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
       <category domain="https://yuzhang.wang/tags/%E9%93%BE%E8%A1%A8/">链表</category>
       <category domain="https://yuzhang.wang/tags/C/">C++</category>
-      <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>Binary Tree Final Algorithm Problem：树结构</title>
-      <link>https://yuzhang.wang/178-cpp-binary-tree-final-algorithm-problem/</link>
-      <description>
-        <![CDATA[<blockquote>
-<p>源码目录：<code>C&amp;C++\65BinaryTreeFinalAlgorithmProblem</code>。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。</p>
-</blockquote>]]>
-      </description>
-      <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
-      <category domain="https://yuzhang.wang/tags/C/">C++</category>
-      <category domain="https://yuzhang.wang/tags/%E6%A0%91%E7%BB%93%E6%9E%84/">树结构</category>
       <pubDate>Wed, 02 Dec 2026 20:30:00 GMT</pubDate>
     </item>
   </channel>

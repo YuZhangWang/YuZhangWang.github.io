@@ -1,0 +1,1273 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><script data-cfasync="false">(() => {
+  try {
+    const stored = JSON.parse(localStorage.getItem('theme') || 'null')
+    const savedTheme = stored && stored.value
+    const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+    document.documentElement.dataset.theme =
+      savedTheme === 'dark' || savedTheme === 'light'
+        ? savedTheme
+        : systemDark ? 'dark' : 'light'
+  } catch {}
+})()
+</script><script data-cfasync="false">(() => {
+  window.addEventListener('error', event => {
+    const target = event.target
+    if (!target || !target.dataset) return
+
+    if (target.tagName === 'IMG' && target.dataset.btfFallback) {
+      if (target.dataset.btfFallbackApplied) return
+      target.dataset.btfFallbackApplied = 'true'
+      target.src = target.dataset.btfFallback
+      return
+    }
+
+    if (target.tagName === 'LINK' && target.dataset.btfRetry === 'true') {
+      if (target.dataset.btfRetryApplied) return
+      target.dataset.btfRetryApplied = 'true'
+      const retryUrl = new URL(target.href, location.href)
+      retryUrl.searchParams.set('retry', Date.now())
+      target.href = retryUrl.href
+    }
+  }, true)
+})()
+</script><style>html { background-color: #fff; }
+html[data-theme="dark"] { background-color: #121212; }
+#btf-first-paint-guard {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background: #fff;
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 90ms linear;
+}
+html[data-theme="dark"] #btf-first-paint-guard {
+  background: #121212;
+}
+</style><script data-cfasync="false">(() => {
+  const coreReady = new Promise(resolve => {
+    const check = () => {
+      const coreLink = document.querySelector('link[data-btf-core]')
+      if (coreLink && coreLink.sheet) {
+        resolve()
+        return
+      }
+      setTimeout(check, 16)
+    }
+    check()
+  })
+  const domReady = new Promise(resolve => {
+    const check = () => {
+      if (document.readyState === 'loading') {
+        setTimeout(check, 16)
+      } else {
+        resolve()
+      }
+    }
+    check()
+  })
+
+  const nextFrame = () => new Promise(resolve => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(resolve)
+    })
+  })
+
+  const waitForImages = async () => {
+    const images = Array.from(document.images).filter(image => {
+      const rect = image.getBoundingClientRect()
+      return rect.width > 0 &&
+        rect.height > 0 &&
+        rect.bottom > 0 &&
+        rect.right > 0 &&
+        rect.top < innerHeight &&
+        rect.left < innerWidth
+    })
+
+    await Promise.allSettled(images.map(image => {
+      if (image.complete) return Promise.resolve()
+      return typeof image.decode === 'function'
+        ? image.decode()
+        : new Promise(resolve => {
+          image.addEventListener('load', resolve, { once: true })
+          image.addEventListener('error', resolve, { once: true })
+        })
+    }))
+  }
+
+  const waitForAnimations = async () => {
+    if (!document.getAnimations) return
+
+    const pendingAnimations = () => document.getAnimations().filter(animation => {
+      const timing = animation.effect && animation.effect.getComputedTiming()
+      return timing &&
+        Number.isFinite(timing.endTime) &&
+        animation.playState !== 'idle' &&
+        animation.playState !== 'finished'
+    })
+
+    const delay = milliseconds => new Promise(resolve => {
+      setTimeout(resolve, milliseconds)
+    })
+
+    let quietFrames = 0
+    const deadline = performance.now() + 3000
+
+    while (performance.now() < deadline) {
+      const animations = pendingAnimations()
+      if (animations.length) {
+        quietFrames = 0
+        await Promise.allSettled(animations.map(animation => {
+          return Promise.race([animation.finished, delay(250)])
+        }))
+        continue
+      }
+
+      quietFrames += 1
+      if (quietFrames >= 3) return
+      await nextFrame()
+    }
+  }
+
+  Promise.allSettled([domReady, coreReady])
+    .then(() => new Promise(resolve => setTimeout(resolve, 0)))
+    .then(() => document.fonts ? document.fonts.ready : Promise.resolve())
+    .then(() => nextFrame())
+    .then(() => waitForImages())
+    .then(() => waitForAnimations())
+    .then(() => document.fonts ? document.fonts.ready : Promise.resolve())
+    .then(() => waitForAnimations())
+    .then(() => nextFrame())
+    .then(() => {
+      const guard = document.getElementById('btf-first-paint-guard')
+      const finishReveal = () => {
+        if (guard) guard.style.display = 'none'
+        if (document.body) document.body.style.removeProperty('pointer-events')
+        nextFrame().then(() => {
+          document.documentElement.dataset.btfReady = 'true'
+        })
+      }
+
+      if (!guard) {
+        finishReveal()
+        return
+      }
+
+      let revealed = false
+      const revealOnce = () => {
+        if (revealed) return
+        revealed = true
+        finishReveal()
+      }
+      guard.addEventListener('transitionend', revealOnce, { once: true })
+      setTimeout(revealOnce, 160)
+      guard.style.opacity = '0'
+    })
+
+  const hideBeforeNavigation = () => {
+    if (!document.body) return
+    document.body.style.setProperty('pointer-events', 'none', 'important')
+    const guard = document.getElementById('btf-first-paint-guard')
+    if (guard) {
+      guard.style.opacity = '1'
+      guard.style.display = 'block'
+    }
+  }
+
+  window.addEventListener('pagehide', hideBeforeNavigation)
+  window.addEventListener('beforeunload', hideBeforeNavigation)
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return
+    document.body?.style.removeProperty('pointer-events')
+    const guard = document.getElementById('btf-first-paint-guard')
+    if (guard) {
+      guard.style.opacity = '1'
+      guard.style.display = 'none'
+    }
+  })
+})()
+</script><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>首帧稳定与导航流畅性：一次可验证的 Butterfly 站点治理 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="页面加载问题最难的部分不是“让它变快”，而是证明它在不同浏览器、不同缓存状态和不同网络速度下都不会先显示一个错误的界面。本文记录本站从无样式首帧、错误导航、资源加载失败，到 PJAX 导航过渡和 Cloudflare 缓存治理的完整改造链。  问题到底是什么最典型的现象是：页面先出现浏览器默认的蓝色链接、没有约束的巨大头像、跑到右侧的侧栏、只显示半截的卡片，过一瞬间才恢复成正常主题。它有时出现在">
+<meta property="og:type" content="article">
+<meta property="og:title" content="首帧稳定与导航流畅性：一次可验证的 Butterfly 站点治理">
+<meta property="og:url" content="https://yuzhang.wang/342-first-paint-navigation-reliability/index.html">
+<meta property="og:site_name" content="YuZhangWang的领域">
+<meta property="og:description" content="页面加载问题最难的部分不是“让它变快”，而是证明它在不同浏览器、不同缓存状态和不同网络速度下都不会先显示一个错误的界面。本文记录本站从无样式首帧、错误导航、资源加载失败，到 PJAX 导航过渡和 Cloudflare 缓存治理的完整改造链。  问题到底是什么最典型的现象是：页面先出现浏览器默认的蓝色链接、没有约束的巨大头像、跑到右侧的侧栏、只显示半截的卡片，过一瞬间才恢复成正常主题。它有时出现在">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/first-paint-navigation-cover.svg">
+<meta property="article:published_time" content="2026-12-04T05:49:49.000Z">
+<meta property="article:modified_time" content="2026-12-04T05:49:49.000Z">
+<meta property="article:author" content="YuZhangWang">
+<meta property="article:tag" content="Butterfly">
+<meta property="article:tag" content="网站">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/first-paint-navigation-cover.svg"><script data-cfasync="false" type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "首帧稳定与导航流畅性：一次可验证的 Butterfly 站点治理",
+  "url": "https://yuzhang.wang/342-first-paint-navigation-reliability/",
+  "image": "https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/first-paint-navigation-cover.svg",
+  "datePublished": "2026-12-04T05:49:49.000Z",
+  "dateModified": "2026-12-04T05:49:49.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "YuZhangWang",
+      "url": "https://yuzhang.wang"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/342-first-paint-navigation-reliability/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="preload" href="/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/webfonts/fa-brands-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/webfonts/fa-regular-400.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/site-core.css?v=20261204-navigation-18" data-btf-core data-btf-retry="true" fetchpriority="high"><script data-cfasync="false">
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!true && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const mediaQueryDark = window.matchMedia('(prefers-color-scheme: dark)')
+          const mediaQueryLight = window.matchMedia('(prefers-color-scheme: light)')
+
+          if (theme === undefined) {
+            if (mediaQueryLight.matches) activateLightMode()
+            else if (mediaQueryDark.matches) activateDarkMode()
+            else {
+              const hour = new Date().getHours()
+              const start = 6
+              const end = 18
+              const isNight =
+                start < end
+                    ? hour < start || hour >= end
+                    : hour >= start || hour < end
+              isNight ? activateDarkMode() : activateLightMode()
+            }
+            mediaQueryDark.addEventListener('change', e => {
+              if (saveToLocal.get('theme') === undefined) {
+                e.matches ? activateDarkMode() : activateLightMode()
+              }
+            })
+          } else {
+            theme === 'light' ? activateLightMode() : activateDarkMode()
+          }
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script data-cfasync="false">const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":400,"highlightFullpage":true,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: {"limitCount":500,"languages":{"author":"作者: YuZhangWang","link":"链接: ","source":"来源: YuZhangWang的领域","info":"著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。"}},
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://gcore.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: true,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: true
+}</script><script data-cfasync="false" id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '首帧稳定与导航流畅性：一次可验证的 Butterfly 站点治理',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="preload" as="image" href="/images/site-avatar.png" fetchpriority="high"><!-- hexo injector head_end start --><link rel="stylesheet" href="/css/history-calendar.css?v=20261204-1"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/rss2.xml" title="YuZhangWang的领域" type="application/rss+xml">
+</head><body style="pointer-events:none"><div id="btf-first-paint-guard" aria-hidden="true"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/images/site-avatar.png" data-btf-fallback="/img/friend_404.gif" alt="avatar" loading='lazy'/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">342</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">384</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="/images/site-avatar.png" alt="Logo" loading="eager" fetchpriority="high"><span class="site-name">YuZhangWang的领域</span></a><a class="nav-page-title" href="/"><span class="site-name">首帧稳定与导航流畅性：一次可验证的 Butterfly 站点治理</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">首帧稳定与导航流畅性：一次可验证的 Butterfly 站点治理</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="fa-fw post-meta-icon fas fa-history"></i><span class="post-meta-label">更新于</span><time datetime="2026-12-04T05:49:49.000Z" title="更新于 2026-12-04 13:49:49">2026-12-04</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">0.4w</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>15 分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:365,&quot;messagePrev&quot;:&quot;距离上次更新已经过去&quot;,&quot;messageNext&quot;:&quot;天,文章内容可能与实际操作有一定出入&quot;,&quot;postUpdate&quot;:&quot;2026-12-04 13:49:49&quot;}" hidden></div><blockquote>
+<p>页面加载问题最难的部分不是“让它变快”，而是证明它在不同浏览器、不同缓存状态和不同网络速度下都不会先显示一个错误的界面。本文记录本站从无样式首帧、错误导航、资源加载失败，到 PJAX 导航过渡和 Cloudflare 缓存治理的完整改造链。</p>
+</blockquote>
+<h2 id="问题到底是什么"><a href="#问题到底是什么" class="headerlink" title="问题到底是什么"></a>问题到底是什么</h2><p>最典型的现象是：页面先出现浏览器默认的蓝色链接、没有约束的巨大头像、跑到右侧的侧栏、只显示半截的卡片，过一瞬间才恢复成正常主题。它有时出现在 Firefox，有时出现在 Edge；有时刷新就消失，有时清空缓存后才出现。</p>
+<p>这不是“空调页面爆炸”，也不是某一个单独页面坏了。空调页、文章页、归档页和首页都可能触发，说明问题位于所有页面共享的 HTML、CSS、JavaScript 和缓存链上。</p>
+<p>这类故障的正式名称是 <strong>Flash of Unstyled Content（FOUC，无样式内容闪烁）</strong>。它只说明浏览器在样式尚未可靠生效时已经完成了一次绘制，并不自动说明责任属于浏览器、Hexo 或 Butterfly。要定位责任，必须把加载链拆开：</p>
+<div class="mermaid-wrap"><pre class="mermaid-src" hidden>
+flowchart LR
+  A[HTML 开始解析] --&gt; B[关键 CSS 是否阻塞渲染]
+  B --&gt; C[DOMContentLoaded]
+  C --&gt; D[主题 JS 测量导航宽度]
+  D --&gt; E[字体与图片就绪]
+  E --&gt; F[稳定首帧]
+  F --&gt; G[PJAX 页面切换]
+</pre></div>
+
+<p>只要 B 到 D 的顺序不可靠，主题 JS 就可能在错误的布局宽度上计算菜单；只要 F 之前没有保护，用户就会看见错误的中间状态；只要 Cloudflare 缓存了旧 HTML，源码修好也可能仍旧返回旧结构。</p>
+<h2 id="先划清-Hexo、Butterfly-与站点配置的边界"><a href="#先划清-Hexo、Butterfly-与站点配置的边界" class="headerlink" title="先划清 Hexo、Butterfly 与站点配置的边界"></a>先划清 Hexo、Butterfly 与站点配置的边界</h2><p>全网检索中，相同现象并非孤例：</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://stackoverflow.com/questions/3221561/eliminate-flash-of-unstyled-content">Stack Overflow：Eliminate flash of unstyled content</a> 讨论的关键是把样式放到 JavaScript 布局测量之前，而不是用长时间的空白遮住问题。</li>
+<li><a target="_blank" rel="noopener" href="https://stackoverflow.com/questions/21147149/flash-of-unstyled-content-fouc-in-firefox-only-is-ff-slow-renderer">Stack Overflow：Flash of unstyled content in Firefox only?</a> 记录了“其他浏览器正常、Firefox 先闪一下”的具体案例，答案指向字体、样式表与强制布局的时序。</li>
+<li><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly/issues/65">Butterfly #65</a> 包含界面渲染异常的截图；<a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly/issues/910">Butterfly #910</a> 展示了整站布局和样式失效的截图，最终通过升级 Hexo 与重装依赖解决。</li>
+<li><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly/issues/1731">Butterfly #1731</a> 记录了 PJAX 后导航异常，触发条件包括第三方脚本被浏览器拦截。</li>
+<li><a target="_blank" rel="noopener" href="https://github.com/ppoffice/hexo-theme-icarus/issues/1403">Icarus #1403</a> 和 <a target="_blank" rel="noopener" href="https://github.com/next-theme/hexo-theme-next/pull/965">NexT #965</a> 都把渲染阻塞 CSS 与非关键 CSS 的分层视为主题性能问题。</li>
+</ul>
+<p>结论是：FOUC 本身是浏览器渲染链问题，Hexo 负责生成页面，Butterfly 提供默认布局与脚本，站点自定义配置则能放大或消除风险。默认主题没有使用“先隐藏整页几分钟”的逻辑；本站过去的问题主要来自自定义 CSS 加载方式、资源覆盖配置、主题 JS 测量时机和旧缓存叠加。</p>
+<p>因此，不能为了显得“上游有问题”提交一个无法复现的 Butterfly PR。上游需要的是可单独复现、与默认配置无关的证据；本站自己引入的错误必须先在本站修复。</p>
+<h2 id="从-Codex-历史意见中整理出的改造范围"><a href="#从-Codex-历史意见中整理出的改造范围" class="headerlink" title="从 Codex 历史意见中整理出的改造范围"></a>从 Codex 历史意见中整理出的改造范围</h2><p>根据可检索的 Codex 记录，网站要求可以归并为以下工程主题：</p>
+<table>
+<thead>
+<tr>
+<th>主题</th>
+<th>典型要求或故障</th>
+<th>主要落点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>主题与配置</td>
+<td>更新 Butterfly、对比配置、清理旧配置、避免升级后格式失效</td>
+<td><code>themes/butterfly/_config.yml</code>、<code>_config.butterfly.yml</code></td>
+</tr>
+<tr>
+<td>首帧稳定性</td>
+<td>蓝链、巨大头像、错误侧栏、半截卡片、导航变成手机样式</td>
+<td><code>head.pug</code>、<code>layout.pug</code>、<code>critical-mobile-nav.css</code>、<code>custom.css</code></td>
+</tr>
+<tr>
+<td>空调页</td>
+<td>自托管空调、保留完整交互、桌面背景、友链样式、柜机居中、缓存提示</td>
+<td><code>source/air-conditioner/</code>、<code>source/css/air-conditioner.css</code></td>
+</tr>
+<tr>
+<td>页面背景</td>
+<td>分类、标签、影视、番剧、相册、友链、项目、简历、关于使用透明背景；归档补齐；文章页保持干净</td>
+<td><code>source/css/custom.css</code></td>
+</tr>
+<tr>
+<td>导航与侧栏</td>
+<td>桌面导航不能被 JS 误判成汉堡菜单；目录滚动和返回顶部要稳定</td>
+<td><code>themes/butterfly/source/js/main.js</code>、<code>rightside.pug</code></td>
+</tr>
+<tr>
+<td>图标与对齐</td>
+<td>页脚备案图标、社交图标、简历中英文切换、友链圆形头像</td>
+<td><code>footer.pug</code>、<code>page.pug</code>、<code>card_author.pug</code>、<code>custom.css</code></td>
+</tr>
+<tr>
+<td>公式与图表</td>
+<td>MathJax 不重复、不截断、不横向溢出；Mermaid 不退回源码</td>
+<td>主题 MathJax&#x2F;Mermaid 模板、本地运行时</td>
+</tr>
+<tr>
+<td>动态资源</td>
+<td>彩带、看板娘、历史上的今天、评论不能阻塞首屏</td>
+<td><code>canvas-ribbon.min.js</code>、<code>history-calendar.js</code>、PJAX 回调</td>
+</tr>
+<tr>
+<td>性能与缓存</td>
+<td>参数配置、资源自托管、CSS&#x2F;JS 压缩、Cloudflare 缓存命中</td>
+<td><code>build-site-core.js</code>、<code>minify-site-assets.js</code>、Cloudflare Cache Rules</td>
+</tr>
+<tr>
+<td>部署</td>
+<td>生成、提交、推送、验证远端 SHA、清理临时产物</td>
+<td><code>hexo-deploy</code> 脚本与站点仓库</td>
+</tr>
+</tbody></table>
+<p>历史记录里还有大量页面细节，例如首页字数单位从 <code>k</code> 改为 <code>w</code>、项目页跟随明暗主题、友链头像改圆形、归档页补透明背景、文章日期复核、结构化数据启用、评论和分享脚本兼容 PJAX。这些改动有一个共同标准：<strong>最终视觉必须保持原样，只修复不稳定、不一致和明显的工程错误。</strong></p>
+<h2 id="根因一：关键-CSS-没有阻塞首帧"><a href="#根因一：关键-CSS-没有阻塞首帧" class="headerlink" title="根因一：关键 CSS 没有阻塞首帧"></a>根因一：关键 CSS 没有阻塞首帧</h2><p>旧版为了“异步加载 CSS”，曾经使用过 <code>media=&quot;print&quot;</code> 加 <code>onload</code> 改回 <code>all</code> 的写法。这个技巧适合非关键样式，不适合决定整站布局的核心 CSS。</p>
+<p>在本站环境中，它会造成下面的竞态：</p>
+<ol>
+<li>HTML 已经解析出导航和侧边栏；</li>
+<li>核心 CSS 还没真正参与渲染；</li>
+<li><code>main.js</code> 在 <code>DOMContentLoaded</code> 中读取菜单宽度；</li>
+<li>无样式状态下菜单宽度被算成数倍于真实值；</li>
+<li>主题错误地加入 <code>hide-menu</code>；</li>
+<li>CSS 随后生效，但错误的桌面汉堡菜单已经留下。</li>
+</ol>
+<p>修复方式不是在脚本里继续猜宽度，而是先恢复正确的资源语义：关键 CSS 必须在 <code>&lt;head&gt;</code> 中正常阻塞渲染。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">link(</span><br><span class="line">  rel=&#x27;stylesheet&#x27;</span><br><span class="line">  href=url_for(theme.site_core_css || theme.asset.main_css)</span><br><span class="line">  data-btf-core</span><br><span class="line">  data-btf-retry=&#x27;true&#x27;</span><br><span class="line">  fetchpriority=&#x27;high&#x27;</span><br><span class="line">)</span><br></pre></td></tr></table></figure>
+
+<p>只有关键 CSS 具备 <code>link.sheet</code> 后，首帧保护才开始判断布局；字体、首屏图片、有限动画和合成帧再依次稳定。这里等待的是“可以正确绘制”，而不是故意拖延首屏。</p>
+<p>核心文件是 <a target="_blank" rel="noopener" href="https://github.com/YuZhangWang/YuZhangWang.github.io">head.pug</a> 对应的本地主题模板、<code>scripts/build-site-core.js</code> 和 <code>source/css/critical-mobile-nav.css</code>。</p>
+<h2 id="根因二：CDN-覆盖配置缩进错误"><a href="#根因二：CDN-覆盖配置缩进错误" class="headerlink" title="根因二：CDN 覆盖配置缩进错误"></a>根因二：CDN 覆盖配置缩进错误</h2><p>比 CSS 时序更隐蔽的一点是配置结构。<code>_config.butterfly.yml</code> 中有一段资源覆盖曾经被错误地放在 <code>fontawesome:</code> 键下，而 Butterfly 真正读取的位置是 <code>CDN.option</code>。</p>
+<p>错误结构使下面的“本地 Mermaid”“本地彩带”“本地 PJAX”注释看起来很完整，但生成结果仍继续请求 jsDelivr。正确结构应当是：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">CDN:</span></span><br><span class="line">  <span class="attr">internal_provider:</span> <span class="string">local</span></span><br><span class="line">  <span class="attr">third_party_provider:</span> <span class="string">custom</span></span><br><span class="line">  <span class="attr">custom_format:</span> <span class="string">https://gcore.jsdelivr.net/npm/&lt;name&gt;@&lt;version&gt;/&lt;min_file&gt;</span></span><br><span class="line">  <span class="attr">option:</span></span><br><span class="line">    <span class="attr">main_css:</span> <span class="string">/css/site-core.css?v=20261204-navigation-18</span></span><br><span class="line">    <span class="attr">main:</span> <span class="string">/js/main.js?v=20261204-navigation-17</span></span><br><span class="line">    <span class="attr">utils:</span> <span class="string">/js/utils.js?v=20261204-navigation-17</span></span><br><span class="line">    <span class="attr">pjax:</span> <span class="string">/js/pjax.min.js?v=0.2.8</span></span><br><span class="line">    <span class="attr">instantpage:</span> <span class="string">/js/instantpage.js?v=5.2.0</span></span><br><span class="line">    <span class="attr">mermaid:</span> <span class="string">/js/mermaid.min.js?v=12.4.0</span></span><br><span class="line">    <span class="attr">canvas_ribbon:</span> <span class="string">/js/canvas-ribbon.min.js?v=20261204-1</span></span><br></pre></td></tr></table></figure>
+
+<p>修复后，生成 HTML 必须同时出现站内路径和版本号。只修改 YAML 文本、不检查生成 HTML，仍然无法证明覆盖生效。</p>
+<h2 id="根因三：资源越多，失败组合越多"><a href="#根因三：资源越多，失败组合越多" class="headerlink" title="根因三：资源越多，失败组合越多"></a>根因三：资源越多，失败组合越多</h2><p>本站还做过两项保守优化：</p>
+<ol>
+<li>把主题内部 CSS 合并为 <code>site-core.css</code>，避免多个小样式表形成长依赖链；</li>
+<li>将 PJAX、instant.page、Mermaid、彩带和主脚本改为站内托管并显式带版本号。</li>
+</ol>
+<p>CSS 合并后使用 CleanCSS 只做安全压缩，原始体积从 358,595 字节降到 309,105 字节。JavaScript 使用 Terser 只移除空白和注释，不改变变量名，也不做激进压缩。</p>
+<p>Swiper 是例外。它的样式使用了 CSS 原生嵌套，旧式压缩器会误判结构，实测甚至能把根元素隐藏成白屏。因此最终方案是：</p>
+<ul>
+<li>不把 Swiper 放入关键首帧 CSS；</li>
+<li><code>history-calendar.js</code> 只在历史日历进入视口、确实需要轮播时再加载 Swiper 样式和脚本；</li>
+<li>保留原文件，不为了少几 KB 引入不可验证的样式重写。</li>
+</ul>
+<p>这项失败本身说明：性能优化必须以可回归的页面结果为边界。“体积更小”不能作为牺牲正确性的理由。</p>
+<h2 id="根因四：站内导航在重新加载整页"><a href="#根因四：站内导航在重新加载整页" class="headerlink" title="根因四：站内导航在重新加载整页"></a>根因四：站内导航在重新加载整页</h2><p>内容正确之后，第二个问题是页面之间切换缺少连贯感。Butterfly 作者站点的顺滑感主要来自两件事：站内链接预取，以及 PJAX 只替换页面主体，不重新加载整个浏览器文档。</p>
+<p>本站没有复制作者站点的视觉设置，只采用同一类机制：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">pjax:</span></span><br><span class="line">  <span class="attr">enable:</span> <span class="literal">true</span></span><br><span class="line"></span><br><span class="line"><span class="attr">instantpage:</span> <span class="literal">true</span></span><br></pre></td></tr></table></figure>
+
+<p><code>pjax.pug</code> 在切换期间增加四类状态：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="string">&#x27;btf-pjax-ready&#x27;</span></span><br><span class="line"><span class="string">&#x27;btf-pjax-leaving&#x27;</span></span><br><span class="line"><span class="string">&#x27;btf-pjax-entering&#x27;</span></span><br><span class="line"><span class="string">&#x27;btf-pjax-entered&#x27;</span></span><br></pre></td></tr></table></figure>
+
+<p>进出的透明度与 6 像素位移放在 <code>source/css/custom.css</code> 中，只作用于 <code>#body-wrap</code>。桌面导航、侧栏、背景和文章排版没有改变。对于 <code>prefers-reduced-motion: reduce</code>，不播放位移和淡出。</p>
+<p>PC 端实测点击“归档”后，<code>btf-pjax-leaving → btf-pjax-entering → btf-pjax-entered</code> 正常执行；页面标题和 URL 更新，导航仍为 <code>show</code>，菜单宽度保持 896px，浏览器文档没有被整页重载。前进、后退和空调页 iframe 也保持可用。</p>
+<h2 id="根因五：Cloudflare-缓存了旧-HTML"><a href="#根因五：Cloudflare-缓存了旧-HTML" class="headerlink" title="根因五：Cloudflare 缓存了旧 HTML"></a>根因五：Cloudflare 缓存了旧 HTML</h2><p>源码正确并不等于访问结果正确。Cloudflare 的边缘节点可能在一个时间段内继续返回旧 HTML，因此部署后必须：</p>
+<ol>
+<li>等 GitHub Pages 构建到 <code>built</code>；</li>
+<li>核对远端 master SHA；</li>
+<li>清除 Cloudflare 缓存；</li>
+<li>用带随机查询参数的 URL 验证新 HTML；</li>
+<li>再次检查静态资源是否命中边缘缓存。</li>
+</ol>
+<p>当前 Cloudflare 配置保持了对视觉没有影响的加速项：Brotli、Early Hints、HTTP&#x2F;3、TLS 1.3、0-RTT 开启，Rocket Loader 关闭，邮件地址混淆关闭。静态资源增加了 Cache Rule，对 <code>/css/</code>、<code>/js/</code>、<code>/webfonts/</code>、<code>/images/</code>、<code>/live2dw/</code> 使用边缘长缓存，并支持过期后后台更新。HTML 仍遵循 GitHub Pages 的短缓存，避免旧页面长期驻留。</p>
+<h2 id="页面级修改不等于全站治乱"><a href="#页面级修改不等于全站治乱" class="headerlink" title="页面级修改不等于全站治乱"></a>页面级修改不等于全站治乱</h2><p>空调页的改动始终限定在空调页：静态应用、iframe 尺寸、遥控器、机型、背景和缓存清理脚本都放在独立目录，不进入全站首帧 CSS。更多功能中的柜机切换曾出现一个真实的布局错误：柜机宽度从 600px 变成 220px 后没有水平居中，结果贴到左侧。组件库的修复是为 <code>.acw-unit</code> 增加：</p>
+<figure class="highlight css"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="attribute">margin</span>: <span class="number">0</span> auto;</span><br></pre></td></tr></table></figure>
+
+<p>这个改动同时同步到 Vue、React 和 Web Component 的共享样式，并用浏览器测量确认柜机中心点与舞台中心点完全一致。</p>
+<p>页面背景也遵循同样边界：</p>
+<ul>
+<li>分类、标签、影视、番剧、相册、友链、项目、简历、关于使用轻量透明背景；</li>
+<li>归档补齐同类背景；</li>
+<li>文章正文保持干净背景和稳定双栏；</li>
+<li>只修改 <code>source/css/custom.css</code> 中对应页面类型的选择器，不把空调页面的样式扩散到全站。</li>
+</ul>
+<p>图标对齐、CV 中英文切换、页脚备案行、友链圆形头像等修改也使用局部选择器。共同原则是：<strong>问题发生在哪个组件，就修复哪个组件，不用全局 <code>!important</code> 把未知影响压下去。</strong></p>
+<h2 id="验证结果"><a href="#验证结果" class="headerlink" title="验证结果"></a>验证结果</h2><p>线上部署完成后做了下列检查：</p>
+<table>
+<thead>
+<tr>
+<th>检查项</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GitHub Pages 构建</td>
+<td><code>5e6d74eba</code>，状态 <code>built</code></td>
+</tr>
+<tr>
+<td>远端 GitHub master</td>
+<td>与本地 SHA 一致</td>
+</tr>
+<tr>
+<td>Cloudflare</td>
+<td>清除缓存成功；HTML 返回 <code>navigation-18</code></td>
+</tr>
+<tr>
+<td>本地关键资源</td>
+<td><code>/js/pjax.min.js</code>、<code>/js/instantpage.js</code>、<code>/js/main.js</code> 均为站内路径</td>
+</tr>
+<tr>
+<td>旧资源残留</td>
+<td>未发现 <code>first-paint-7</code> 或 Cloudflare 邮件混淆脚本</td>
+</tr>
+<tr>
+<td>桌面文章压力测试</td>
+<td>5&#x2F;5 通过；导航 <code>show</code>、汉堡按钮隐藏、核心样式表 ready、错误样本 0</td>
+</tr>
+<tr>
+<td>多页面验证</td>
+<td>首页、归档、分类、文章、空调页全部通过</td>
+</tr>
+<tr>
+<td>移动端验证</td>
+<td>390×844 下正确切换为汉堡菜单，核心样式表 ready</td>
+</tr>
+<tr>
+<td>PJAX 线上验证</td>
+<td>页面同文档切换，过渡事件完整，导航未回退成手机样式</td>
+</tr>
+<tr>
+<td>Lighthouse 桌面</td>
+<td>88 分，FCP&#x2F;LCP 1.33 s，TBT 63 ms，CLS 0.007</td>
+</tr>
+<tr>
+<td>Lighthouse 移动</td>
+<td>70 分，FCP&#x2F;LCP 2.27 s，CLS 0.0024</td>
+</tr>
+</tbody></table>
+<p>Lighthouse 会受到远程网络、第三方评论和广告脚本影响，分数不是绝对排名。更关键的是：模拟 3G 和缓存禁用的首帧压力测试中，再没有出现错误导航和未样式化页面；首屏释放后也没有重新计算成 <code>hide-menu</code>。</p>
+<h2 id="这件事真正的难点"><a href="#这件事真正的难点" class="headerlink" title="这件事真正的难点"></a>这件事真正的难点</h2><p>这不是一道“把 CSS 放回 head”就看完了的题。它包含五个层次：</p>
+<ol>
+<li>浏览器渲染时序；</li>
+<li>Hexo 生成顺序；</li>
+<li>Butterfly 模板与 JS 测量；</li>
+<li>自定义配置和本地资源覆盖；</li>
+<li>Cloudflare 边缘缓存。</li>
+</ol>
+<p>任何一层单独看起来都像正确答案。只改 CSS，旧 Cloudflare HTML 仍可能覆盖；只清缓存，错误的 CDN 路径仍会重新制造问题；只开 PJAX，首帧保护若没做好，会把错误布局复制到站内跳转里。</p>
+<p>这次改造的可迁移经验是：</p>
+<ul>
+<li>先复现，再修复；</li>
+<li>用生成 HTML 验证配置，而不是只看 YAML；</li>
+<li>用 DOM、网络和截图验证浏览器行为，而不是只看构建成功；</li>
+<li>性能优化必须保留回滚条件和视觉回归；</li>
+<li>上游 PR 只能提交能脱离个人配置独立复现的问题。</li>
+</ul>
+<p>网站最终要追求的“丝滑”不是某一个动画，而是从 HTML 请求到首次绘制、再到站内切换的整条链路都没有错误状态。</p>
+<h2 id="Reference"><a href="#Reference" class="headerlink" title="Reference"></a>Reference</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://stackoverflow.com/questions/3221561/eliminate-flash-of-unstyled-content">Stack Overflow: Eliminate flash of unstyled content</a></li>
+<li><a target="_blank" rel="noopener" href="https://stackoverflow.com/questions/21147149/flash-of-unstyled-content-fouc-in-firefox-only-is-ff-slow-renderer">Stack Overflow: Flash of unstyled content in Firefox only</a></li>
+<li><a target="_blank" rel="noopener" href="https://bugzilla.mozilla.org/show_bug.cgi?id=1404468">Firefox Bug 1404468</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly/issues/65">Butterfly issue #65</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly/issues/910">Butterfly issue #910</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly/issues/1731">Butterfly issue #1731</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/ppoffice/hexo-theme-icarus/issues/1403">Icarus issue #1403</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/next-theme/hexo-theme-next/pull/965">NexT pull request #965</a></li>
+<li><a target="_blank" rel="noopener" href="https://developers.cloudflare.com/cache/how-to/cache-rules/">Cloudflare Cache Rules documentation</a></li>
+</ul>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://yuzhang.wang">YuZhangWang</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://yuzhang.wang/342-first-paint-navigation-reliability/">https://yuzhang.wang/342-first-paint-navigation-reliability/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://yuzhang.wang" target="_blank">YuZhangWang的领域</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E7%BD%91%E7%AB%99/">网站</a><a class="post-meta__tags" href="/tags/Butterfly/">Butterfly</a></div><div class="post-share"><div class="social-share" data-image="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/first-paint-navigation-cover.svg" data-sites="wechat,qq,weibo"></div><link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script data-cfasync="false" src="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195242695.jpg" target="_blank"><img class="post-qr-code-img" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195242695.jpg" alt="支付宝" loading='lazy'/></a><div class="post-qr-code-desc">支付宝</div></li><li class="reward-item"><a href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195556282.png" target="_blank"><img class="post-qr-code-img" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195556282.png" alt="微信" loading='lazy'/></a><div class="post-qr-code-desc">微信</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/341-data-structures-course/" title="数据结构：不变量、复杂度与实现选择"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/data-structures-course-cover.svg" data-btf-fallback="/img/404.jpg" alt="cover of next post" loading='lazy'><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">数据结构：不变量、复杂度与实现选择</div></div><div class="info-2"><div class="info-item-1"> 数据结构不是链表、栈、队列的代码模板，而是一组值、允许操作和操作必须维持的条件。实现是否正确，要看容量、链接、边界和复杂度能否同时被证明。  先定义抽象类型，再选择存储列表需要支持按位置访问、插入、删除和长度查询。顺序表和链表都可以实现列表，但成本不同：    操作 顺序表 链表    按下标访问 $O(1)$ $O(n)$   已知位置插入 $O(n)$ 搬移 $O(1)$ 改链接   头部插入 $O(n)$ $O(1)$   尾部插入 均摊 $O(1)$ 维护尾指针时 $O(1)$   额外空间 预留容量 每结点保存指针   选择结构时先确定主要操作。若程序频繁按索引读取，链表并不一定更好；若频繁在已知节点后插入，顺序表也不一定合适。 顺序表的不变量动态数组维护三个量：有效长度 size、已分配容量 capacity 和存储指针。核心不变量是 $$ 0\le \text{size}\le \text{capacity}, $$ 有效元素位于下标区间 [0, size)。插入前必须检查容量，删除后必须更新长度。 一个动态数组实现： 1234567891011121314151...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/131-remote-friend-linking/" title="Butterfly主题中远程友链实操"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309012125915.png" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2023-06-05</div><div class="info-item-2">Butterfly主题中远程友链实操</div></div><div class="info-2"><div class="info-item-1">其实这个操作不难，跟着友情链接添加-远程拉取Butterfly主题作者的说明文档进行操作就可以实现了，我的建议是直接跟着文档来，在这篇博客中，我将记录一下我完成这个操作的全过程 格式转换 那么首先啊，远程链接需要的是json格式的文件，而我们本地是yml格式的，手动一个一个转换太过费劲了，因此我们找一个自动转换的工具操作一下，这里我使用的是在线YAML转JSON这个网页工具，那么转换完成之后就是下方图片所示效果  远程仓库这里我为了方便和统一，使用的是Github的仓库，当然你也可以使用你的云服务器来实现 这里我直接给出仓库链接Blog-Friend-Link，同时也欢迎各位小伙伴给项目一个Star README到这里其实还没完，还需要写一份使用说明，这里我直接写在README中了，主要是为了告诉想要交换友链的人，你得Fork之后进行修改，然后再Pr一下，我通过了之后，你的链接才会出现在我的友链页面当中 添加远程链接 在 source/link/index.md 这个文件的  --- 所包含的内容中，添加远程链接flink_url: https://cdn.jsdelivr.ne...</div></div></div></a><a class="pagination-related" href="/130-domain-name-issue/" title="域名的小问题导致网站关闭了很久"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202306221845754.png" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2023-06-04</div><div class="info-item-2">域名的小问题导致网站关闭了很久</div></div><div class="info-2"><div class="info-item-1">关注我博客的朋友应该发现了，我的博客关闭了一段时间，时间不到半年左右，首先和各位说一声抱歉，让大家久等了，这篇博客就是来详细说明具体情况的 问题表象网站访问失败的页面没有截图，这里我用网上找到的图片代替一下，大致和下方图片差不多  在这张图片里面，由于我是在腾讯云购买的这个域名，因此这张图片中的原因二并不适用我，让我们重点关注一下原因一和三 原因一 “根据工信部相关法规，您尚未进行备案”  我开始看到这一条，就在想，我的备案是不是被撤销了，于是我打开公安部备案页面以及腾讯云备案页面进行查询，果不其然，确实显示为尚未备案，于是得出结论，已经备案好的域名现在处于未备案状态，于是我们的思路就来到了原因三中 原因三 “您的网站可能存在不适宜传播的信息，请联系网站管理员”  关于这一点，其实我心里早有准备，因为我的网站有以下两个我认为的问题：  备案的时候是非交互式网站，但是后续我使用了giscus和GitHub Discussions在我的网站上实现了评论系统，这就变成了交互式网站，可能因为这个原因会被注销掉备案 某些博客，例如基于区块链采用Python实现的银行供应链金融服务开头部分的...</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="giscus-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/images/site-avatar.png" data-btf-fallback="/img/friend_404.gif" alt="avatar" loading="eager" fetchpriority="high"/></div><div class="author-info-name">YuZhangWang</div><div class="author-info-description">PLUSULTRA!</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">342</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">384</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://yuzhang-wang.translate.goog/?_x_tr_sl=zh-CN&amp;_x_tr_tl=en&amp;_x_tr_hl=zh-CN&amp;_x_tr_pto=wapp"><i class="fa-solid fa-earth-americas"></i><span>English Version Blog</span></a><div class="card-info-social-icons"><a class="social-icon" href="mailto:YuZhangWang233@163.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a><a class="social-icon" href="https://github.com/YuZhangWang" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="https://space.bilibili.com/19474542" target="_blank" title="bilibili"><i class="fab fa-bilibili" style="color: #FB7299;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/mmqrcode1615295634051.png" target="_blank" title="WeChat"><i class="fab fa-weixin" style="color: #199D18;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/qrcode_1615295622746.jpg" target="_blank" title="QQ"><i class="fab fa-qq" style="color: #4AABE7;"></i></a><a class="social-icon" href="https://yuzhang.wang/rss2.xml" target="_blank" title="RSS"><i class="fa-solid fa-rss" style="color: #F99C36;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">1.视频发布于B站，文章发布于博客</br> 2.待修复bug:无</br> 3.待优化地方:无</br></div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%97%AE%E9%A2%98%E5%88%B0%E5%BA%95%E6%98%AF%E4%BB%80%E4%B9%88"><span class="toc-number">1.</span> <span class="toc-text">问题到底是什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%88%E5%88%92%E6%B8%85-Hexo%E3%80%81Butterfly-%E4%B8%8E%E7%AB%99%E7%82%B9%E9%85%8D%E7%BD%AE%E7%9A%84%E8%BE%B9%E7%95%8C"><span class="toc-number">2.</span> <span class="toc-text">先划清 Hexo、Butterfly 与站点配置的边界</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%8E-Codex-%E5%8E%86%E5%8F%B2%E6%84%8F%E8%A7%81%E4%B8%AD%E6%95%B4%E7%90%86%E5%87%BA%E7%9A%84%E6%94%B9%E9%80%A0%E8%8C%83%E5%9B%B4"><span class="toc-number">3.</span> <span class="toc-text">从 Codex 历史意见中整理出的改造范围</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B9%E5%9B%A0%E4%B8%80%EF%BC%9A%E5%85%B3%E9%94%AE-CSS-%E6%B2%A1%E6%9C%89%E9%98%BB%E5%A1%9E%E9%A6%96%E5%B8%A7"><span class="toc-number">4.</span> <span class="toc-text">根因一：关键 CSS 没有阻塞首帧</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B9%E5%9B%A0%E4%BA%8C%EF%BC%9ACDN-%E8%A6%86%E7%9B%96%E9%85%8D%E7%BD%AE%E7%BC%A9%E8%BF%9B%E9%94%99%E8%AF%AF"><span class="toc-number">5.</span> <span class="toc-text">根因二：CDN 覆盖配置缩进错误</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B9%E5%9B%A0%E4%B8%89%EF%BC%9A%E8%B5%84%E6%BA%90%E8%B6%8A%E5%A4%9A%EF%BC%8C%E5%A4%B1%E8%B4%A5%E7%BB%84%E5%90%88%E8%B6%8A%E5%A4%9A"><span class="toc-number">6.</span> <span class="toc-text">根因三：资源越多，失败组合越多</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B9%E5%9B%A0%E5%9B%9B%EF%BC%9A%E7%AB%99%E5%86%85%E5%AF%BC%E8%88%AA%E5%9C%A8%E9%87%8D%E6%96%B0%E5%8A%A0%E8%BD%BD%E6%95%B4%E9%A1%B5"><span class="toc-number">7.</span> <span class="toc-text">根因四：站内导航在重新加载整页</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B9%E5%9B%A0%E4%BA%94%EF%BC%9ACloudflare-%E7%BC%93%E5%AD%98%E4%BA%86%E6%97%A7-HTML"><span class="toc-number">8.</span> <span class="toc-text">根因五：Cloudflare 缓存了旧 HTML</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%A1%B5%E9%9D%A2%E7%BA%A7%E4%BF%AE%E6%94%B9%E4%B8%8D%E7%AD%89%E4%BA%8E%E5%85%A8%E7%AB%99%E6%B2%BB%E4%B9%B1"><span class="toc-number">9.</span> <span class="toc-text">页面级修改不等于全站治乱</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%AA%8C%E8%AF%81%E7%BB%93%E6%9E%9C"><span class="toc-number">10.</span> <span class="toc-text">验证结果</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%99%E4%BB%B6%E4%BA%8B%E7%9C%9F%E6%AD%A3%E7%9A%84%E9%9A%BE%E7%82%B9"><span class="toc-number">11.</span> <span class="toc-text">这件事真正的难点</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Reference"><span class="toc-number">12.</span> <span class="toc-text">Reference</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/342-first-paint-navigation-reliability/" title="首帧稳定与导航流畅性：一次可验证的 Butterfly 站点治理"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/first-paint-navigation-cover.svg" data-btf-fallback="/img/404.jpg" alt="首帧稳定与导航流畅性：一次可验证的 Butterfly 站点治理" loading='lazy'/></a><div class="content"><a class="title" href="/342-first-paint-navigation-reliability/" title="首帧稳定与导航流畅性：一次可验证的 Butterfly 站点治理">首帧稳定与导航流畅性：一次可验证的 Butterfly 站点治理</a><time datetime="2026-12-04T05:49:49.000Z" title="更新于 2026-12-04 13:49:49">2026-12-04</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/333-modern-chinese-history-course/" title="中国近现代史：主权、革命与现代国家形成"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/modern-chinese-history-course-cover.svg" data-btf-fallback="/img/404.jpg" alt="中国近现代史：主权、革命与现代国家形成" loading='lazy'/></a><div class="content"><a class="title" href="/333-modern-chinese-history-course/" title="中国近现代史：主权、革命与现代国家形成">中国近现代史：主权、革命与现代国家形成</a><time datetime="2026-12-03T16:02:10.000Z" title="更新于 2026-12-04 00:02:10">2026-12-04</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/331-college-calculus-1-course/" title="高等数学 I：从极限到积分的统一结构"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/college-calculus-1-course-cover.svg" data-btf-fallback="/img/404.jpg" alt="高等数学 I：从极限到积分的统一结构" loading='lazy'/></a><div class="content"><a class="title" href="/331-college-calculus-1-course/" title="高等数学 I：从极限到积分的统一结构">高等数学 I：从极限到积分的统一结构</a><time datetime="2026-12-03T16:02:10.000Z" title="更新于 2026-12-04 00:02:10">2026-12-04</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/332-marxism-basic-principles-course/" title="马克思主义基本原理：概念、机制与证据"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/marxism-basic-principles-course-cover.svg" data-btf-fallback="/img/404.jpg" alt="马克思主义基本原理：概念、机制与证据" loading='lazy'/></a><div class="content"><a class="title" href="/332-marxism-basic-principles-course/" title="马克思主义基本原理：概念、机制与证据">马克思主义基本原理：概念、机制与证据</a><time datetime="2026-12-03T16:02:10.000Z" title="更新于 2026-12-04 00:02:10">2026-12-04</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/335-c-language-course/" title="C 语言：对象模型、内存与可验证程序"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/c-language-course-cover.svg" data-btf-fallback="/img/404.jpg" alt="C 语言：对象模型、内存与可验证程序" loading='lazy'/></a><div class="content"><a class="title" href="/335-c-language-course/" title="C 语言：对象模型、内存与可验证程序">C 语言：对象模型、内存与可验证程序</a><time datetime="2026-12-03T16:02:10.000Z" title="更新于 2026-12-04 00:02:10">2026-12-04</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/334-college-english-1-course/" title="大学英语 I：可复核的句子、段落与翻译"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/college-english-1-course-cover.svg" data-btf-fallback="/img/404.jpg" alt="大学英语 I：可复核的句子、段落与翻译" loading='lazy'/></a><div class="content"><a class="title" href="/334-college-english-1-course/" title="大学英语 I：可复核的句子、段落与翻译">大学英语 I：可复核的句子、段落与翻译</a><time datetime="2026-12-03T16:02:10.000Z" title="更新于 2026-12-04 00:02:10">2026-12-04</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"></div><div class="footer_custom_text"><div class="coin-title"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" alt="Moe" style="height:1.3em" loading='lazy'/>&nbsp;萌ICP备<a href="https://icp.gov.moe/?keyword=20238869" target="_blank" rel="noopener noreferrer">20238869</a>号&nbsp;<i class="fa-fw fas fa-duotone fa-cat"></i>&nbsp;<a href="https://github.com/YuZhangWang" target="_blank" rel="noopener noreferrer">YuZhangWang</a>&nbsp;©2019-Present</div><div class="coin-title">Powered By&nbsp;<a href="https://hexo.io/zh-cn/index.html" target="_blank" rel="noopener noreferrer">Hexo</a>&nbsp;|&nbsp;Theme By&nbsp;<a href="https://github.com/jerryc127/hexo-theme-butterfly" target="_blank" rel="noopener noreferrer">Butterfly</a></div><div class="coin-title"><a href="https://www.cloudflare.com" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202509140110525.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures01@main/img/20210826081712.svg" alt="Cloudflare" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://www.jsdelivr.com" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" alt="Jsdelivr" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://blogwe.com/" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" alt="博客大全" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://vim-adventures.com/" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" alt="vim-adventures" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://qwerty.kaiyi.cool/" target="_blank" rel="nofollow noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" alt="qwerty-learner" style="height:1.3em" loading='lazy'/></a></div></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script data-cfasync="false" src="/js/utils.js?v=20261204-navigation-17"></script><script data-cfasync="false" src="/js/main.js?v=20261204-navigation-17"></script><script data-cfasync="false" src="/js/instantpage.js?v=5.2.0" type="module"></script><div class="js-pjax"><script data-cfasync="false">(() => {
+  const parseViewBox = viewBox => {
+    if (!viewBox) return null
+    const parts = viewBox.trim().split(/[\s,]+/).map(n => Number(n))
+    if (parts.length !== 4 || parts.some(n => Number.isNaN(n))) return null
+    return parts
+  }
+
+  const getSvgViewBox = svg => {
+    const attr = parseViewBox(svg.getAttribute('viewBox'))
+    if (attr) return attr
+
+    // Fallback: use bbox to build a viewBox
+    try {
+      const bbox = svg.getBBox()
+      if (bbox && bbox.width && bbox.height) return [bbox.x, bbox.y, bbox.width, bbox.height]
+    } catch (e) {
+      // getBBox may fail on some edge cases; ignore
+    }
+
+    const w = Number(svg.getAttribute('width')) || 0
+    const h = Number(svg.getAttribute('height')) || 0
+    if (w > 0 && h > 0) return [0, 0, w, h]
+    return [0, 0, 100, 100]
+  }
+
+  const setSvgViewBox = (svg, vb) => {
+    svg.setAttribute('viewBox', `${vb[0]} ${vb[1]} ${vb[2]} ${vb[3]}`)
+  }
+
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
+
+  const openSvgInNewTab = ({ source, initViewBox }) => {
+    const getClonedSvg = () => {
+      if (typeof source === 'string') {
+        const template = document.createElement('template')
+        template.innerHTML = source.trim()
+        const svg = template.content.querySelector('svg')
+        return svg ? svg.cloneNode(true) : null
+      }
+      if (source && typeof source.cloneNode === 'function') {
+        return source.cloneNode(true)
+      }
+      return null
+    }
+
+    const clone = getClonedSvg()
+    if (!clone) return
+    if (initViewBox && initViewBox.length === 4) {
+      clone.setAttribute('viewBox', initViewBox.join(' '))
+    }
+    if (!clone.getAttribute('xmlns')) clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+    if (!clone.getAttribute('xmlns:xlink') && clone.innerHTML.includes('xlink:')) {
+      clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink')
+    }
+    // inject background to match current theme
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
+    const bg = getComputedStyle(document.body).backgroundColor || (isDark ? '#1e1e1e' : '#ffffff')
+    if (!clone.style.background) clone.style.background = bg
+
+    const serializer = new XMLSerializer()
+    const svgSource = serializer.serializeToString(clone)
+    const htmlSource = `<!doctype html><html><head><meta charset="utf-8" />
+      <style>
+        html, body { width: 100%; height: 100%; margin: 0; display: flex; align-items: center; justify-content: center; background: ${bg}; }
+        svg { max-width: 100%; max-height: 100%; height: auto; width: auto; }
+      </style>
+      </head><body>${svgSource}<\/body><\/html>`
+    const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    window.open(url, '_blank', 'noopener')
+
+    setTimeout(() => URL.revokeObjectURL(url), 5000)
+  }
+
+  const attachMermaidViewerButton = wrap => {
+    let btn = wrap.querySelector('.mermaid-open-btn')
+    if (!btn) {
+      btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'mermaid-open-btn'
+      wrap.appendChild(btn)
+    }
+
+    btn.innerHTML = '<i class="fa fa-search fa-fw" aria-hidden="true"></i>'
+
+    if (!btn.__mermaidViewerBound) {
+      btn.addEventListener('click', e => {
+        e.preventDefault()
+        e.stopPropagation()
+        const svg = wrap.__mermaidOriginalSvg || wrap.querySelector('svg')
+        if (!svg) return
+        const initViewBox = wrap.__mermaidInitViewBox
+        openSvgInNewTab({ source: svg, initViewBox })
+      })
+      btn.__mermaidViewerBound = true
+    }
+  }
+
+  // Zoom around a point (px, py) in the SVG viewport (in viewBox coordinates)
+  const zoomAtPoint = (vb, factor, px, py) => {
+    const w = vb[2] * factor
+    const h = vb[3] * factor
+    const nx = px - (px - vb[0]) * factor
+    const ny = py - (py - vb[1]) * factor
+    return [nx, ny, w, h]
+  }
+
+  const initMermaidGestures = wrap => {
+    // Clean up previous event listeners and pending frames
+    if (wrap.__mermaidAbortController) {
+      wrap.__mermaidAbortController.abort()
+      if (wrap.__mermaidRafId) cancelAnimationFrame(wrap.__mermaidRafId)
+    }
+    const ac = new AbortController()
+    wrap.__mermaidAbortController = ac
+    const svg = wrap.querySelector('svg')
+    if (!svg) return
+
+    // Ensure viewBox exists so gestures always work
+    const initVb = getSvgViewBox(svg)
+    wrap.__mermaidInitViewBox = initVb
+    wrap.__mermaidCurViewBox = initVb.slice()
+    setSvgViewBox(svg, initVb)
+    // Disable default gestures to prevent scroll chaining and pinch-zoom penetration in Chrome
+    svg.style.touchAction = 'none'
+
+    // Cache BoundingClientRect, throttled on scroll to reduce reflow
+    let cachedRect = svg.getBoundingClientRect()
+    let rectDirty = false
+    const markRectDirty = () => { rectDirty = true }
+    window.addEventListener('resize', markRectDirty, { signal: ac.signal })
+    window.addEventListener('scroll', markRectDirty, { signal: ac.signal, capture: true })
+    const getRect = () => {
+      if (rectDirty) {
+        cachedRect = svg.getBoundingClientRect()
+        rectDirty = false
+      }
+      return cachedRect
+    }
+
+    // Precompute clamp bounds from initial viewBox
+    const minW = initVb[2] * 0.1
+    const maxW = initVb[2] * 10
+    const minH = initVb[3] * 0.1
+    const maxH = initVb[3] * 10
+    const clampVb = vb => {
+      const out = vb.slice()
+      out[2] = clamp(out[2], minW, maxW)
+      out[3] = clamp(out[3], minH, maxH)
+      return out
+    }
+
+    // Throttle DOM updates using requestAnimationFrame
+    let pendingVb = null
+    let rafId = null
+    const applyVb = () => {
+      if (pendingVb) {
+        wrap.__mermaidCurViewBox = pendingVb
+        setSvgViewBox(svg, pendingVb)
+        pendingVb = null
+      }
+      rafId = null
+      wrap.__mermaidRafId = null
+    }
+    const setCurVb = vb => {
+      pendingVb = clampVb(vb)
+      if (!rafId) {
+        rafId = requestAnimationFrame(applyVb)
+        wrap.__mermaidRafId = rafId
+      }
+    }
+
+    const state = {
+      pointers: new Map(),
+      startVb: null,
+      startDist: 0,
+      lastPointerX: 0,
+      lastPointerY: 0
+    }
+
+    const onPointerDown = e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return
+      svg.setPointerCapture(e.pointerId)
+      const curVb = wrap.__mermaidCurViewBox
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (state.pointers.size === 1) {
+        state.startVb = curVb.slice()
+        state.lastPointerX = e.clientX
+        state.lastPointerY = e.clientY
+      } else if (state.pointers.size === 2) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        state.startDist = Math.hypot(dx, dy)
+        state.startVb = curVb.slice()
+      }
+    }
+
+    const onPointerMove = e => {
+      if (!state.pointers.has(e.pointerId)) return
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      const curVb = wrap.__mermaidCurViewBox
+      const rect = getRect()
+      if (state.pointers.size === 1 && state.startVb) {
+        const p = state.pointers.values().next().value
+        const dxClient = p.x - state.lastPointerX
+        const dyClient = p.y - state.lastPointerY
+        state.lastPointerX = p.x
+        state.lastPointerY = p.y
+        const dx = dxClient * (curVb[2] / rect.width)
+        const dy = dyClient * (curVb[3] / rect.height)
+        setCurVb([curVb[0] - dx, curVb[1] - dy, curVb[2], curVb[3]])
+        return
+      }
+      if (state.pointers.size === 2 && state.startVb && state.startDist > 0) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        const dist = Math.hypot(dx, dy)
+        if (!dist) return
+        const factor = state.startDist / dist
+        const cx = (pts[0].x + pts[1].x) / 2
+        const cy = (pts[0].y + pts[1].y) / 2
+        const px = curVb[0] + (cx - rect.left) * (curVb[2] / rect.width)
+        const py = curVb[1] + (cy - rect.top) * (curVb[3] / rect.height)
+        setCurVb(zoomAtPoint(state.startVb, factor, px, py))
+      }
+    }
+
+    const onPointerUpOrCancel = e => {
+      // Release PointerCapture to avoid event capture anomalies
+      if (svg.hasPointerCapture && svg.hasPointerCapture(e.pointerId)) {
+        svg.releasePointerCapture(e.pointerId)
+      }
+      state.pointers.delete(e.pointerId)
+      if (state.pointers.size === 0) {
+        state.startVb = null
+        state.startDist = 0
+      } else if (state.pointers.size === 1) {
+        const p = state.pointers.values().next().value
+        state.lastPointerX = p.x
+        state.lastPointerY = p.y
+      }
+    }
+
+    const onWheel = e => {
+      // Prevent event bubbling from triggering external scroll
+      e.preventDefault()
+      e.stopPropagation()
+      // Normalize deltaY across deltaMode (Chrome uses pixels, Safari uses lines)
+      let delta = e.deltaY
+      if (e.deltaMode === 1) delta *= 16
+      else if (e.deltaMode === 2) delta *= 400
+
+      // Continuous zoom factor: smoother than fixed 1.1/0.9 steps
+      const zoomFactor = Math.pow(1.001, delta)
+
+      const curVb = wrap.__mermaidCurViewBox
+      const rect = getRect()
+      const px = curVb[0] + (e.clientX - rect.left) * (curVb[2] / rect.width)
+      const py = curVb[1] + (e.clientY - rect.top) * (curVb[3] / rect.height)
+      setCurVb(zoomAtPoint(curVb, zoomFactor, px, py))
+    }
+
+    const onDblClick = () => {
+      const init = wrap.__mermaidInitViewBox
+      if (init) setCurVb(init)
+    }
+
+    svg.addEventListener('pointerdown', onPointerDown, { signal: ac.signal })
+    svg.addEventListener('pointermove', onPointerMove, { signal: ac.signal })
+    svg.addEventListener('pointerup', onPointerUpOrCancel, { signal: ac.signal })
+    svg.addEventListener('pointercancel', onPointerUpOrCancel, { signal: ac.signal })
+    svg.addEventListener('wheel', onWheel, { passive: false, signal: ac.signal })
+    svg.addEventListener('dblclick', onDblClick, { signal: ac.signal })
+  }
+
+  const runMermaid = ele => {
+    window.loadMermaid = true
+    const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default'
+    ele.forEach((item, index) => {
+      const mermaidSrc = item.firstElementChild
+      // Clean up event listeners and stale content before re-rendering
+      if (item.__mermaidAbortController) {
+        item.__mermaidAbortController.abort()
+      }
+      const oldSvg = item.querySelector('svg')
+      if (oldSvg) oldSvg.remove()
+      const oldError = item.querySelector('.mermaid-error')
+      if (oldError) oldError.remove()
+      let config = {}
+      try {
+        config = mermaidSrc.dataset.config ? JSON.parse(mermaidSrc.dataset.config) : {}
+      } catch (e) {
+        console.warn('[mermaid] failed to parse dataset.config:', e)
+      }
+      if (!config.theme) {
+        config.theme = theme
+      }
+      const mermaidThemeConfig = `%%{init: ${JSON.stringify(config)}}%%\n`
+      const mermaidID = `mermaid-${index}`
+      const mermaidDefinition = mermaidThemeConfig + mermaidSrc.textContent
+
+      const renderMermaid = svg => {
+        mermaidSrc.insertAdjacentHTML('afterend', svg)
+        const renderedSvg = item.querySelector('svg')
+        const renderedViewBox = renderedSvg && getSvgViewBox(renderedSvg)
+        if (renderedViewBox && renderedViewBox[2] / renderedViewBox[3] > 12) {
+          item.classList.add('mermaid-panorama')
+        }
+        if (true) initMermaidGestures(item)
+        item.__mermaidOriginalSvg = svg
+        if (true) attachMermaidViewerButton(item)
+      }
+
+      const handleError = err => {
+        console.error(`[mermaid] render failed for block #${index}:`, err)
+        const errorEl = document.createElement('div')
+        errorEl.className = 'mermaid-error'
+        errorEl.textContent = `Mermaid render error: ${err.message || err}`
+        mermaidSrc.insertAdjacentElement('afterend', errorEl)
+      }
+
+      try {
+        const renderFn = mermaid.render(mermaidID, mermaidDefinition)
+        // mermaid v9 and v10 compatibility
+        if (typeof renderFn === 'string') {
+          renderMermaid(renderFn)
+        } else {
+          renderFn.then(({ svg }) => renderMermaid(svg)).catch(handleError)
+        }
+      } catch (err) {
+        handleError(err)
+      }
+    })
+  }
+
+  const codeToMermaid = $article => {
+    const codeMermaidEle = $article.querySelectorAll('pre > code.mermaid')
+    if (codeMermaidEle.length === 0) return
+
+    codeMermaidEle.forEach(ele => {
+      const preEle = document.createElement('pre')
+      preEle.className = 'mermaid-src'
+      preEle.hidden = true
+      preEle.textContent = ele.textContent
+      const newEle = document.createElement('div')
+      newEle.className = 'mermaid-wrap'
+      newEle.appendChild(preEle)
+      ele.parentNode.replaceWith(newEle)
+    })
+  }
+
+  const loadMermaid = () => {
+    const $article = document.getElementById('article-container')
+    if (!$article) return
+
+    if (true) codeToMermaid($article)
+    const $mermaid = $article.querySelectorAll('.mermaid-wrap')
+    if ($mermaid.length === 0) return
+
+    const runMermaidFn = () => runMermaid($mermaid)
+    btf.addGlobalFn('themeChange', runMermaidFn, 'mermaid')
+    window.loadMermaid ? runMermaidFn() : btf.getScript('/js/mermaid.min.js?v=12.4.0').then(runMermaidFn)
+  }
+
+  btf.addGlobalFn('encrypt', loadMermaid, 'mermaid')
+  window.pjax ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid)
+})()</script><script data-cfasync="false">(() => {
+  const hasShuoshuoData = false
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo' && hasShuoshuoData
+  const option = {"data-mapping":"title","data-strict":1,"data-reactions-enabled":1,"data-emit-metadata":0,"data-input-position":"top","data-lang":"zh-CN"}
+
+  const getGiscusTheme = theme => theme === 'dark' ? 'dark' : 'light'
+
+  const createScriptElement = config => {
+    const ele = document.createElement('script')
+    Object.entries(config).forEach(([key, value]) => {
+      ele.setAttribute(key, value)
+    })
+    return ele
+  }
+
+  const loadGiscus = (el = document, key) => {
+    const mappingConfig = isShuoshuo
+      ? { 'data-mapping': 'specific', 'data-term': key }
+      : { 'data-mapping': (option && option['data-mapping']) || 'pathname' }
+
+    const giscusConfig = {
+      src: 'https://giscus.app/client.js',
+      'data-repo': 'YuZhangWang/YuZhangWang.github.io',
+      'data-repo-id': 'MDEwOlJlcG9zaXRvcnkzNDY4MTQyNjE=',
+      'data-category-id': 'DIC_kwDOFKv3Nc4CQ6NC',
+      'data-theme': getGiscusTheme(document.documentElement.getAttribute('data-theme')),
+      'data-reactions-enabled': '1',
+      crossorigin: 'anonymous',
+      async: true,
+      ...option,
+      ...mappingConfig
+    }
+
+    const scriptElement = createScriptElement(giscusConfig)
+
+    el.querySelector('#giscus-wrap').appendChild(scriptElement)
+
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyGiscus = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+  }
+
+  const changeGiscusTheme = theme => {
+    const iframe = document.querySelector('#giscus-wrap iframe')
+    if (iframe) {
+      const message = {
+        giscus: {
+          setConfig: {
+            theme: getGiscusTheme(theme)
+          }
+        }
+      }
+      iframe.contentWindow.postMessage(message, 'https://giscus.app')
+    }
+  }
+
+  btf.addGlobalFn('themeChange', changeGiscusTheme, 'giscus')
+
+  if (isShuoshuo) {
+    'Giscus' === 'Giscus'
+      ? window.shuoshuoComment = { loadComment: loadGiscus }
+      : window.loadOtherComment = loadGiscus
+    return
+  }
+
+  if ('Giscus' === 'Giscus' || !true) {
+    if (true) btf.loadComment(document.getElementById('giscus-wrap'), loadGiscus)
+    else loadGiscus()
+  } else {
+    window.loadOtherComment = loadGiscus
+  }
+})()</script></div><script data-cfasync="false" defer src="/js/air-conditioner-cache-cleanup.js?v=20261201"></script><script data-cfasync="false">(() => {
+  const loadRibbon = () => {
+    if (document.getElementById('ribbon')) return
+    const script = document.createElement('script')
+    script.id = 'ribbon'
+    script.src = '/js/canvas-ribbon.min.js?v=20261204-1'
+    script.setAttribute('size', '150')
+    script.setAttribute('alpha', '0.6')
+    script.setAttribute('zIndex', '-1')
+    script.setAttribute('mobile', 'false')
+    script.dataset.click = 'false'
+    script.onload = () => {
+      requestAnimationFrame(() => {
+        const canvas = Array.from(document.body.children)
+          .find(element => element.tagName === 'CANVAS' && !element.id)
+        if (!canvas) return
+        canvas.id = 'ribbon-canvas'
+        document.documentElement.classList.add('ribbon-ready')
+      })
+    }
+    document.body.appendChild(script)
+  }
+  const schedule = () => {
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(loadRibbon, { timeout: 1200 })
+    } else {
+      setTimeout(loadRibbon, 200)
+    }
+  }
+  if (document.readyState === 'complete') schedule()
+  else window.addEventListener('load', schedule, { once: true })
+})()
+</script><script data-cfasync="false" src="/js/pjax.min.js?v=0.2.8" defer="defer"></script><script data-cfasync="false">document.addEventListener('DOMContentLoaded', () => {
+  const pjaxSelectors = ["meta[property=\"og:image\"]","meta[property=\"og:title\"]","meta[property=\"og:url\"]","meta[property=\"og:description\"]","link[rel=\"canonical\"]","head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
+  const root = document.documentElement
+  const transitionClassNames = [
+    'btf-pjax-ready',
+    'btf-pjax-leaving',
+    'btf-pjax-entering',
+    'btf-pjax-entered'
+  ]
+
+  const clearTransition = () => {
+    root.classList.remove(...transitionClassNames.slice(1))
+  }
+
+  const resetTransition = () => {
+    clearTransition()
+    requestAnimationFrame(() => root.classList.add('btf-pjax-ready'))
+  }
+
+  window.pjax = new Pjax({
+    elements: 'a:not([target="_blank"]):not([data-fancybox])',
+    selectors: pjaxSelectors,
+    cacheBust: false,
+    analytics: false,
+    scrollRestoration: false
+  })
+
+  const triggerPjaxFn = (val) => {
+    if (!val) return
+    Object.values(val).forEach(fn => {
+      try {
+        fn()
+      } catch (err) {
+        console.debug('Pjax callback failed:', err)
+      }
+    })
+  }
+
+  document.addEventListener('pjax:send', () => {
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.classList.remove('btf-pjax-entering', 'btf-pjax-entered')
+      root.classList.add('btf-pjax-ready', 'btf-pjax-leaving')
+    }
+
+    // removeEventListener
+    btf.removeGlobalFnEvent('pjaxSendOnce')
+    btf.removeGlobalFnEvent('themeChange')
+
+    // reset readmode
+    const $bodyClassList = document.body.classList
+    if ($bodyClassList.contains('read-mode')) $bodyClassList.remove('read-mode')
+
+    triggerPjaxFn(window.globalFn.pjaxSend)
+  })
+
+  document.addEventListener('pjax:complete', () => {
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.classList.remove('btf-pjax-leaving')
+      root.classList.add('btf-pjax-entering')
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          root.classList.add('btf-pjax-entered')
+          setTimeout(clearTransition, 240)
+        })
+      })
+    }
+
+    btf.removeGlobalFnEvent('pjaxCompleteOnce')
+    document.querySelectorAll('script[data-pjax]').forEach(item => {
+      if (!item.parentNode) return
+      const newScript = document.createElement('script')
+      const content = item.text || item.textContent || ''
+      Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+      newScript.appendChild(document.createTextNode(content))
+      item.parentNode.replaceChild(newScript, item)
+    })
+
+    triggerPjaxFn(window.globalFn.pjaxComplete)
+  })
+
+  document.addEventListener('pjax:error', e => {
+    resetTransition()
+    const responseURL = e.request && e.request.responseURL
+    if (e.request && e.request.status === 404) {
+      true
+        ? pjax.loadUrl('/404.html')
+        : responseURL && (window.location.href = responseURL)
+    } else if (responseURL) {
+      window.location.href = responseURL
+    }
+  })
+
+  requestAnimationFrame(() => root.classList.add('btf-pjax-ready'))
+})</script><script data-cfasync="false">(() => {
+  const loadCounter = () => {
+    if (document.getElementById('busuanzi-script')) return
+    const script = document.createElement('script')
+    script.id = 'busuanzi-script'
+    script.async = true
+    script.src = '//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js'
+    document.body.appendChild(script)
+  }
+  const schedule = () => {
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(loadCounter, { timeout: 1800 })
+    } else {
+      setTimeout(loadCounter, 300)
+    }
+  }
+  if (document.readyState === 'complete') schedule()
+  else window.addEventListener('load', schedule, { once: true })
+})()
+</script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script data-cfasync="false" src="/js/search/local-search.js?v=5.7.3"></script></div></div><!-- hexo injector body_end start --><script data-cfasync="false" data-pjax src="/js/history-calendar.js?v=20261204-1"></script><!-- hexo injector body_end end --><script data-cfasync="false" data-butterfly-live2d>
+  (() => {
+    const initLive2D = () => {
+      if (window.L2Dwidget && window.L2Dwidget.__codexInitialized) return
+      const start = () => {
+        if (!window.L2Dwidget) return
+        window.L2Dwidget.__codexInitialized = true
+        window.L2Dwidget.init({"model":{"jsonPath":"/live2dw/assets/wanko.model.json"},"display":{"position":"left","width":150,"height":300},"mobile":{"show":false},"log":false,"pluginJsPath":"lib/","pluginModelPath":"assets/","pluginRootPath":"live2dw/","tagMode":false})
+      }
+      if (window.L2Dwidget) {
+        start()
+        return
+      }
+      const script = document.createElement('script')
+      script.src = "/live2dw/lib/L2Dwidget.min.js"
+      script.onload = start
+      document.body.appendChild(script)
+    }
+    const schedule = () => {
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(initLive2D, { timeout: 1500 })
+      } else {
+        setTimeout(initLive2D, 300)
+      }
+    }
+    if (document.readyState === 'complete') schedule()
+    else window.addEventListener('load', schedule, { once: true })
+  })()
+  </script></body></html>
