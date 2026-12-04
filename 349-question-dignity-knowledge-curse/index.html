@@ -1,0 +1,1148 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><script data-cfasync="false">(() => {
+  try {
+    const stored = JSON.parse(localStorage.getItem('theme') || 'null')
+    const savedTheme = stored && stored.value
+    const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+    document.documentElement.dataset.theme =
+      savedTheme === 'dark' || savedTheme === 'light'
+        ? savedTheme
+        : systemDark ? 'dark' : 'light'
+  } catch {}
+})()
+</script><script data-cfasync="false">(() => {
+  window.addEventListener('error', event => {
+    const target = event.target
+    if (!target || !target.dataset) return
+
+    if (target.tagName === 'IMG' && target.dataset.btfFallback) {
+      if (target.dataset.btfFallbackApplied) return
+      target.dataset.btfFallbackApplied = 'true'
+      target.src = target.dataset.btfFallback
+      return
+    }
+
+    if (target.tagName === 'LINK' && target.dataset.btfRetry === 'true') {
+      if (target.dataset.btfRetryApplied) return
+      target.dataset.btfRetryApplied = 'true'
+      const retryUrl = new URL(target.href, location.href)
+      retryUrl.searchParams.set('retry', Date.now())
+      target.href = retryUrl.href
+    }
+  }, true)
+})()
+</script><style>html { background-color: #fff; }
+html[data-theme="dark"] { background-color: #121212; }
+#btf-first-paint-guard {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background: #fff;
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 90ms linear;
+}
+html[data-theme="dark"] #btf-first-paint-guard {
+  background: #121212;
+}
+</style><script data-cfasync="false">(() => {
+  const coreReady = new Promise(resolve => {
+    const check = () => {
+      const coreLink = document.querySelector('link[data-btf-core]')
+      if (coreLink && coreLink.sheet) {
+        resolve()
+        return
+      }
+      setTimeout(check, 16)
+    }
+    check()
+  })
+  const domReady = new Promise(resolve => {
+    const check = () => {
+      if (document.readyState === 'loading') {
+        setTimeout(check, 16)
+      } else {
+        resolve()
+      }
+    }
+    check()
+  })
+
+  const nextFrame = () => new Promise(resolve => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(resolve)
+    })
+  })
+
+  const waitForImages = async () => {
+    const images = Array.from(document.images).filter(image => {
+      const rect = image.getBoundingClientRect()
+      return rect.width > 0 &&
+        rect.height > 0 &&
+        rect.bottom > 0 &&
+        rect.right > 0 &&
+        rect.top < innerHeight &&
+        rect.left < innerWidth
+    })
+
+    await Promise.allSettled(images.map(image => {
+      if (image.complete) return Promise.resolve()
+      return typeof image.decode === 'function'
+        ? image.decode()
+        : new Promise(resolve => {
+          image.addEventListener('load', resolve, { once: true })
+          image.addEventListener('error', resolve, { once: true })
+        })
+    }))
+  }
+
+  const waitForAnimations = async () => {
+    if (!document.getAnimations) return
+
+    const pendingAnimations = () => document.getAnimations().filter(animation => {
+      const timing = animation.effect && animation.effect.getComputedTiming()
+      return timing &&
+        Number.isFinite(timing.endTime) &&
+        animation.playState !== 'idle' &&
+        animation.playState !== 'finished'
+    })
+
+    const delay = milliseconds => new Promise(resolve => {
+      setTimeout(resolve, milliseconds)
+    })
+
+    let quietFrames = 0
+    const deadline = performance.now() + 3000
+
+    while (performance.now() < deadline) {
+      const animations = pendingAnimations()
+      if (animations.length) {
+        quietFrames = 0
+        await Promise.allSettled(animations.map(animation => {
+          return Promise.race([animation.finished, delay(250)])
+        }))
+        continue
+      }
+
+      quietFrames += 1
+      if (quietFrames >= 3) return
+      await nextFrame()
+    }
+  }
+
+  Promise.allSettled([domReady, coreReady])
+    .then(() => new Promise(resolve => setTimeout(resolve, 0)))
+    .then(() => document.fonts ? document.fonts.ready : Promise.resolve())
+    .then(() => nextFrame())
+    .then(() => waitForImages())
+    .then(() => waitForAnimations())
+    .then(() => document.fonts ? document.fonts.ready : Promise.resolve())
+    .then(() => waitForAnimations())
+    .then(() => nextFrame())
+    .then(() => {
+      const guard = document.getElementById('btf-first-paint-guard')
+      const finishReveal = () => {
+        if (guard) guard.style.display = 'none'
+        if (document.body) document.body.style.removeProperty('pointer-events')
+        nextFrame().then(() => {
+          document.documentElement.dataset.btfReady = 'true'
+        })
+      }
+
+      if (!guard) {
+        finishReveal()
+        return
+      }
+
+      let revealed = false
+      const revealOnce = () => {
+        if (revealed) return
+        revealed = true
+        finishReveal()
+      }
+      guard.addEventListener('transitionend', revealOnce, { once: true })
+      setTimeout(revealOnce, 160)
+      guard.style.opacity = '0'
+    })
+
+  const hideBeforeNavigation = () => {
+    if (!document.body) return
+    document.body.style.setProperty('pointer-events', 'none', 'important')
+    const guard = document.getElementById('btf-first-paint-guard')
+    if (guard) {
+      guard.style.opacity = '1'
+      guard.style.display = 'block'
+    }
+  }
+
+  window.addEventListener('pagehide', hideBeforeNavigation)
+  window.addEventListener('beforeunload', hideBeforeNavigation)
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return
+    document.body?.style.removeProperty('pointer-events')
+    const guard = document.getElementById('btf-first-paint-guard')
+    if (guard) {
+      guard.style.opacity = '1'
+      guard.style.display = 'none'
+    }
+  })
+})()
+</script><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>被说“这很简单”之后：知识诅咒与提问的尊严 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="本文讨论一种常见的交流经验：提问者还在建立概念，回答者却已把中间步骤自动化，于是“这很简单”成了对话里最省力也最伤人的结论。文中不推断任何具体个人的人格或动机，也不把被轻视的感受冒充为对他人品格的完整证据。  一句话为什么能刺痛人“这个问题很简单”表面上在描述题目，实际同时完成了三件事：  给问题难度下判断； 给提问者的知识水平下判断； 决定自己是否继续解释。  如果提问者真正需要的是一条关键定">
+<meta property="og:type" content="article">
+<meta property="og:title" content="被说“这很简单”之后：知识诅咒与提问的尊严">
+<meta property="og:url" content="https://yuzhang.wang/349-question-dignity-knowledge-curse/index.html">
+<meta property="og:site_name" content="YuZhangWang的领域">
+<meta property="og:description" content="本文讨论一种常见的交流经验：提问者还在建立概念，回答者却已把中间步骤自动化，于是“这很简单”成了对话里最省力也最伤人的结论。文中不推断任何具体个人的人格或动机，也不把被轻视的感受冒充为对他人品格的完整证据。  一句话为什么能刺痛人“这个问题很简单”表面上在描述题目，实际同时完成了三件事：  给问题难度下判断； 给提问者的知识水平下判断； 决定自己是否继续解释。  如果提问者真正需要的是一条关键定">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-question-dignity-cover.svg">
+<meta property="article:published_time" content="2026-12-04T20:18:35.000Z">
+<meta property="article:modified_time" content="2026-12-04T20:18:35.000Z">
+<meta property="article:author" content="YuZhangWang">
+<meta property="article:tag" content="沟通">
+<meta property="article:tag" content="知识社会学">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-question-dignity-cover.svg"><script data-cfasync="false" type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "被说“这很简单”之后：知识诅咒与提问的尊严",
+  "url": "https://yuzhang.wang/349-question-dignity-knowledge-curse/",
+  "image": "https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-question-dignity-cover.svg",
+  "datePublished": "2026-12-04T20:18:35.000Z",
+  "dateModified": "2026-12-04T20:18:35.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "YuZhangWang",
+      "url": "https://yuzhang.wang"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/349-question-dignity-knowledge-curse/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="preload" href="/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/webfonts/fa-brands-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/webfonts/fa-regular-400.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/site-core.css?v=20261204-navigation-19" data-btf-core data-btf-retry="true" fetchpriority="high"><link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.min.css" media="print" onload="this.media='all'"><script data-cfasync="false">
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!true && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const mediaQueryDark = window.matchMedia('(prefers-color-scheme: dark)')
+          const mediaQueryLight = window.matchMedia('(prefers-color-scheme: light)')
+
+          if (theme === undefined) {
+            if (mediaQueryLight.matches) activateLightMode()
+            else if (mediaQueryDark.matches) activateDarkMode()
+            else {
+              const hour = new Date().getHours()
+              const start = 6
+              const end = 18
+              const isNight =
+                start < end
+                    ? hour < start || hour >= end
+                    : hour >= start || hour < end
+              isNight ? activateDarkMode() : activateLightMode()
+            }
+            mediaQueryDark.addEventListener('change', e => {
+              if (saveToLocal.get('theme') === undefined) {
+                e.matches ? activateDarkMode() : activateLightMode()
+              }
+            })
+          } else {
+            theme === 'light' ? activateLightMode() : activateDarkMode()
+          }
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script data-cfasync="false">const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":400,"highlightFullpage":true,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: {"limitCount":500,"languages":{"author":"作者: YuZhangWang","link":"链接: ","source":"来源: YuZhangWang的领域","info":"著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。"}},
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://gcore.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: true,
+  islazyloadPlugin: false,
+  isAnchor: true,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: true
+}</script><script data-cfasync="false" id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '被说“这很简单”之后：知识诅咒与提问的尊严',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="preload" as="image" href="/images/site-avatar.png" fetchpriority="high"><!-- hexo injector head_end start --><link rel="stylesheet" href="/css/history-calendar.css?v=20261204-2"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/rss2.xml" title="YuZhangWang的领域" type="application/rss+xml">
+</head><body style="pointer-events:none"><div id="btf-first-paint-guard" aria-hidden="true"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/images/site-avatar.png" data-btf-fallback="/img/friend_404.gif" alt="avatar" loading='lazy'/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">350</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">399</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="/images/site-avatar.png" alt="Logo" loading="eager" fetchpriority="high"><span class="site-name">YuZhangWang的领域</span></a><a class="nav-page-title" href="/"><span class="site-name">被说“这很简单”之后：知识诅咒与提问的尊严</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">被说“这很简单”之后：知识诅咒与提问的尊严</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="fa-fw post-meta-icon fas fa-history"></i><span class="post-meta-label">更新于</span><time datetime="2026-12-04T20:18:35.000Z" title="更新于 2026-12-05 04:18:35">2026-12-05</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E7%94%9F%E6%B4%BB%E6%84%9F%E6%82%9F/">生活感悟</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">0.2w</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>9 分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:365,&quot;messagePrev&quot;:&quot;距离上次更新已经过去&quot;,&quot;messageNext&quot;:&quot;天,文章内容可能与实际操作有一定出入&quot;,&quot;postUpdate&quot;:&quot;2026-12-05 04:18:35&quot;}" hidden></div><blockquote>
+<p>本文讨论一种常见的交流经验：提问者还在建立概念，回答者却已把中间步骤自动化，于是“这很简单”成了对话里最省力也最伤人的结论。文中不推断任何具体个人的人格或动机，也不把被轻视的感受冒充为对他人品格的完整证据。</p>
+</blockquote>
+<h2 id="一句话为什么能刺痛人"><a href="#一句话为什么能刺痛人" class="headerlink" title="一句话为什么能刺痛人"></a>一句话为什么能刺痛人</h2><p>“这个问题很简单”表面上在描述题目，实际同时完成了三件事：</p>
+<ul>
+<li>给问题难度下判断；</li>
+<li>给提问者的知识水平下判断；</li>
+<li>决定自己是否继续解释。</li>
+</ul>
+<p>如果提问者真正需要的是一条关键定义、一个前置概念或一段最小示例，省略这些内容而只留下“很简单”，并没有完成交流。它只说明回答者知道答案，却没有说明自己能够把答案交付给另一个人。</p>
+<p>知识与教学能力不是同一个变量。一个人能快速完成某件事，通常只证明内部表征已经很压缩；能不能把压缩解开，是另一项能力。</p>
+<h2 id="技能自动化会制造“专家盲区”"><a href="#技能自动化会制造“专家盲区”" class="headerlink" title="技能自动化会制造“专家盲区”"></a>技能自动化会制造“专家盲区”</h2><p>初学者处理一个问题时，要逐项提取规则、比较方案、检查边界，大量步骤都占用工作记忆。熟练者反复练习后，会把一组步骤打包成一个整体模式，几乎自动地识别情境并调用解法。</p>
+<p>这种压缩对性能有利，却使专家很难重建自己不会时的状态。经济学中的“知识诅咒”研究说明，一旦某件事被掌握，人往往会低估它向别人传递的难度。教学研究也反复观察到：教师对学习者困难的预测，常受到自身已自动化知识的影响。</p>
+<p>所以“这很简单”可能不是有意羞辱，而是一种真实的认知错位：</p>
+<blockquote>
+<p>对回答者已经自动化的步骤，并不自动对提问者也可见。</p>
+</blockquote>
+<p>这解释机制，但不自动免除行为后果。理解一个人为什么会显得不耐烦，不等于接受他采用轻蔑的方式结束对话。</p>
+<h2 id="问题简单，不等于问题没有价值"><a href="#问题简单，不等于问题没有价值" class="headerlink" title="问题简单，不等于问题没有价值"></a>问题简单，不等于问题没有价值</h2><p>难度至少可以拆成几个维度：</p>
+<table>
+<thead>
+<tr>
+<th>难度</th>
+<th>含义</th>
+<th>常见误判</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>概念难度</td>
+<td>理解所需前置知识多不多</td>
+<td>把术语命名当成理解</td>
+</tr>
+<tr>
+<td>检索难度</td>
+<td>知道该查哪个词、哪份文档</td>
+<td>把不知道入口当成不会思考</td>
+</tr>
+<tr>
+<td>操作难度</td>
+<td>一次示范能否立即复现</td>
+<td>把没有练过当成没有能力</td>
+</tr>
+<tr>
+<td>提问难度</td>
+<td>能否描述环境、目标与失败现象</td>
+<td>把表达不完整当成问题低劣</td>
+</tr>
+</tbody></table>
+<p>对一个领域内的人，“这个词是什么意思”可能确实简单；对刚进入领域的人，它可能是整个问题的入口。难度取决于双方当前可用的表征，而不是一句脱离语境的客观标签。</p>
+<p>反过来也要承认：专家没有义务把所有入门问题都扩展成一场课程。时间有限，提问者也可能没有做最基本的检索。一个负责任的判断应当是“我现在能提供多深的帮助”，而不是“你提出这个问题说明你很差”。</p>
+<h2 id="为什么“有什么资格”不一定能把问题说清"><a href="#为什么“有什么资格”不一定能把问题说清" class="headerlink" title="为什么“有什么资格”不一定能把问题说清"></a>为什么“有什么资格”不一定能把问题说清</h2><p>被轻视以后，人很容易把争论升级成资格审判：他不过多会一点，凭什么居高临下；我只要找到他的错误，就证明他没有资格。</p>
+<p>这里有三个逻辑跳跃：</p>
+<ol>
+<li><strong>从一次语气推断完整人格。</strong> 不耐心可能是轻视，也可能是当天压力、文本缺失上下文或沟通风格；需要更多证据。</li>
+<li><strong>从某个技术错误推断整体无能。</strong> 一个公式写错，不等于所有工作都无价值；反过来，一篇优秀文章也不等于作者永远不会错。</li>
+<li><strong>从知识更多推断人格更高。</strong> 专业能力能决定解释质量，不能自动授予羞辱他人的权利；同理，被羞辱也不需要用另一个人的职业传闻来补偿。</li>
+</ol>
+<p>“他没有资格贬低我”真正要保护的是一种交流规范：即使知识不对称，仍然应按问题本身讨论，而不是按地位给人排序。</p>
+<p>这个规范最好直接表达出来，而不是靠制造另一个等级秩序来证明。</p>
+<h2 id="好回答不一定长，但应该可执行"><a href="#好回答不一定长，但应该可执行" class="headerlink" title="好回答不一定长，但应该可执行"></a>好回答不一定长，但应该可执行</h2><p>专家可以用很短的方式完成高质量回答。关键不是篇幅，而是有没有帮助对方从当前状态前进一格。</p>
+<p>一个基本结构是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">你说的是哪个具体场景？</span><br><span class="line">这个问题依赖一个前置概念：A。</span><br><span class="line">最小正确例子是：B。</span><br><span class="line">你当前的错误发生在 C。</span><br><span class="line">下一步可以验证：D。</span><br></pre></td></tr></table></figure>
+
+<p>对应五个动作：</p>
+<ul>
+<li>复述问题，确认双方说的不是两件事；</li>
+<li>指出缺失的前置概念；</li>
+<li>给出一个最小例子；</li>
+<li>建议一次可验证的下一步；</li>
+<li>说明当前答案省略了哪些边界。</li>
+</ul>
+<p>如果时间只够一分钟，也可以说：“这里涉及 A，你先看这个定义，再回来讨论 B。”这比“很简单，自己搜”更有信息量，也没有额外牺牲太多时间。</p>
+<h2 id="被轻视时，怎样把对话拉回问题"><a href="#被轻视时，怎样把对话拉回问题" class="headerlink" title="被轻视时，怎样把对话拉回问题"></a>被轻视时，怎样把对话拉回问题</h2><p>情绪上最想做的反击，通常是让对方也体验一次被否定。但真正有用的回应应减少歧义，并留下可验证的记录。</p>
+<p>可以直接问：</p>
+<ul>
+<li>“你判断简单，是因为我刚才少了哪个前置概念？”</li>
+<li>“你能指出最小正确例子吗？”</li>
+<li>“这个答案在哪个版本、平台或输入范围下成立？”</li>
+<li>“如果这里很简单，能否给出一个我可以复现的检查步骤？”</li>
+</ul>
+<p>这些问题的共同点是把“谁更聪明”改成“缺少哪条信息”。如果对方愿意补充，对话还有继续价值；如果对方只重复贬低，那么你得到的信息不是“我不行”，而是“这个渠道无法提供有效帮助”。</p>
+<p>还可以做一件更长期的事：把问题独立整理成最小复现、截图、版本号和预期结果。它会让真正有能力的人更容易接手，也会让旁观者看到谁在提供证据，谁只在提供态度。</p>
+<h2 id="不要用报复证明自己更强"><a href="#不要用报复证明自己更强" class="headerlink" title="不要用报复证明自己更强"></a>不要用报复证明自己更强</h2><p>用三篇文章攻击一个人的技术、性格和职场口碑，短期会带来情绪上的胜利感，长期却会把你的博客变成另一个依靠身份、传闻和贬损维持权威的场所。</p>
+<p>更何况，未经核实的内部口碑具有极低的证据价值：你不知道评价的上下文、样本选择、岗位差异，也无法确认转述有没有变形。把这些材料公开，可能伤害被评价者，也可能伤害提供信息的人。</p>
+<p>真正更强的反击不是证明“你比我更没资格”，而是改变证据等级：</p>
+<ul>
+<li>对他的公开技术结论做可复现的纠错；</li>
+<li>把自己的实验、代码和失败边界公开；</li>
+<li>对不能证实的人格判断保持沉默；</li>
+<li>让讨论标准从“谁瞧不起谁”变成“谁能交付可检验的解释”。</li>
+</ul>
+<p>这不是温和，而是更难。辱骂只需要情绪，纠错需要能力。</p>
+<h2 id="结论"><a href="#结论" class="headerlink" title="结论"></a>结论</h2><p>“这很简单”有时来自知识诅咒，有时来自不耐烦，也可能两者都有。无论原因是哪一种，它都不能替代解释，更不能证明提问者低劣。</p>
+<p>但被轻视之后，最危险的反应是把对方当成必须被摧毁的等级符号。更有效的路径是记住三句话：</p>
+<blockquote>
+<p>问题可以很简单，人仍然值得被尊重。<br>专家可以回答得很短，但应当给出下一步。<br>证明自己更强的最好方式，是让证据比情绪更耐看。</p>
+</blockquote>
+<h2 id="Reference"><a href="#Reference" class="headerlink" title="Reference"></a>Reference</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://doi.org/10.1086/261651">Camerer, Loewenstein, Weber：The Curse of Knowledge in Economic Settings</a></li>
+<li><a target="_blank" rel="noopener" href="https://doi.org/10.1037/0033-2909.125.6.737">Nickerson：How We Know—and Sometimes Misjudge—What Others Know</a></li>
+<li><a target="_blank" rel="noopener" href="https://global.oup.com/academic/product/epistemic-injustice-9780199570522">Miranda Fricker：Epistemic Injustice</a></li>
+</ul>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://yuzhang.wang">YuZhangWang</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://yuzhang.wang/349-question-dignity-knowledge-curse/">https://yuzhang.wang/349-question-dignity-knowledge-curse/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://yuzhang.wang" target="_blank">YuZhangWang的领域</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E6%B2%9F%E9%80%9A/">沟通</a><a class="post-meta__tags" href="/tags/%E7%9F%A5%E8%AF%86%E7%A4%BE%E4%BC%9A%E5%AD%A6/">知识社会学</a></div><div class="post-share"><div class="social-share" data-image="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-question-dignity-cover.svg" data-sites="wechat,qq,weibo"></div><link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script data-cfasync="false" src="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195242695.jpg" target="_blank"><img class="post-qr-code-img" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195242695.jpg" alt="支付宝" loading='lazy'/></a><div class="post-qr-code-desc">支付宝</div></li><li class="reward-item"><a href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195556282.png" target="_blank"><img class="post-qr-code-img" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195556282.png" alt="微信" loading='lazy'/></a><div class="post-qr-code-desc">微信</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/350-bigtech-title-career-capital/" title="大厂 Title 不是现金流：一份职业收益的风险核算"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-bigtech-career-cash-cover.svg" data-btf-fallback="/img/404.jpg" alt="cover of previous post" loading='lazy'><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">大厂 Title 不是现金流：一份职业收益的风险核算</div></div><div class="info-2"><div class="info-item-1"> 本文讨论大厂履历、薪酬结构、内部口碑与职业收益之间的一般关系，不评价任何具体个人，也不使用匿名转述作为某个人表现的证据。大厂当然可能带来高现金、强平台和优秀同事；问题只是：这些收益不能被“进了大厂”四个字自动证明。  为什么 Title 看起来像收益大厂 Title 是一种劳动力市场信号。招聘方无法在几分钟内完整判断一个人的能力，于是会借助可观察标签降低筛选成本。信号经济学早已指出，证书、品牌和履历之所以有价值，是因为它们能影响别人对能力的先验判断。 信号有三条限制：  它依赖招聘方是否相信这个品牌； 它会随岗位、团队和年份变化； 它会随时间折旧。  所以“进入大厂”确实可能提升简历通过率，却不等于已经拿到同等现金，更不等于组织内部已经认可其能力。Title 是可能性，现金流是结果。 四张不同的账同一个年包，至少有四种计价方式。    账本 记录什么 常见混淆    名义总包 基础工资、目标奖金、权益授予价值的宣传口径 把未来授予当成今年到账   已实现现金 税后工资、已发奖金、已归属并能出售的权益 把未归属、未出售资产当成现金   可支配储蓄 现金减去房租、生活、家庭与风险支...</div></div></div></a><a class="pagination-related" href="/348-fluid-stability-conservation/" title="稳定不等于守恒：实时 2D 流体的三项数值审计"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-fluid-audit-cover.svg" data-btf-fallback="/img/404.jpg" alt="cover of next post" loading='lazy'><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">稳定不等于守恒：实时 2D 流体的三项数值审计</div></div><div class="info-2"><div class="info-item-1"> 本文只审计公开文章中的技术表述，不对作者的人格、动机或职业能力作判断。被讨论的文章对 FluidNinja LIVE 2 的管线拆解相当完整，下面的问题主要是“稳定性、守恒、收敛和视觉可信度被混成了同一件事”，而不是说公式全部错误。  先把贡献说清楚《深入拆解 FluidNinja LIVE 2 的 Niagara 实时流体管线》做了很多教程没有做的事：它从速度场、标量场、半拉格朗日平流、压力投影一路讲到 Niagara Stage、空间哈希、动态网格跟随和材质细节。 这些内容足以让读者建立正确的工程直觉。真正值得继续追问的，是文章中几句过强或缺少测量支撑的结论：  半拉格朗日“天然无条件稳定”是否等于结果可靠？ 只需几次卷积与跨帧压力反馈，是否还能称为解泊松方程？ 将二维卷积从 $O(K^2)$ 降到 $O(2K)$，是否就能推出端到端更快？ 画面看起来像流体，是否意味着速度场已近似无散、质量与涡量得到控制？  技术成熟度不体现在把结论说得更满，而体现在知道每个结论需要什么证据。 稳定、收敛、守恒不是同义词数值流体至少有四类彼此不同的性质：    性质 回答的问题 不能自动推...</div></div></div></a></nav><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="giscus-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/images/site-avatar.png" data-btf-fallback="/img/friend_404.gif" alt="avatar" loading="eager" fetchpriority="high"/></div><div class="author-info-name">YuZhangWang</div><div class="author-info-description">PLUSULTRA!</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">350</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">399</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://yuzhang-wang.translate.goog/?_x_tr_sl=zh-CN&amp;_x_tr_tl=en&amp;_x_tr_hl=zh-CN&amp;_x_tr_pto=wapp"><i class="fa-solid fa-earth-americas"></i><span>English Version Blog</span></a><div class="card-info-social-icons"><a class="social-icon" href="mailto:YuZhangWang233@163.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a><a class="social-icon" href="https://github.com/YuZhangWang" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="https://space.bilibili.com/19474542" target="_blank" title="bilibili"><i class="fab fa-bilibili" style="color: #FB7299;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/mmqrcode1615295634051.png" target="_blank" title="WeChat"><i class="fab fa-weixin" style="color: #199D18;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/qrcode_1615295622746.jpg" target="_blank" title="QQ"><i class="fab fa-qq" style="color: #4AABE7;"></i></a><a class="social-icon" href="https://yuzhang.wang/rss2.xml" target="_blank" title="RSS"><i class="fa-solid fa-rss" style="color: #F99C36;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">1.视频发布于B站，文章发布于博客</br> 2.待修复bug:无</br> 3.待优化地方:无</br></div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E5%8F%A5%E8%AF%9D%E4%B8%BA%E4%BB%80%E4%B9%88%E8%83%BD%E5%88%BA%E7%97%9B%E4%BA%BA"><span class="toc-number">1.</span> <span class="toc-text">一句话为什么能刺痛人</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8A%80%E8%83%BD%E8%87%AA%E5%8A%A8%E5%8C%96%E4%BC%9A%E5%88%B6%E9%80%A0%E2%80%9C%E4%B8%93%E5%AE%B6%E7%9B%B2%E5%8C%BA%E2%80%9D"><span class="toc-number">2.</span> <span class="toc-text">技能自动化会制造“专家盲区”</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%97%AE%E9%A2%98%E7%AE%80%E5%8D%95%EF%BC%8C%E4%B8%8D%E7%AD%89%E4%BA%8E%E9%97%AE%E9%A2%98%E6%B2%A1%E6%9C%89%E4%BB%B7%E5%80%BC"><span class="toc-number">3.</span> <span class="toc-text">问题简单，不等于问题没有价值</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E2%80%9C%E6%9C%89%E4%BB%80%E4%B9%88%E8%B5%84%E6%A0%BC%E2%80%9D%E4%B8%8D%E4%B8%80%E5%AE%9A%E8%83%BD%E6%8A%8A%E9%97%AE%E9%A2%98%E8%AF%B4%E6%B8%85"><span class="toc-number">4.</span> <span class="toc-text">为什么“有什么资格”不一定能把问题说清</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A5%BD%E5%9B%9E%E7%AD%94%E4%B8%8D%E4%B8%80%E5%AE%9A%E9%95%BF%EF%BC%8C%E4%BD%86%E5%BA%94%E8%AF%A5%E5%8F%AF%E6%89%A7%E8%A1%8C"><span class="toc-number">5.</span> <span class="toc-text">好回答不一定长，但应该可执行</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A2%AB%E8%BD%BB%E8%A7%86%E6%97%B6%EF%BC%8C%E6%80%8E%E6%A0%B7%E6%8A%8A%E5%AF%B9%E8%AF%9D%E6%8B%89%E5%9B%9E%E9%97%AE%E9%A2%98"><span class="toc-number">6.</span> <span class="toc-text">被轻视时，怎样把对话拉回问题</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8D%E8%A6%81%E7%94%A8%E6%8A%A5%E5%A4%8D%E8%AF%81%E6%98%8E%E8%87%AA%E5%B7%B1%E6%9B%B4%E5%BC%BA"><span class="toc-number">7.</span> <span class="toc-text">不要用报复证明自己更强</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E8%AE%BA"><span class="toc-number">8.</span> <span class="toc-text">结论</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Reference"><span class="toc-number">9.</span> <span class="toc-text">Reference</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/350-bigtech-title-career-capital/" title="大厂 Title 不是现金流：一份职业收益的风险核算"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-bigtech-career-cash-cover.svg" data-btf-fallback="/img/404.jpg" alt="大厂 Title 不是现金流：一份职业收益的风险核算" loading='lazy'/></a><div class="content"><a class="title" href="/350-bigtech-title-career-capital/" title="大厂 Title 不是现金流：一份职业收益的风险核算">大厂 Title 不是现金流：一份职业收益的风险核算</a><time datetime="2026-12-04T20:19:10.000Z" title="更新于 2026-12-05 04:19:10">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/349-question-dignity-knowledge-curse/" title="被说“这很简单”之后：知识诅咒与提问的尊严"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-question-dignity-cover.svg" data-btf-fallback="/img/404.jpg" alt="被说“这很简单”之后：知识诅咒与提问的尊严" loading='lazy'/></a><div class="content"><a class="title" href="/349-question-dignity-knowledge-curse/" title="被说“这很简单”之后：知识诅咒与提问的尊严">被说“这很简单”之后：知识诅咒与提问的尊严</a><time datetime="2026-12-04T20:18:35.000Z" title="更新于 2026-12-05 04:18:35">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/348-fluid-stability-conservation/" title="稳定不等于守恒：实时 2D 流体的三项数值审计"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-fluid-audit-cover.svg" data-btf-fallback="/img/404.jpg" alt="稳定不等于守恒：实时 2D 流体的三项数值审计" loading='lazy'/></a><div class="content"><a class="title" href="/348-fluid-stability-conservation/" title="稳定不等于守恒：实时 2D 流体的三项数值审计">稳定不等于守恒：实时 2D 流体的三项数值审计</a><time datetime="2026-12-04T20:17:59.000Z" title="更新于 2026-12-05 04:17:59">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/347-information-theoretic-privacy/" title="数据没上传不等于信息没泄露：从条件互信息到差分隐私"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-information-privacy-cover.svg" data-btf-fallback="/img/404.jpg" alt="数据没上传不等于信息没泄露：从条件互信息到差分隐私" loading='lazy'/></a><div class="content"><a class="title" href="/347-information-theoretic-privacy/" title="数据没上传不等于信息没泄露：从条件互信息到差分隐私">数据没上传不等于信息没泄露：从条件互信息到差分隐私</a><time datetime="2026-12-04T19:53:55.000Z" title="更新于 2026-12-05 03:53:55">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/346-distributed-sgd-time-to-target/" title="每轮更快不等于收敛更快：分布式 SGD 的时间到目标分析"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-distributed-efficiency-cover.svg" data-btf-fallback="/img/404.jpg" alt="每轮更快不等于收敛更快：分布式 SGD 的时间到目标分析" loading='lazy'/></a><div class="content"><a class="title" href="/346-distributed-sgd-time-to-target/" title="每轮更快不等于收敛更快：分布式 SGD 的时间到目标分析">每轮更快不等于收敛更快：分布式 SGD 的时间到目标分析</a><time datetime="2026-12-04T19:53:20.000Z" title="更新于 2026-12-05 03:53:20">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/345-dirichlet-federated-partition/" title="Dirichlet 不是一个 α：联邦学习中的方向、浓度与样本约束"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@fffac0eea4b6b3c6ad3d985ef91bcfbc68a2ec7e/img/20261205-dirichlet-federated-cover.svg" data-btf-fallback="/img/404.jpg" alt="Dirichlet 不是一个 α：联邦学习中的方向、浓度与样本约束" loading='lazy'/></a><div class="content"><a class="title" href="/345-dirichlet-federated-partition/" title="Dirichlet 不是一个 α：联邦学习中的方向、浓度与样本约束">Dirichlet 不是一个 α：联邦学习中的方向、浓度与样本约束</a><time datetime="2026-12-04T19:52:45.000Z" title="更新于 2026-12-05 03:52:45">2026-12-05</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"></div><div class="footer_custom_text"><div class="coin-title"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" alt="Moe" style="height:1.3em" loading='lazy'/>&nbsp;萌ICP备<a href="https://icp.gov.moe/?keyword=20238869" target="_blank" rel="noopener noreferrer">20238869</a>号&nbsp;<i class="fa-fw fas fa-duotone fa-cat"></i>&nbsp;<a href="https://github.com/YuZhangWang" target="_blank" rel="noopener noreferrer">YuZhangWang</a>&nbsp;©2019-Present</div><div class="coin-title">Powered By&nbsp;<a href="https://hexo.io/zh-cn/index.html" target="_blank" rel="noopener noreferrer">Hexo</a>&nbsp;|&nbsp;Theme By&nbsp;<a href="https://github.com/jerryc127/hexo-theme-butterfly" target="_blank" rel="noopener noreferrer">Butterfly</a></div><div class="coin-title"><a href="https://www.cloudflare.com" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202509140110525.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures01@main/img/20210826081712.svg" alt="Cloudflare" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://www.jsdelivr.com" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" alt="Jsdelivr" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://blogwe.com/" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" alt="博客大全" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://vim-adventures.com/" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" alt="vim-adventures" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://qwerty.kaiyi.cool/" target="_blank" rel="nofollow noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" alt="qwerty-learner" style="height:1.3em" loading='lazy'/></a></div></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script data-cfasync="false" src="/js/utils.js?v=20261205-load-comment-guard-1"></script><script data-cfasync="false" src="/js/main.js?v=20261205-caption-controls-1"></script><script data-cfasync="false" src="https://gcore.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.umd.min.js"></script><script data-cfasync="false" src="/js/instantpage.js?v=5.2.0" type="module"></script><div class="js-pjax"><script data-cfasync="false">(() => {
+  const parseViewBox = viewBox => {
+    if (!viewBox) return null
+    const parts = viewBox.trim().split(/[\s,]+/).map(n => Number(n))
+    if (parts.length !== 4 || parts.some(n => Number.isNaN(n))) return null
+    return parts
+  }
+
+  const getSvgViewBox = svg => {
+    const attr = parseViewBox(svg.getAttribute('viewBox'))
+    if (attr) return attr
+
+    // Fallback: use bbox to build a viewBox
+    try {
+      const bbox = svg.getBBox()
+      if (bbox && bbox.width && bbox.height) return [bbox.x, bbox.y, bbox.width, bbox.height]
+    } catch (e) {
+      // getBBox may fail on some edge cases; ignore
+    }
+
+    const w = Number(svg.getAttribute('width')) || 0
+    const h = Number(svg.getAttribute('height')) || 0
+    if (w > 0 && h > 0) return [0, 0, w, h]
+    return [0, 0, 100, 100]
+  }
+
+  const setSvgViewBox = (svg, vb) => {
+    svg.setAttribute('viewBox', `${vb[0]} ${vb[1]} ${vb[2]} ${vb[3]}`)
+  }
+
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
+
+  const openSvgInNewTab = ({ source, initViewBox }) => {
+    const getClonedSvg = () => {
+      if (typeof source === 'string') {
+        const template = document.createElement('template')
+        template.innerHTML = source.trim()
+        const svg = template.content.querySelector('svg')
+        return svg ? svg.cloneNode(true) : null
+      }
+      if (source && typeof source.cloneNode === 'function') {
+        return source.cloneNode(true)
+      }
+      return null
+    }
+
+    const clone = getClonedSvg()
+    if (!clone) return
+    if (initViewBox && initViewBox.length === 4) {
+      clone.setAttribute('viewBox', initViewBox.join(' '))
+    }
+    if (!clone.getAttribute('xmlns')) clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+    if (!clone.getAttribute('xmlns:xlink') && clone.innerHTML.includes('xlink:')) {
+      clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink')
+    }
+    // inject background to match current theme
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
+    const bg = getComputedStyle(document.body).backgroundColor || (isDark ? '#1e1e1e' : '#ffffff')
+    if (!clone.style.background) clone.style.background = bg
+
+    const serializer = new XMLSerializer()
+    const svgSource = serializer.serializeToString(clone)
+    const htmlSource = `<!doctype html><html><head><meta charset="utf-8" />
+      <style>
+        html, body { width: 100%; height: 100%; margin: 0; display: flex; align-items: center; justify-content: center; background: ${bg}; }
+        svg { max-width: 100%; max-height: 100%; height: auto; width: auto; }
+      </style>
+      </head><body>${svgSource}<\/body><\/html>`
+    const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    window.open(url, '_blank', 'noopener')
+
+    setTimeout(() => URL.revokeObjectURL(url), 5000)
+  }
+
+  const attachMermaidViewerButton = wrap => {
+    let btn = wrap.querySelector('.mermaid-open-btn')
+    if (!btn) {
+      btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'mermaid-open-btn'
+      wrap.appendChild(btn)
+    }
+
+    btn.innerHTML = '<i class="fa fa-search fa-fw" aria-hidden="true"></i>'
+
+    if (!btn.__mermaidViewerBound) {
+      btn.addEventListener('click', e => {
+        e.preventDefault()
+        e.stopPropagation()
+        const svg = wrap.__mermaidOriginalSvg || wrap.querySelector('svg')
+        if (!svg) return
+        const initViewBox = wrap.__mermaidInitViewBox
+        openSvgInNewTab({ source: svg, initViewBox })
+      })
+      btn.__mermaidViewerBound = true
+    }
+  }
+
+  // Zoom around a point (px, py) in the SVG viewport (in viewBox coordinates)
+  const zoomAtPoint = (vb, factor, px, py) => {
+    const w = vb[2] * factor
+    const h = vb[3] * factor
+    const nx = px - (px - vb[0]) * factor
+    const ny = py - (py - vb[1]) * factor
+    return [nx, ny, w, h]
+  }
+
+  const initMermaidGestures = wrap => {
+    // Clean up previous event listeners and pending frames
+    if (wrap.__mermaidAbortController) {
+      wrap.__mermaidAbortController.abort()
+      if (wrap.__mermaidRafId) cancelAnimationFrame(wrap.__mermaidRafId)
+    }
+    const ac = new AbortController()
+    wrap.__mermaidAbortController = ac
+    const svg = wrap.querySelector('svg')
+    if (!svg) return
+
+    // Ensure viewBox exists so gestures always work
+    const initVb = getSvgViewBox(svg)
+    wrap.__mermaidInitViewBox = initVb
+    wrap.__mermaidCurViewBox = initVb.slice()
+    setSvgViewBox(svg, initVb)
+    // Disable default gestures to prevent scroll chaining and pinch-zoom penetration in Chrome
+    svg.style.touchAction = 'none'
+
+    // Cache BoundingClientRect, throttled on scroll to reduce reflow
+    let cachedRect = svg.getBoundingClientRect()
+    let rectDirty = false
+    const markRectDirty = () => { rectDirty = true }
+    window.addEventListener('resize', markRectDirty, { signal: ac.signal })
+    window.addEventListener('scroll', markRectDirty, { signal: ac.signal, capture: true })
+    const getRect = () => {
+      if (rectDirty) {
+        cachedRect = svg.getBoundingClientRect()
+        rectDirty = false
+      }
+      return cachedRect
+    }
+
+    // Precompute clamp bounds from initial viewBox
+    const minW = initVb[2] * 0.1
+    const maxW = initVb[2] * 10
+    const minH = initVb[3] * 0.1
+    const maxH = initVb[3] * 10
+    const clampVb = vb => {
+      const out = vb.slice()
+      out[2] = clamp(out[2], minW, maxW)
+      out[3] = clamp(out[3], minH, maxH)
+      return out
+    }
+
+    // Throttle DOM updates using requestAnimationFrame
+    let pendingVb = null
+    let rafId = null
+    const applyVb = () => {
+      if (pendingVb) {
+        wrap.__mermaidCurViewBox = pendingVb
+        setSvgViewBox(svg, pendingVb)
+        pendingVb = null
+      }
+      rafId = null
+      wrap.__mermaidRafId = null
+    }
+    const setCurVb = vb => {
+      pendingVb = clampVb(vb)
+      if (!rafId) {
+        rafId = requestAnimationFrame(applyVb)
+        wrap.__mermaidRafId = rafId
+      }
+    }
+
+    const state = {
+      pointers: new Map(),
+      startVb: null,
+      startDist: 0,
+      lastPointerX: 0,
+      lastPointerY: 0
+    }
+
+    const onPointerDown = e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return
+      svg.setPointerCapture(e.pointerId)
+      const curVb = wrap.__mermaidCurViewBox
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (state.pointers.size === 1) {
+        state.startVb = curVb.slice()
+        state.lastPointerX = e.clientX
+        state.lastPointerY = e.clientY
+      } else if (state.pointers.size === 2) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        state.startDist = Math.hypot(dx, dy)
+        state.startVb = curVb.slice()
+      }
+    }
+
+    const onPointerMove = e => {
+      if (!state.pointers.has(e.pointerId)) return
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      const curVb = wrap.__mermaidCurViewBox
+      const rect = getRect()
+      if (state.pointers.size === 1 && state.startVb) {
+        const p = state.pointers.values().next().value
+        const dxClient = p.x - state.lastPointerX
+        const dyClient = p.y - state.lastPointerY
+        state.lastPointerX = p.x
+        state.lastPointerY = p.y
+        const dx = dxClient * (curVb[2] / rect.width)
+        const dy = dyClient * (curVb[3] / rect.height)
+        setCurVb([curVb[0] - dx, curVb[1] - dy, curVb[2], curVb[3]])
+        return
+      }
+      if (state.pointers.size === 2 && state.startVb && state.startDist > 0) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        const dist = Math.hypot(dx, dy)
+        if (!dist) return
+        const factor = state.startDist / dist
+        const cx = (pts[0].x + pts[1].x) / 2
+        const cy = (pts[0].y + pts[1].y) / 2
+        const px = curVb[0] + (cx - rect.left) * (curVb[2] / rect.width)
+        const py = curVb[1] + (cy - rect.top) * (curVb[3] / rect.height)
+        setCurVb(zoomAtPoint(state.startVb, factor, px, py))
+      }
+    }
+
+    const onPointerUpOrCancel = e => {
+      // Release PointerCapture to avoid event capture anomalies
+      if (svg.hasPointerCapture && svg.hasPointerCapture(e.pointerId)) {
+        svg.releasePointerCapture(e.pointerId)
+      }
+      state.pointers.delete(e.pointerId)
+      if (state.pointers.size === 0) {
+        state.startVb = null
+        state.startDist = 0
+      } else if (state.pointers.size === 1) {
+        const p = state.pointers.values().next().value
+        state.lastPointerX = p.x
+        state.lastPointerY = p.y
+      }
+    }
+
+    const onWheel = e => {
+      // Prevent event bubbling from triggering external scroll
+      e.preventDefault()
+      e.stopPropagation()
+      // Normalize deltaY across deltaMode (Chrome uses pixels, Safari uses lines)
+      let delta = e.deltaY
+      if (e.deltaMode === 1) delta *= 16
+      else if (e.deltaMode === 2) delta *= 400
+
+      // Continuous zoom factor: smoother than fixed 1.1/0.9 steps
+      const zoomFactor = Math.pow(1.001, delta)
+
+      const curVb = wrap.__mermaidCurViewBox
+      const rect = getRect()
+      const px = curVb[0] + (e.clientX - rect.left) * (curVb[2] / rect.width)
+      const py = curVb[1] + (e.clientY - rect.top) * (curVb[3] / rect.height)
+      setCurVb(zoomAtPoint(curVb, zoomFactor, px, py))
+    }
+
+    const onDblClick = () => {
+      const init = wrap.__mermaidInitViewBox
+      if (init) setCurVb(init)
+    }
+
+    svg.addEventListener('pointerdown', onPointerDown, { signal: ac.signal })
+    svg.addEventListener('pointermove', onPointerMove, { signal: ac.signal })
+    svg.addEventListener('pointerup', onPointerUpOrCancel, { signal: ac.signal })
+    svg.addEventListener('pointercancel', onPointerUpOrCancel, { signal: ac.signal })
+    svg.addEventListener('wheel', onWheel, { passive: false, signal: ac.signal })
+    svg.addEventListener('dblclick', onDblClick, { signal: ac.signal })
+  }
+
+  const runMermaid = ele => {
+    window.loadMermaid = true
+    const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default'
+    ele.forEach((item, index) => {
+      const mermaidSrc = item.firstElementChild
+      // Clean up event listeners and stale content before re-rendering
+      if (item.__mermaidAbortController) {
+        item.__mermaidAbortController.abort()
+      }
+      const oldSvg = item.querySelector('svg')
+      if (oldSvg) oldSvg.remove()
+      const oldError = item.querySelector('.mermaid-error')
+      if (oldError) oldError.remove()
+      let config = {}
+      try {
+        config = mermaidSrc.dataset.config ? JSON.parse(mermaidSrc.dataset.config) : {}
+      } catch (e) {
+        console.warn('[mermaid] failed to parse dataset.config:', e)
+      }
+      if (!config.theme) {
+        config.theme = theme
+      }
+      const mermaidThemeConfig = `%%{init: ${JSON.stringify(config)}}%%\n`
+      const mermaidID = `mermaid-${index}`
+      const mermaidDefinition = mermaidThemeConfig + mermaidSrc.textContent
+
+      const renderMermaid = svg => {
+        mermaidSrc.insertAdjacentHTML('afterend', svg)
+        const renderedSvg = item.querySelector('svg')
+        const renderedViewBox = renderedSvg && getSvgViewBox(renderedSvg)
+        if (renderedViewBox && renderedViewBox[2] / renderedViewBox[3] > 12) {
+          item.classList.add('mermaid-panorama')
+        }
+        if (true) initMermaidGestures(item)
+        item.__mermaidOriginalSvg = svg
+        if (true) attachMermaidViewerButton(item)
+      }
+
+      const handleError = err => {
+        console.error(`[mermaid] render failed for block #${index}:`, err)
+        const errorEl = document.createElement('div')
+        errorEl.className = 'mermaid-error'
+        errorEl.textContent = `Mermaid render error: ${err.message || err}`
+        mermaidSrc.insertAdjacentElement('afterend', errorEl)
+      }
+
+      try {
+        const renderFn = mermaid.render(mermaidID, mermaidDefinition)
+        // mermaid v9 and v10 compatibility
+        if (typeof renderFn === 'string') {
+          renderMermaid(renderFn)
+        } else {
+          renderFn.then(({ svg }) => renderMermaid(svg)).catch(handleError)
+        }
+      } catch (err) {
+        handleError(err)
+      }
+    })
+  }
+
+  const codeToMermaid = $article => {
+    const codeMermaidEle = $article.querySelectorAll('pre > code.mermaid')
+    if (codeMermaidEle.length === 0) return
+
+    codeMermaidEle.forEach(ele => {
+      const preEle = document.createElement('pre')
+      preEle.className = 'mermaid-src'
+      preEle.hidden = true
+      preEle.textContent = ele.textContent
+      const newEle = document.createElement('div')
+      newEle.className = 'mermaid-wrap'
+      newEle.appendChild(preEle)
+      ele.parentNode.replaceWith(newEle)
+    })
+  }
+
+  const loadMermaid = () => {
+    const $article = document.getElementById('article-container')
+    if (!$article) return
+
+    if (true) codeToMermaid($article)
+    const $mermaid = $article.querySelectorAll('.mermaid-wrap')
+    if ($mermaid.length === 0) return
+
+    const runMermaidFn = () => runMermaid($mermaid)
+    btf.addGlobalFn('themeChange', runMermaidFn, 'mermaid')
+    window.loadMermaid ? runMermaidFn() : btf.getScript('/js/mermaid.min.js?v=12.4.0').then(runMermaidFn)
+  }
+
+  btf.addGlobalFn('encrypt', loadMermaid, 'mermaid')
+  window.pjax ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid)
+})()</script><script data-cfasync="false">(() => {
+  const hasShuoshuoData = false
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo' && hasShuoshuoData
+  const option = {"data-mapping":"title","data-strict":1,"data-reactions-enabled":1,"data-emit-metadata":0,"data-input-position":"top","data-lang":"zh-CN"}
+
+  const getGiscusTheme = theme => theme === 'dark' ? 'dark' : 'light'
+
+  const createScriptElement = config => {
+    const ele = document.createElement('script')
+    Object.entries(config).forEach(([key, value]) => {
+      ele.setAttribute(key, value)
+    })
+    return ele
+  }
+
+  const loadGiscus = (el = document, key) => {
+    const mappingConfig = isShuoshuo
+      ? { 'data-mapping': 'specific', 'data-term': key }
+      : { 'data-mapping': (option && option['data-mapping']) || 'pathname' }
+
+    const giscusConfig = {
+      src: 'https://giscus.app/client.js',
+      'data-repo': 'YuZhangWang/YuZhangWang.github.io',
+      'data-repo-id': 'MDEwOlJlcG9zaXRvcnkzNDY4MTQyNjE=',
+      'data-category-id': 'DIC_kwDOFKv3Nc4CQ6NC',
+      'data-theme': getGiscusTheme(document.documentElement.getAttribute('data-theme')),
+      'data-reactions-enabled': '1',
+      crossorigin: 'anonymous',
+      async: true,
+      ...option,
+      ...mappingConfig
+    }
+
+    const scriptElement = createScriptElement(giscusConfig)
+
+    el.querySelector('#giscus-wrap').appendChild(scriptElement)
+
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyGiscus = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+  }
+
+  const changeGiscusTheme = theme => {
+    const iframe = document.querySelector('#giscus-wrap iframe')
+    if (iframe) {
+      const message = {
+        giscus: {
+          setConfig: {
+            theme: getGiscusTheme(theme)
+          }
+        }
+      }
+      iframe.contentWindow.postMessage(message, 'https://giscus.app')
+    }
+  }
+
+  btf.addGlobalFn('themeChange', changeGiscusTheme, 'giscus')
+
+  if (isShuoshuo) {
+    'Giscus' === 'Giscus'
+      ? window.shuoshuoComment = { loadComment: loadGiscus }
+      : window.loadOtherComment = loadGiscus
+    return
+  }
+
+  if ('Giscus' === 'Giscus' || !true) {
+    if (true) btf.loadComment(document.getElementById('giscus-wrap'), loadGiscus)
+    else loadGiscus()
+  } else {
+    window.loadOtherComment = loadGiscus
+  }
+})()</script></div><script data-cfasync="false" defer src="/js/air-conditioner-cache-cleanup.js?v=20261201"></script><script data-cfasync="false">(() => {
+  const loadRibbon = () => {
+    if (document.getElementById('ribbon')) return
+    const script = document.createElement('script')
+    script.id = 'ribbon'
+    script.src = '/js/canvas-ribbon.min.js?v=20261204-1'
+    script.setAttribute('size', '150')
+    script.setAttribute('alpha', '0.6')
+    script.setAttribute('zIndex', '-1')
+    script.setAttribute('mobile', 'true')
+    script.dataset.click = 'false'
+    script.onload = () => {
+      requestAnimationFrame(() => {
+        const canvas = Array.from(document.body.children)
+          .find(element => element.tagName === 'CANVAS' && !element.id)
+        if (!canvas) return
+        canvas.id = 'ribbon-canvas'
+        document.documentElement.classList.add('ribbon-ready')
+      })
+    }
+    document.body.appendChild(script)
+  }
+  const schedule = () => {
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(loadRibbon, { timeout: 1200 })
+    } else {
+      setTimeout(loadRibbon, 200)
+    }
+  }
+  if (document.readyState === 'complete') schedule()
+  else window.addEventListener('load', schedule, { once: true })
+})()
+</script><script data-cfasync="false" src="/js/pjax.min.js?v=0.2.8" defer="defer"></script><script data-cfasync="false">document.addEventListener('DOMContentLoaded', () => {
+  const pjaxSelectors = ["meta[property=\"og:image\"]","meta[property=\"og:title\"]","meta[property=\"og:url\"]","meta[property=\"og:description\"]","link[rel=\"canonical\"]","head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
+  const root = document.documentElement
+  const transitionClassNames = [
+    'btf-pjax-ready',
+    'btf-pjax-leaving',
+    'btf-pjax-entering',
+    'btf-pjax-entered'
+  ]
+
+  const clearTransition = () => {
+    root.classList.remove(...transitionClassNames.slice(1))
+  }
+
+  const resetTransition = () => {
+    clearTransition()
+    requestAnimationFrame(() => root.classList.add('btf-pjax-ready'))
+  }
+
+  window.pjax = new Pjax({
+    elements: 'a:not([target="_blank"]):not([data-fancybox])',
+    selectors: pjaxSelectors,
+    cacheBust: false,
+    analytics: false,
+    scrollRestoration: false
+  })
+
+  const triggerPjaxFn = (val) => {
+    if (!val) return
+    Object.values(val).forEach(fn => {
+      try {
+        fn()
+      } catch (err) {
+        console.debug('Pjax callback failed:', err)
+      }
+    })
+  }
+
+  document.addEventListener('pjax:send', () => {
+    document.body?.setAttribute('aria-busy', 'true')
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.classList.remove('btf-pjax-entering', 'btf-pjax-entered')
+      root.classList.add('btf-pjax-ready', 'btf-pjax-leaving')
+    }
+
+    // removeEventListener
+    btf.removeGlobalFnEvent('pjaxSendOnce')
+    btf.removeGlobalFnEvent('themeChange')
+
+    // reset readmode
+    const $bodyClassList = document.body.classList
+    if ($bodyClassList.contains('read-mode')) $bodyClassList.remove('read-mode')
+
+    triggerPjaxFn(window.globalFn.pjaxSend)
+  })
+
+  document.addEventListener('pjax:complete', () => {
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.classList.remove('btf-pjax-leaving')
+      root.classList.add('btf-pjax-entering')
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          root.classList.add('btf-pjax-entered')
+          setTimeout(() => {
+            clearTransition()
+            document.body?.removeAttribute('aria-busy')
+          }, 180)
+        })
+      })
+    } else {
+      document.body?.removeAttribute('aria-busy')
+    }
+
+    btf.removeGlobalFnEvent('pjaxCompleteOnce')
+    document.querySelectorAll('script[data-pjax]').forEach(item => {
+      if (!item.parentNode) return
+      const newScript = document.createElement('script')
+      const content = item.text || item.textContent || ''
+      Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+      newScript.appendChild(document.createTextNode(content))
+      item.parentNode.replaceChild(newScript, item)
+    })
+
+    triggerPjaxFn(window.globalFn.pjaxComplete)
+  })
+
+  document.addEventListener('pjax:error', e => {
+    resetTransition()
+    document.body?.removeAttribute('aria-busy')
+    const responseURL = e.request && e.request.responseURL
+    if (e.request && e.request.status === 404) {
+      true
+        ? pjax.loadUrl('/404.html')
+        : responseURL && (window.location.href = responseURL)
+    } else if (responseURL) {
+      window.location.href = responseURL
+    }
+  })
+
+  requestAnimationFrame(() => root.classList.add('btf-pjax-ready'))
+})</script><script data-cfasync="false">(() => {
+  const loadCounter = () => {
+    if (document.getElementById('busuanzi-script')) return
+    const script = document.createElement('script')
+    script.id = 'busuanzi-script'
+    script.async = true
+    script.src = '//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js'
+    document.body.appendChild(script)
+  }
+  const schedule = () => {
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(loadCounter, { timeout: 1800 })
+    } else {
+      setTimeout(loadCounter, 300)
+    }
+  }
+  if (document.readyState === 'complete') schedule()
+  else window.addEventListener('load', schedule, { once: true })
+})()
+</script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script data-cfasync="false" src="/js/search/local-search.js?v=5.7.3"></script></div></div><!-- hexo injector body_end start --><script data-cfasync="false" data-pjax src="/js/history-calendar.js?v=20261204-3"></script><!-- hexo injector body_end end --><script data-cfasync="false" data-butterfly-live2d>
+  (() => {
+    const initLive2D = () => {
+      if (window.L2Dwidget && window.L2Dwidget.__codexInitialized) return
+      const start = () => {
+        if (!window.L2Dwidget) return
+        window.L2Dwidget.__codexInitialized = true
+        window.L2Dwidget.init({"model":{"jsonPath":"/live2dw/assets/wanko.model.json"},"display":{"position":"left","width":150,"height":300},"mobile":{"show":false},"log":false,"pluginJsPath":"lib/","pluginModelPath":"assets/","pluginRootPath":"live2dw/","tagMode":false})
+      }
+      if (window.L2Dwidget) {
+        start()
+        return
+      }
+      const script = document.createElement('script')
+      script.src = "/live2dw/lib/L2Dwidget.min.js"
+      script.onload = start
+      document.body.appendChild(script)
+    }
+    const schedule = () => {
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(initLive2D, { timeout: 1500 })
+      } else {
+        setTimeout(initLive2D, 300)
+      }
+    }
+    if (document.readyState === 'complete') schedule()
+    else window.addEventListener('load', schedule, { once: true })
+  })()
+  </script></body></html>
