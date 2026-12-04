@@ -29,7 +29,8 @@
   box-shadow: 0 12px 34px rgba(36, 93, 133, 0.06);
 }
 
-.aircon-credit > img {
+.aircon-credit > img,
+.aircon-credit > a > img {
   display: block;
   flex: none;
   width: 72px;
@@ -38,6 +39,15 @@
   border-radius: 20px;
   background: var(--card-bg);
   object-fit: cover;
+}
+
+.aircon-credit > a {
+  display: block;
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--card-bg);
 }
 
 .aircon-credit__eyebrow {
@@ -124,7 +134,14 @@
     border-radius: 18px;
   }
 
-  .aircon-credit > img {
+  .aircon-credit > img,
+  .aircon-credit > a > img {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+  }
+
+  .aircon-credit > a {
     width: 54px;
     height: 54px;
     border-radius: 16px;
