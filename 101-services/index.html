@@ -37,7 +37,9 @@ html[data-theme="dark"] { background-color: #121212; }
   inset: 0;
   z-index: 2147483647;
   background: #fff;
-  pointer-events: none;
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 90ms linear;
 }
 html[data-theme="dark"] #btf-first-paint-guard {
   background: #121212;
@@ -92,14 +94,35 @@ html[data-theme="dark"] #btf-first-paint-guard {
   const waitForAnimations = async () => {
     if (!document.getAnimations) return
 
-    const animations = document.getAnimations().filter(animation => {
+    const pendingAnimations = () => document.getAnimations().filter(animation => {
       const timing = animation.effect && animation.effect.getComputedTiming()
       return timing &&
         Number.isFinite(timing.endTime) &&
+        animation.playState !== 'idle' &&
         animation.playState !== 'finished'
     })
 
-    await Promise.allSettled(animations.map(animation => animation.finished))
+    const delay = milliseconds => new Promise(resolve => {
+      setTimeout(resolve, milliseconds)
+    })
+
+    let quietFrames = 0
+    const deadline = performance.now() + 3000
+
+    while (performance.now() < deadline) {
+      const animations = pendingAnimations()
+      if (animations.length) {
+        quietFrames = 0
+        await Promise.allSettled(animations.map(animation => {
+          return Promise.race([animation.finished, delay(250)])
+        }))
+        continue
+      }
+
+      quietFrames += 1
+      if (quietFrames >= 3) return
+      await nextFrame()
+    }
   }
 
   Promise.allSettled([domReady, coreReady])
@@ -112,25 +135,50 @@ html[data-theme="dark"] #btf-first-paint-guard {
     .then(() => nextFrame())
     .then(() => {
       const guard = document.getElementById('btf-first-paint-guard')
-      if (guard) guard.style.display = 'none'
-      if (document.body) document.body.style.removeProperty('visibility')
-      document.documentElement.dataset.btfReady = 'true'
+      const finishReveal = () => {
+        if (guard) guard.style.display = 'none'
+        if (document.body) document.body.style.removeProperty('pointer-events')
+        nextFrame().then(() => {
+          document.documentElement.dataset.btfReady = 'true'
+        })
+      }
+
+      if (!guard) {
+        finishReveal()
+        return
+      }
+
+      let revealed = false
+      const revealOnce = () => {
+        if (revealed) return
+        revealed = true
+        finishReveal()
+      }
+      guard.addEventListener('transitionend', revealOnce, { once: true })
+      setTimeout(revealOnce, 160)
+      guard.style.opacity = '0'
     })
 
   const hideBeforeNavigation = () => {
     if (!document.body) return
-    document.body.style.setProperty('visibility', 'hidden', 'important')
+    document.body.style.setProperty('pointer-events', 'none', 'important')
     const guard = document.getElementById('btf-first-paint-guard')
-    if (guard) guard.style.display = 'block'
+    if (guard) {
+      guard.style.opacity = '1'
+      guard.style.display = 'block'
+    }
   }
 
   window.addEventListener('pagehide', hideBeforeNavigation)
   window.addEventListener('beforeunload', hideBeforeNavigation)
   window.addEventListener('pageshow', event => {
     if (!event.persisted) return
-    document.body?.style.removeProperty('visibility')
+    document.body?.style.removeProperty('pointer-events')
     const guard = document.getElementById('btf-first-paint-guard')
-    if (guard) guard.style.display = 'none'
+    if (guard) {
+      guard.style.opacity = '1'
+      guard.style.display = 'none'
+    }
   })
 })()
 </script><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>最近剁手的服务 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="博客博客搭建采用了GithubPage的服务，同时使用Github仓库做图床. 图床工具手机端使用的是咕咚云图,这款软件是字节跳动的大佬开发的,做的比较有质感,Github上创建一个仓库,在软件中进行链接,就可以进行上传了.除此之外,还有七牛云、腾讯云COS、码云、又拍云、阿里云等图床的支持. 软件是基础功能完全免费的,和市面上图床软件实现效果一样,不过大佬在市面上图床软件都实现的基础上,增加了一">
@@ -170,7 +218,7 @@ html[data-theme="dark"] #btf-first-paint-guard {
 }</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/101-services/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="preload" href="/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/webfonts/fa-brands-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/webfonts/fa-regular-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/site-core.css?v=20261204-first-paint-8" media="print" data-btf-retry="true" onload="this.media='all';window.btfCoreStylesReady=true;window.dispatchEvent(new Event('btf-core-styles-ready'))"><script data-cfasync="false">
+<link rel="stylesheet" href="/css/site-core.css?v=20261204-first-paint-12" media="print" data-btf-retry="true" onload="this.media='all';window.btfCoreStylesReady=true;window.dispatchEvent(new Event('btf-core-styles-ready'))"><script data-cfasync="false">
     (() => {
       
     const saveToLocal = {
@@ -374,7 +422,7 @@ html[data-theme="dark"] #btf-first-paint-guard {
   isToc: true,
   pageType: 'post'
 }</script><link rel="preload" as="image" href="/images/site-avatar.png" fetchpriority="high"><!-- hexo injector head_end start --><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/rss2.xml" title="YuZhangWang的领域" type="application/rss+xml">
-</head><body style="visibility:hidden"><div id="btf-first-paint-guard" aria-hidden="true"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/images/site-avatar.png" data-btf-fallback="/img/friend_404.gif" alt="avatar" loading='lazy'/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">341</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">384</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="/images/site-avatar.png" alt="Logo" loading="eager" fetchpriority="high"><span class="site-name">YuZhangWang的领域</span></a><a class="nav-page-title" href="/"><span class="site-name">最近剁手的服务</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">最近剁手的服务</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="fa-fw post-meta-icon fas fa-history"></i><span class="post-meta-label">更新于</span><time datetime="2021-09-07T08:30:01.000Z" title="更新于 2021-09-07 16:30:01">2021-09-07</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%9E%81%E5%AE%A2%E4%B9%8B%E6%97%85/">极客之旅</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">0.3w</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>11 分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:365,&quot;messagePrev&quot;:&quot;距离上次更新已经过去&quot;,&quot;messageNext&quot;:&quot;天,文章内容可能与实际操作有一定出入&quot;,&quot;postUpdate&quot;:&quot;2021-09-07 16:30:01&quot;}" hidden></div><h1 id="博客"><a href="#博客" class="headerlink" title="博客"></a>博客</h1><p>博客搭建采用了GithubPage的服务，同时使用Github仓库做图床.</p>
+</head><body style="pointer-events:none"><div id="btf-first-paint-guard" aria-hidden="true"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/images/site-avatar.png" data-btf-fallback="/img/friend_404.gif" alt="avatar" loading='lazy'/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">341</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">384</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="/images/site-avatar.png" alt="Logo" loading="eager" fetchpriority="high"><span class="site-name">YuZhangWang的领域</span></a><a class="nav-page-title" href="/"><span class="site-name">最近剁手的服务</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">最近剁手的服务</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="fa-fw post-meta-icon fas fa-history"></i><span class="post-meta-label">更新于</span><time datetime="2021-09-07T08:30:01.000Z" title="更新于 2021-09-07 16:30:01">2021-09-07</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%9E%81%E5%AE%A2%E4%B9%8B%E6%97%85/">极客之旅</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">0.3w</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>11 分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:365,&quot;messagePrev&quot;:&quot;距离上次更新已经过去&quot;,&quot;messageNext&quot;:&quot;天,文章内容可能与实际操作有一定出入&quot;,&quot;postUpdate&quot;:&quot;2021-09-07 16:30:01&quot;}" hidden></div><h1 id="博客"><a href="#博客" class="headerlink" title="博客"></a>博客</h1><p>博客搭建采用了GithubPage的服务，同时使用Github仓库做图床.</p>
 <h2 id="图床工具"><a href="#图床工具" class="headerlink" title="图床工具"></a>图床工具</h2><p>手机端使用的是<a target="_blank" rel="noopener" href="https://www.coolapk.com/apk/name.gudong.pic">咕咚云图</a>,这款软件是字节跳动的大佬开发的,做的比较有质感,Github上创建一个仓库,在软件中进行链接,就可以进行上传了.除此之外,还有七牛云、腾讯云COS、码云、又拍云、阿里云等图床的支持.<br><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures01@master/2021/09/07/20210907031127102.jpg" alt="咕咚云图设置页面" loading='lazy'></p>
 <p>软件是基础功能完全免费的,和市面上图床软件实现效果一样,不过大佬在市面上图床软件都实现的基础上,增加了一次多张图片上传的功能(需会员),WebDAV云备份功能(免费),<strong>35元的永久会员</strong>还可以接受,一次性买断,还能第一时间在微信体验新功能.和大佬聊过,人十分热情,给我激活码那一天,正好是这款软件换了一个新的后端的时候,我有幸成为新后端的第一个体验者.<br>这款软件最让人舒服的地方,就是能将软件配置,历史上传数据和图片预览全部备份到坚果云里面,坚果云配置好,每次软件配置发生变化或者上传新的图片,都能及时备份,并且备份文件只有几十KB,也能很好兼容坚果云默认云盘空间的弊端.而其他很多图床软件重新安装之后,你传过哪些图片,都不知道了,这也是我选择这款手机端图床软件的原因!<br><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures01@master/2021/09/07/20210907031314518.jpg" alt="咕咚云图预览" loading='lazy'></p>
 <p>至于在电脑端,Win下我使用的是大名鼎鼎的<a target="_blank" rel="noopener" href="https://github.com/Molunerfinn/PicGo">PicGo</a>,Mac下我使用的是<a target="_blank" rel="noopener" href="https://github.com/gee1k/uPic">uPic</a>,这两款软件都在Github开源使用,配置方法和手机上基本一致.唯一的缺点就是上传记录在软件卸载之后,会被清空,期待开发者这也能加入云同步功能.</p>
