@@ -30,163 +30,459 @@
     }
   }, true)
 })()
-</script><style>html { background-color: #fff; }
-html[data-theme="dark"] { background-color: #121212; }
-#btf-first-paint-guard {
+</script><style>/*
+ * First-paint layout safety net for Butterfly.
+ *
+ * This file is inlined into <head> before the generated site-core.css. Every
+ * selector is wrapped in :where() so the normal theme and custom CSS always
+ * win when they load. The rules only make the HTML readable and bounded if a
+ * stylesheet is missing, rejected, or temporarily unavailable.
+ */
+
+:where(html) {
+  --btf-fallback-bg: #f7f9fc;
+  --btf-fallback-card: #ffffff;
+  --btf-fallback-text: #2f3542;
+  --btf-fallback-muted: #78818a;
+  --btf-fallback-border: rgba(127, 135, 147, 0.2);
+  --btf-fallback-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+  color-scheme: light;
+  background: var(--btf-fallback-bg);
+}
+
+:where(html[data-theme="dark"]) {
+  --btf-fallback-bg: #121212;
+  --btf-fallback-card: #1e1e1e;
+  --btf-fallback-text: #eeeeee;
+  --btf-fallback-muted: #a7a7a7;
+  --btf-fallback-border: rgba(255, 255, 255, 0.12);
+  --btf-fallback-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+  color-scheme: dark;
+}
+
+:where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+
+:where(body) {
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
+  background: var(--btf-fallback-bg);
+  color: var(--btf-fallback-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.65;
+}
+
+:where(body a) {
+  color: var(--btf-fallback-text);
+  text-decoration: none;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+:where(body a:hover) {
+  color: #49b1f5;
+}
+
+:where(#sidebar #menu-mask) {
+  display: none;
+}
+
+:where(#sidebar-menus) {
   position: fixed;
-  inset: 0;
-  z-index: 2147483647;
+  top: 0;
+  right: -300px;
+  z-index: 103;
+  width: 300px;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-left: 5px;
   background: #fff;
+  transition: all 0.5s;
+}
+
+:where(#sidebar-menus.open) {
+  transform: translate3d(-100%, 0, 0);
+}
+
+:where(#sidebar-menus .avatar-img) {
+  margin: 20px auto;
+}
+
+:where(#body-wrap) {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+}
+
+:where(#page-header) {
+  position: relative;
+  width: 100%;
+  background-color: #49b1f5;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+:where(#page-header.not-top-img) {
+  height: 60px;
+  margin-bottom: 10px;
+  background: #fff;
+  box-shadow: 0 5px 6px -5px rgba(133, 133, 133, 0.6);
+}
+
+:where(#page-header.not-top-img .title-seo) {
+  display: none;
+}
+
+:where(#nav) {
+  position: absolute;
+  top: 0;
+  z-index: 90;
+  display: flex;
+  width: 100%;
+  height: 60px;
+  align-items: center;
+  gap: 20px;
+  padding: 0 28px;
   opacity: 1;
-  pointer-events: auto;
-  transition: opacity 90ms linear;
+  color: var(--btf-fallback-text);
 }
-html[data-theme="dark"] #btf-first-paint-guard {
-  background: #121212;
+
+:where(#nav a, #nav .site-page) {
+  color: var(--btf-fallback-text);
 }
-</style><script data-cfasync="false">(() => {
-  const coreReady = new Promise(resolve => {
-    const check = () => {
-      const coreLink = document.querySelector('link[data-btf-core]')
-      if (coreLink && coreLink.sheet) {
-        resolve()
-        return
-      }
-      setTimeout(check, 16)
-    }
-    check()
-  })
-  const domReady = new Promise(resolve => {
-    const check = () => {
-      if (document.readyState === 'loading') {
-        setTimeout(check, 16)
-      } else {
-        resolve()
-      }
-    }
-    check()
-  })
 
-  const nextFrame = () => new Promise(resolve => {
-    requestAnimationFrame(() => {
-      requestAnimationFrame(resolve)
-    })
-  })
+:where(#blog-info) {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+}
 
-  const waitForImages = async () => {
-    const images = Array.from(document.images).filter(image => {
-      const rect = image.getBoundingClientRect()
-      return rect.width > 0 &&
-        rect.height > 0 &&
-        rect.bottom > 0 &&
-        rect.right > 0 &&
-        rect.top < innerHeight &&
-        rect.left < innerWidth
-    })
+:where(#blog-info a) {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+}
 
-    await Promise.allSettled(images.map(image => {
-      if (image.complete) return Promise.resolve()
-      return typeof image.decode === 'function'
-        ? image.decode()
-        : new Promise(resolve => {
-          image.addEventListener('load', resolve, { once: true })
-          image.addEventListener('error', resolve, { once: true })
-        })
-    }))
+:where(#menus, #menus .menus_items, #menus .menus_item) {
+  display: flex;
+  align-items: center;
+}
+
+:where(#menus) {
+  min-width: 0;
+  margin-left: auto;
+}
+
+:where(#menus .menus_items) {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 16px;
+}
+
+:where(#menus .menus_item) {
+  gap: 4px;
+}
+
+:where(#search-button, #toggle-menu) {
+  display: inline-flex;
+  align-items: center;
+}
+
+:where(#toggle-menu) {
+  display: none;
+}
+
+:where(.btf-fallback-menu-glyph) {
+  display: inline-block;
+  margin-left: 8px;
+  font-family: sans-serif;
+  font-size: 1.35em;
+  line-height: 1;
+}
+
+:where(.site-icon) {
+  display: block;
+  width: 36px;
+  height: 36px;
+  max-width: 36px;
+  max-height: 36px;
+  margin-right: 6px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+:where(.site-name) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:where(#content-inner.layout) {
+  display: flex;
+  width: 100%;
+  max-width: 1200px;
+  flex: 1 auto;
+  align-items: flex-start;
+  gap: 0;
+  margin: 0 auto;
+  padding: 40px 15px;
+}
+
+/*
+ * The live configuration uses aside.position: left. Content therefore takes
+ * the flexible main column and the aside receives order: 2. The value is
+ * replaced by critical_layout_fallback.js if the config is changed.
+ */
+:where(#content-inner.layout > div:first-child) {
+  order: 2;
+  width: 74%;
+  min-width: 0;
+  transition: all 0.3s;
+}
+
+:where(#content-inner.layout > #recent-posts) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+:where(#recent-posts) {
+  width: 100%;
+  min-width: 0;
+}
+
+:where(.recent-post-item) {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  height: 16.8em;
+  align-items: center;
+  margin-bottom: 20px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--btf-fallback-card);
+  box-shadow: var(--btf-fallback-shadow);
+}
+
+:where(.recent-post-item.category-magnet-card) {
+  display: block;
+  height: auto;
+}
+
+:where(#catalog_magnet) {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  justify-content: space-between;
+  gap: 0;
+  padding: 10px 10px 0;
+}
+
+:where(#catalog_magnet .magnet_item) {
+  flex: 0 0 calc(50% - 5px);
+  margin-bottom: 10px;
+  min-width: 0;
+  border-radius: 8px;
+  background: #f2f2f2;
+}
+
+:where(#catalog_magnet .magnet_link) {
+  display: block;
+  color: #1f2937;
+}
+
+:where(#catalog_magnet .magnet_link_context) {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  padding: 10px;
+  color: #1f2937;
+}
+
+:where(#catalog_magnet .magnet_link_more) {
+  flex: 1;
+  margin-bottom: 10px;
+  text-align: center;
+  color: #1f2937;
+}
+
+:where(.recent-post-item > .post_cover) {
+  display: block;
+  width: 42%;
+  height: 100%;
+  flex: 0 0 42%;
+  overflow: hidden;
+}
+
+:where(.recent-post-item > .post_cover > a) {
+  display: block;
+  height: 100%;
+}
+
+:where(.recent-post-item img.post-bg) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  object-fit: cover;
+}
+
+:where(.recent-post-item > .recent-post-info) {
+  min-width: 0;
+  flex: 1 1 auto;
+  padding: 24px;
+}
+
+:where(.recent-post-item .article-title) {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--btf-fallback-text);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+:where(.recent-post-item .article-meta-wrap) {
+  color: var(--btf-fallback-muted);
+  font-size: 0.9em;
+}
+
+:where(.recent-post-item .content) {
+  color: var(--btf-fallback-muted);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+:where(#aside-content) {
+  display: block;
+  width: 26%;
+  min-width: 0;
+  flex: 0 0 26%;
+}
+
+:where(#aside-content .card-widget) {
+  margin-bottom: 20px;
+  padding: 20px 24px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--btf-fallback-card);
+  box-shadow: var(--btf-fallback-shadow);
+}
+
+:where(.avatar-img) {
+  width: 110px;
+  height: 110px;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+:where(.avatar-img img) {
+  display: block;
+  width: 110px;
+  height: 110px;
+  max-width: 110px;
+  max-height: 110px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+:where(.site-data) {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+}
+
+:where(.site-data > a) {
+  display: table-cell;
+  text-align: center;
+}
+
+:where(.site-data .headline) {
+  overflow: hidden;
+  color: var(--btf-fallback-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:where(.site-data .length-num) {
+  color: var(--btf-fallback-text);
+  font-size: 1.2em;
+}
+
+:where(#footer) {
+  margin-top: 32px;
+  padding: 24px;
+  color: var(--btf-fallback-muted);
+  text-align: center;
+  background: var(--btf-fallback-card);
+}
+
+:where(#aside-content, #sidebar-menus) {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+@media (max-width: 900px) {
+  :where(#content-inner.layout) {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    padding: 20px 5px;
   }
 
-  const waitForAnimations = async () => {
-    if (!document.getAnimations) return
-
-    const pendingAnimations = () => document.getAnimations().filter(animation => {
-      const timing = animation.effect && animation.effect.getComputedTiming()
-      return timing &&
-        Number.isFinite(timing.endTime) &&
-        animation.playState !== 'idle' &&
-        animation.playState !== 'finished'
-    })
-
-    const delay = milliseconds => new Promise(resolve => {
-      setTimeout(resolve, milliseconds)
-    })
-
-    let quietFrames = 0
-    const deadline = performance.now() + 3000
-
-    while (performance.now() < deadline) {
-      const animations = pendingAnimations()
-      if (animations.length) {
-        quietFrames = 0
-        await Promise.allSettled(animations.map(animation => {
-          return Promise.race([animation.finished, delay(250)])
-        }))
-        continue
-      }
-
-      quietFrames += 1
-      if (quietFrames >= 3) return
-      await nextFrame()
-    }
+  :where(#content-inner.layout > div:first-child) {
+    order: 0;
+    width: 100%;
   }
 
-  Promise.allSettled([domReady, coreReady])
-    .then(() => new Promise(resolve => setTimeout(resolve, 0)))
-    .then(() => document.fonts ? document.fonts.ready : Promise.resolve())
-    .then(() => nextFrame())
-    .then(() => waitForImages())
-    .then(() => waitForAnimations())
-    .then(() => document.fonts ? document.fonts.ready : Promise.resolve())
-    .then(() => waitForAnimations())
-    .then(() => nextFrame())
-    .then(() => {
-      const guard = document.getElementById('btf-first-paint-guard')
-      const finishReveal = () => {
-        if (guard) guard.style.display = 'none'
-        if (document.body) document.body.style.removeProperty('pointer-events')
-        nextFrame().then(() => {
-          document.documentElement.dataset.btfReady = 'true'
-        })
-      }
+  :where(#aside-content) {
+    width: 100%;
+    flex: 0 0 auto;
+    margin-top: 20px;
+  }
+}
 
-      if (!guard) {
-        finishReveal()
-        return
-      }
-
-      let revealed = false
-      const revealOnce = () => {
-        if (revealed) return
-        revealed = true
-        finishReveal()
-      }
-      guard.addEventListener('transitionend', revealOnce, { once: true })
-      setTimeout(revealOnce, 160)
-      guard.style.opacity = '0'
-    })
-
-  const hideBeforeNavigation = () => {
-    if (!document.body) return
-    document.body.style.setProperty('pointer-events', 'none', 'important')
-    const guard = document.getElementById('btf-first-paint-guard')
-    if (guard) {
-      guard.style.opacity = '1'
-      guard.style.display = 'block'
-    }
+@media (max-width: 768px) {
+  :where(#nav) {
+    height: 60px;
+    padding: 0 16px;
   }
 
-  window.addEventListener('pagehide', hideBeforeNavigation)
-  window.addEventListener('beforeunload', hideBeforeNavigation)
-  window.addEventListener('pageshow', event => {
-    if (!event.persisted) return
-    document.body?.style.removeProperty('pointer-events')
-    const guard = document.getElementById('btf-first-paint-guard')
-    if (guard) {
-      guard.style.opacity = '1'
-      guard.style.display = 'none'
-    }
-  })
-})()
-</script><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>高响应比优先调度 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="源码目录：C&amp;C++\72HighResponseRatioFirst。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。  被模拟的资源与任务状态高响应比优先调度 当前可核验的核心文件是 Main.c，项目共扫描到 2 个文件、约 217 行。核心文件 Main.c 模拟资源或任务状态转换；必须说明每一步分别修改了队列、计数器或资源向量中的哪一项。">
+  :where(#menus .menus_items) {
+    display: none;
+  }
+
+  :where(#toggle-menu) {
+    display: inline-flex;
+  }
+
+  :where(.recent-post-item) {
+    display: block;
+    height: auto;
+  }
+
+  :where(.recent-post-item > .post_cover) {
+    width: 100%;
+    height: 230px;
+    flex-basis: auto;
+  }
+
+  :where(.recent-post-item > .recent-post-info) {
+    padding: 20px;
+  }
+
+  :where(#catalog_magnet .magnet_item) {
+    flex-basis: 100%;
+  }
+}
+</style><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>高响应比优先调度 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="源码目录：C&amp;C++\72HighResponseRatioFirst。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。  被模拟的资源与任务状态高响应比优先调度 当前可核验的核心文件是 Main.c，项目共扫描到 2 个文件、约 217 行。核心文件 Main.c 模拟资源或任务状态转换；必须说明每一步分别修改了队列、计数器或资源向量中的哪一项。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="高响应比优先调度">
 <meta property="og:url" content="https://yuzhang.wang/207-cpp-high-response-ratio-first/index.html">
@@ -215,7 +511,7 @@ html[data-theme="dark"] #btf-first-paint-guard {
       "url": "https://yuzhang.wang"
     }
   ]
-}</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/207-cpp-high-response-ratio-first/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="preload" href="/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/webfonts/fa-brands-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/webfonts/fa-regular-400.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/site-core.css?v=20261204-navigation-19" data-btf-core data-btf-retry="true" fetchpriority="high"><link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.min.css" media="print" onload="this.media='all'"><script data-cfasync="false">
+}</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/207-cpp-high-response-ratio-first/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="preload" href="/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/webfonts/fa-brands-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/webfonts/fa-regular-400.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/site-core.css?v=20261211-layout-resilience-1" data-btf-core data-btf-retry="true" fetchpriority="high"><link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.min.css" media="print" onload="this.media='all'"><script data-cfasync="false">
     (() => {
       
     const saveToLocal = {
@@ -419,7 +715,7 @@ html[data-theme="dark"] #btf-first-paint-guard {
   isToc: true,
   pageType: 'post'
 }</script><link rel="preload" as="image" href="/images/site-avatar.png" fetchpriority="high"><!-- hexo injector head_end start --><link rel="stylesheet" href="/css/history-calendar.css?v=20261204-2"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/rss2.xml" title="YuZhangWang的领域" type="application/rss+xml">
-</head><body style="pointer-events:none"><div id="btf-first-paint-guard" aria-hidden="true"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/images/site-avatar.png" data-btf-fallback="/img/friend_404.gif" alt="avatar" loading='lazy'/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">351</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">401</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="/images/site-avatar.png" alt="Logo" loading="eager" fetchpriority="high"><span class="site-name">YuZhangWang的领域</span></a><a class="nav-page-title" href="/"><span class="site-name">高响应比优先调度</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">高响应比优先调度</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="fa-fw post-meta-icon fas fa-history"></i><span class="post-meta-label">更新于</span><time datetime="2026-12-02T20:30:00.000Z" title="更新于 2026-12-03 04:30:00">2026-12-03</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">0.2w</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>10 分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:365,&quot;messagePrev&quot;:&quot;距离上次更新已经过去&quot;,&quot;messageNext&quot;:&quot;天,文章内容可能与实际操作有一定出入&quot;,&quot;postUpdate&quot;:&quot;2026-12-03 04:30:00&quot;}" hidden></div><blockquote>
+</head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/images/site-avatar.png" width="110" height="110" data-btf-fallback="/img/friend_404.gif" alt="avatar" loading='lazy'/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">351</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">401</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="/images/site-avatar.png" width="36" height="36" alt="Logo" loading="eager" fetchpriority="high"><span class="site-name">YuZhangWang的领域</span></a><a class="nav-page-title" href="/"><span class="site-name">高响应比优先调度</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><span class="btf-fallback-menu-glyph" aria-hidden="true">☰</span><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">高响应比优先调度</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="fa-fw post-meta-icon fas fa-history"></i><span class="post-meta-label">更新于</span><time datetime="2026-12-02T20:30:00.000Z" title="更新于 2026-12-03 04:30:00">2026-12-03</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">0.2w</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>7 分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:365,&quot;messagePrev&quot;:&quot;距离上次更新已经过去&quot;,&quot;messageNext&quot;:&quot;天,文章内容可能与实际操作有一定出入&quot;,&quot;postUpdate&quot;:&quot;2026-12-03 04:30:00&quot;}" hidden></div><blockquote>
 <p>源码目录：<code>C&amp;C++\72HighResponseRatioFirst</code>。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。</p>
 </blockquote>
 <h2 id="被模拟的资源与任务状态"><a href="#被模拟的资源与任务状态" class="headerlink" title="被模拟的资源与任务状态"></a>被模拟的资源与任务状态</h2><p><strong>高响应比优先调度</strong> 当前可核验的核心文件是 <code>Main.c</code>，项目共扫描到 2 个文件、约 217 行。核心文件 <code>Main.c</code> 模拟资源或任务状态转换；必须说明每一步分别修改了队列、计数器或资源向量中的哪一项。</p>
@@ -591,7 +887,7 @@ html[data-theme="dark"] #btf-first-paint-guard {
 <li><a target="_blank" rel="noopener" href="https://github.com/YuZhangWang/CppHighResponseRatioFirst">CppHighResponseRatioFirst 独立仓库</a></li>
 <li><a target="_blank" rel="noopener" href="https://en.cppreference.com/w/">C++ 标准与语言参考</a></li>
 </ul>
-</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://yuzhang.wang">YuZhangWang</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://yuzhang.wang/207-cpp-high-response-ratio-first/">https://yuzhang.wang/207-cpp-high-response-ratio-first/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://yuzhang.wang" target="_blank">YuZhangWang的领域</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/C/">C++</a><a class="post-meta__tags" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E7%AE%97%E6%B3%95/">操作系统算法</a></div><div class="post-share"><div class="social-share" data-image="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-207-high-response-ratio-first.svg" data-sites="wechat,qq,weibo"></div><link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script data-cfasync="false" src="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195242695.jpg" target="_blank"><img class="post-qr-code-img" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195242695.jpg" alt="支付宝" loading='lazy'/></a><div class="post-qr-code-desc">支付宝</div></li><li class="reward-item"><a href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195556282.png" target="_blank"><img class="post-qr-code-img" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195556282.png" alt="微信" loading='lazy'/></a><div class="post-qr-code-desc">微信</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/210-cpp-landing-rebound/" title="Landing Rebound：基础数论与数值计算"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-210-landing-rebound.svg" data-btf-fallback="/img/404.jpg" alt="cover of previous post" loading='lazy'><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">Landing Rebound：基础数论与数值计算</div></div><div class="info-2"><div class="info-item-1"> 源码目录：C&amp;C++\14LandingRebound。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。  问题模型与真实源码Landing Rebound 当前可核验的核心文件是 Main.cpp，项目共扫描到 2 个文件、约 38 行。核心文件 Main.cpp 围绕整数运算和循环边界工作；本文会用源码里的实际变量说明终止条件与溢出风险。 结构定义与操作模块   文件 行数 阅读职责    Main.cpp 21 程序入口与主流程   CMakeLists.txt 17 配置、依赖或构建声明   Main.cpp 是本文的执行锚点；CMakeLists.txt（配置、依赖或构建声明） 在表中按各自职责参与验证、配置或结果呈现。 函数、结点与关键状态   符号 源码范围 本文关注的作用    main 9–21 程序入口，决定对象创建与主流程顺序   算法入口main 位于 Main.cpp 第 9–21 行。下面先保留原码，再用状态表说明它实际做了什么： 12345678910111213int main()&#123;    ...</div></div></div></a><a class="pagination-related" href="/206-cpp-hello-rust/" title="Rust 贪吃蛇工程：模块、状态与集成测试"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-206-hello-rust.svg" data-btf-fallback="/img/404.jpg" alt="cover of next post" loading='lazy'><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">Rust 贪吃蛇工程：模块、状态与集成测试</div></div><div class="info-2"><div class="info-item-1"> 源码目录：C&amp;C++\81HelloRust。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。  项目实际完成的工作Rust 贪吃蛇工程 当前可核验的核心文件是 HelloRust/src/app.rs，项目共扫描到 8 个文件、约 1191 行。核心文件 HelloRust/src/app.rs 会经过 Cargo 编译与借用检查；阅读源码时要同时注意所有权、可变借用和标准输入返回的 Result。 源码边界与事实核验目录名像最小的 Hello Rust，但当前工程实际包含应用循环、游戏状态、AI、配置、随机数和集成测试等多个模块。本文以 app.rs 与 game.rs 为主，不把整个工程缩写成一行 println!；main.rs 只负责选择并启动模块。 文件在运行链中的位置   文件 行数 阅读职责    HelloRust/src/app.rs 442 核心实现或配套模块   HelloRust/src/game.rs 397 核心实现或配套模块   HelloRust/src/main.rs 23 程序入口与主流程   ...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/224-cpp-page-replacement/" title="页面置换算法"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-224-page-replacement.svg" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2026-12-03</div><div class="info-item-2">页面置换算法</div></div><div class="info-2"><div class="info-item-1"> 源码目录：C&amp;C++\76PageReplacement。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。  被模拟的资源与任务状态页面置换算法 当前可核验的核心文件是 Main.cpp，项目共扫描到 2 个文件、约 128 行。核心文件 Main.cpp 模拟资源或任务状态转换；必须说明每一步分别修改了队列、计数器或资源向量中的哪一项。 队列、资源表与调度模块   文件 行数 阅读职责    Main.cpp 122 程序入口与主流程   CMakeLists.txt 6 配置、依赖或构建声明   Main.cpp 是本文的执行锚点；CMakeLists.txt（配置、依赖或构建声明） 在表中按各自职责参与验证、配置或结果呈现。 调度函数与状态字段   符号 源码范围 本文关注的作用    Print 11–18 把内部状态转换成可见结果   Travel 20–33 封装一段可复用行为   NRU 35–95 封装一段可复用行为   main 97–122 程序入口，决定对象创建与主流程顺序   模拟器启动入口main 位于 M...</div></div></div></a><a class="pagination-related" href="/227-cpp-production-consumption/" title="生产者消费者问题"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-227-production-consumption.svg" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2026-12-03</div><div class="info-item-2">生产者消费者问题</div></div><div class="info-2"><div class="info-item-1"> 源码目录：C&amp;C++\70ProductionConsumption。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。  被模拟的资源与任务状态生产者消费者问题 当前可核验的核心文件是 ProductionConsumption.cpp，项目共扫描到 2 个文件、约 157 行。核心文件 ProductionConsumption.cpp 模拟资源或任务状态转换；必须说明每一步分别修改了队列、计数器或资源向量中的哪一项。 队列、资源表与调度模块   文件 行数 阅读职责    ProductionConsumption.cpp 150 核心实现或配套模块   CMakeLists.txt 7 配置、依赖或构建声明   ProductionConsumption.cpp 是本文的执行锚点；CMakeLists.txt（配置、依赖或构建声明） 在表中按各自职责参与验证、配置或结果呈现。 调度函数与状态字段   符号 源码范围 本文关注的作用    Run 26–52 执行核心计算或状态变化   ProducerWorker 55–62 ...</div></div></div></a><a class="pagination-related" href="/193-cpp-disk-scheduling/" title="磁盘调度算法"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-193-disk-scheduling.svg" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2026-12-03</div><div class="info-item-2">磁盘调度算法</div></div><div class="info-2"><div class="info-item-1"> 源码目录：C&amp;C++\77DiskScheduling。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。  被模拟的资源与任务状态磁盘调度算法 当前可核验的核心文件是 Main.cpp，项目共扫描到 2 个文件、约 263 行。核心文件 Main.cpp 模拟资源或任务状态转换；必须说明每一步分别修改了队列、计数器或资源向量中的哪一项。 队列、资源表与调度模块   文件 行数 阅读职责    Main.cpp 257 程序入口与主流程   CMakeLists.txt 6 配置、依赖或构建声明   Main.cpp 是本文的执行锚点；CMakeLists.txt（配置、依赖或构建声明） 在表中按各自职责参与验证、配置或结果呈现。 调度函数与状态字段   符号 源码范围 本文关注的作用    ReadInteger 21–47 封装一段可复用行为   ReadRequestsFromConsole 49–81 封装一段可复用行为   TryReadRequestsFromFile 83–102 封装一段可复用行为   Calculat...</div></div></div></a><a class="pagination-related" href="/176-cpp-banker-algorithm/" title="银行家算法"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-176-banker-algorithm.svg" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2026-12-03</div><div class="info-item-2">银行家算法</div></div><div class="info-2"><div class="info-item-1"> 源码目录：C&amp;C++\74BankerAlgorithm。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。  项目实际完成的工作银行家算法 当前可核验的核心文件是 Main.cpp，项目共扫描到 2 个文件、约 195 行。核心文件 Main.cpp 先把最大需求、已分配与尚需量组成资源向量，再反复寻找能让系统继续推进的进程。 文件在运行链中的位置   文件 行数 阅读职责    Main.cpp 189 程序入口与主流程   CMakeLists.txt 6 配置、依赖或构建声明   Main.cpp 是本文的执行锚点；CMakeLists.txt（配置、依赖或构建声明） 在表中按各自职责参与验证、配置或结果呈现。 入口与关键符号   符号 源码范围 本文关注的作用    main 136–189 程序入口，决定对象创建与主流程顺序   程序入口main 位于 Main.cpp 第 136–189 行。下面先保留原码，再用状态表说明它实际做了什么： 12345678910111213141516171819202122232425...</div></div></div></a><a class="pagination-related" href="/232-cpp-round-robin-scheduling/" title="时间片轮转调度"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-232-round-robin-scheduling.svg" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2026-12-03</div><div class="info-item-2">时间片轮转调度</div></div><div class="info-2"><div class="info-item-1"> 源码目录：C&amp;C++\73RoundRobinScheduling。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。  被模拟的资源与任务状态时间片轮转调度 当前可核验的核心文件是 Main.c，项目共扫描到 2 个文件、约 214 行。核心文件 Main.c 模拟资源或任务状态转换；必须说明每一步分别修改了队列、计数器或资源向量中的哪一项。 队列、资源表与调度模块   文件 行数 阅读职责    Main.c 208 程序入口与主流程   CMakeLists.txt 6 配置、依赖或构建声明   Main.c 是本文的执行锚点；CMakeLists.txt（配置、依赖或构建声明） 在表中按各自职责参与验证、配置或结果呈现。 调度函数与状态字段   符号 源码范围 本文关注的作用    Run 144–199 执行核心计算或状态变化   main 201–207 程序入口，决定对象创建与主流程顺序   模拟器启动入口Run 位于 Main.c 第 144–199 行。下面先保留原码，再用状态表说明它实际做了什么： 12345678...</div></div></div></a><a class="pagination-related" href="/229-cpp-reader-writer/" title="读者写者问题"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-229-reader-writer.svg" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2026-12-03</div><div class="info-item-2">读者写者问题</div></div><div class="info-2"><div class="info-item-1"> 源码目录：C&amp;C++\71ReaderWriter。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。  被模拟的资源与任务状态读者写者问题 当前可核验的核心文件是 Main.cpp，项目共扫描到 2 个文件、约 209 行。核心文件 Main.cpp 模拟资源或任务状态转换；必须说明每一步分别修改了队列、计数器或资源向量中的哪一项。 队列、资源表与调度模块   文件 行数 阅读职责    Main.cpp 202 程序入口与主流程   CMakeLists.txt 7 配置、依赖或构建声明   Main.cpp 是本文的执行锚点；CMakeLists.txt（配置、依赖或构建声明） 在表中按各自职责参与验证、配置或结果呈现。 调度函数与状态字段   符号 源码范围 本文关注的作用    EnterRead 32–41 封装一段可复用行为   LeaveRead 43–51 封装一段可复用行为   EnterWrite 53–64 封装一段可复用行为   LeaveWrite 66–71 封装一段可复用行为   PrintMessag...</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="giscus-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/images/site-avatar.png" data-btf-fallback="/img/friend_404.gif" alt="avatar" loading="eager" fetchpriority="high"/></div><div class="author-info-name">YuZhangWang</div><div class="author-info-description">PLUSULTRA!</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">351</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">401</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://yuzhang-wang.translate.goog/?_x_tr_sl=zh-CN&amp;_x_tr_tl=en&amp;_x_tr_hl=zh-CN&amp;_x_tr_pto=wapp"><i class="fa-solid fa-earth-americas"></i><span>English Version Blog</span></a><div class="card-info-social-icons"><a class="social-icon" href="mailto:YuZhangWang233@163.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a><a class="social-icon" href="https://github.com/YuZhangWang" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="https://space.bilibili.com/19474542" target="_blank" title="bilibili"><i class="fab fa-bilibili" style="color: #FB7299;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/mmqrcode1615295634051.png" target="_blank" title="WeChat"><i class="fab fa-weixin" style="color: #199D18;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/qrcode_1615295622746.jpg" target="_blank" title="QQ"><i class="fab fa-qq" style="color: #4AABE7;"></i></a><a class="social-icon" href="https://yuzhang.wang/rss2.xml" target="_blank" title="RSS"><i class="fa-solid fa-rss" style="color: #F99C36;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">1.视频发布于B站，文章发布于博客</br> 2.待修复bug:无</br> 3.待优化地方:无</br></div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A2%AB%E6%A8%A1%E6%8B%9F%E7%9A%84%E8%B5%84%E6%BA%90%E4%B8%8E%E4%BB%BB%E5%8A%A1%E7%8A%B6%E6%80%81"><span class="toc-number">1.</span> <span class="toc-text">被模拟的资源与任务状态</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%98%9F%E5%88%97%E3%80%81%E8%B5%84%E6%BA%90%E8%A1%A8%E4%B8%8E%E8%B0%83%E5%BA%A6%E6%A8%A1%E5%9D%97"><span class="toc-number">2.</span> <span class="toc-text">队列、资源表与调度模块</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B0%83%E5%BA%A6%E5%87%BD%E6%95%B0%E4%B8%8E%E7%8A%B6%E6%80%81%E5%AD%97%E6%AE%B5"><span class="toc-number">3.</span> <span class="toc-text">调度函数与状态字段</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A8%A1%E6%8B%9F%E5%99%A8%E5%90%AF%E5%8A%A8%E5%85%A5%E5%8F%A3"><span class="toc-number">4.</span> <span class="toc-text">模拟器启动入口</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E5%AE%9E%E7%8E%B0%EF%BC%9ACalculateResponseRatio"><span class="toc-number">5.</span> <span class="toc-text">关键实现：CalculateResponseRatio</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E5%AE%9E%E7%8E%B0%EF%BC%9AReadInteger"><span class="toc-number">6.</span> <span class="toc-text">关键实现：ReadInteger</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E8%BD%AE%E8%B0%83%E5%BA%A6%E6%80%8E%E6%A0%B7%E6%9B%B4%E6%96%B0%E7%8A%B6%E6%80%81"><span class="toc-number">7.</span> <span class="toc-text">一轮调度怎样更新状态</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%98%9F%E5%88%97%E5%92%8C%E8%B5%84%E6%BA%90%E6%A8%A1%E5%9E%8B%E4%B8%BA%E4%BB%80%E4%B9%88%E8%BF%99%E6%A0%B7%E8%AE%BE%E8%AE%A1"><span class="toc-number">8.</span> <span class="toc-text">队列和资源模型为什么这样设计</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B5%84%E6%BA%90%E6%81%A2%E5%A4%8D%E4%B8%8E%E7%BB%88%E6%AD%A2%E8%BE%B9%E7%95%8C"><span class="toc-number">9.</span> <span class="toc-text">资源恢复与终止边界</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%94%A8%E5%9B%BA%E5%AE%9A%E8%BE%93%E5%85%A5%E5%A4%8D%E7%8E%B0%E8%B0%83%E5%BA%A6%E7%BB%93%E6%9E%9C"><span class="toc-number">10.</span> <span class="toc-text">用固定输入复现调度结果</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Reference"><span class="toc-number">11.</span> <span class="toc-text">Reference</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/351-how-to-be-flourish/" title="人生显化操作手册"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261208-life-manifestation-manual-light.svg" data-btf-fallback="/img/404.jpg" alt="人生显化操作手册" loading='lazy'/></a><div class="content"><a class="title" href="/351-how-to-be-flourish/" title="人生显化操作手册">人生显化操作手册</a><time datetime="2026-12-08T12:10:00.000Z" title="更新于 2026-12-08 20:10:00">2026-12-08</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/350-bigtech-title-career-capital/" title="大厂 Title 不是现金流：一份职业收益的风险核算"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-bigtech-career-cash-cover.svg" data-btf-fallback="/img/404.jpg" alt="大厂 Title 不是现金流：一份职业收益的风险核算" loading='lazy'/></a><div class="content"><a class="title" href="/350-bigtech-title-career-capital/" title="大厂 Title 不是现金流：一份职业收益的风险核算">大厂 Title 不是现金流：一份职业收益的风险核算</a><time datetime="2026-12-04T20:19:10.000Z" title="更新于 2026-12-05 04:19:10">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/349-question-dignity-knowledge-curse/" title="被说“这很简单”之后：知识诅咒与提问的尊严"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-question-dignity-cover.svg" data-btf-fallback="/img/404.jpg" alt="被说“这很简单”之后：知识诅咒与提问的尊严" loading='lazy'/></a><div class="content"><a class="title" href="/349-question-dignity-knowledge-curse/" title="被说“这很简单”之后：知识诅咒与提问的尊严">被说“这很简单”之后：知识诅咒与提问的尊严</a><time datetime="2026-12-04T20:18:35.000Z" title="更新于 2026-12-05 04:18:35">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/348-fluid-stability-conservation/" title="稳定不等于守恒：实时 2D 流体的三项数值审计"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-fluid-audit-cover.svg" data-btf-fallback="/img/404.jpg" alt="稳定不等于守恒：实时 2D 流体的三项数值审计" loading='lazy'/></a><div class="content"><a class="title" href="/348-fluid-stability-conservation/" title="稳定不等于守恒：实时 2D 流体的三项数值审计">稳定不等于守恒：实时 2D 流体的三项数值审计</a><time datetime="2026-12-04T20:17:59.000Z" title="更新于 2026-12-05 04:17:59">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/347-information-theoretic-privacy/" title="数据没上传不等于信息没泄露：从条件互信息到差分隐私"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-information-privacy-cover.svg" data-btf-fallback="/img/404.jpg" alt="数据没上传不等于信息没泄露：从条件互信息到差分隐私" loading='lazy'/></a><div class="content"><a class="title" href="/347-information-theoretic-privacy/" title="数据没上传不等于信息没泄露：从条件互信息到差分隐私">数据没上传不等于信息没泄露：从条件互信息到差分隐私</a><time datetime="2026-12-04T19:53:55.000Z" title="更新于 2026-12-05 03:53:55">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/346-distributed-sgd-time-to-target/" title="每轮更快不等于收敛更快：分布式 SGD 的时间到目标分析"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-distributed-efficiency-cover.svg" data-btf-fallback="/img/404.jpg" alt="每轮更快不等于收敛更快：分布式 SGD 的时间到目标分析" loading='lazy'/></a><div class="content"><a class="title" href="/346-distributed-sgd-time-to-target/" title="每轮更快不等于收敛更快：分布式 SGD 的时间到目标分析">每轮更快不等于收敛更快：分布式 SGD 的时间到目标分析</a><time datetime="2026-12-04T19:53:20.000Z" title="更新于 2026-12-05 03:53:20">2026-12-05</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"></div><div class="footer_custom_text"><div class="coin-title"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" alt="Moe" style="height:1.3em" loading='lazy'/>&nbsp;萌ICP备<a href="https://icp.gov.moe/?keyword=20238869" target="_blank" rel="noopener noreferrer">20238869</a>号&nbsp;<i class="fa-fw fas fa-duotone fa-cat"></i>&nbsp;<a href="https://github.com/YuZhangWang" target="_blank" rel="noopener noreferrer">YuZhangWang</a>&nbsp;©2019-Present</div><div class="coin-title">Powered By&nbsp;<a href="https://hexo.io/zh-cn/index.html" target="_blank" rel="noopener noreferrer">Hexo</a>&nbsp;|&nbsp;Theme By&nbsp;<a href="https://github.com/jerryc127/hexo-theme-butterfly" target="_blank" rel="noopener noreferrer">Butterfly</a></div><div class="coin-title"><a href="https://www.cloudflare.com" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202509140110525.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures01@main/img/20210826081712.svg" alt="Cloudflare" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://www.jsdelivr.com" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" alt="Jsdelivr" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://blogwe.com/" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" alt="博客大全" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://vim-adventures.com/" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" alt="vim-adventures" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://qwerty.kaiyi.cool/" target="_blank" rel="nofollow noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" alt="qwerty-learner" style="height:1.3em" loading='lazy'/></a></div></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script data-cfasync="false" src="/js/utils.js?v=20261205-load-comment-guard-1"></script><script data-cfasync="false" src="/js/main.js?v=20261205-caption-controls-1"></script><script data-cfasync="false" src="https://gcore.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.umd.min.js"></script><script data-cfasync="false" src="/js/instantpage.js?v=5.2.0" type="module"></script><div class="js-pjax"><script data-cfasync="false">(() => {
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://yuzhang.wang">YuZhangWang</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://yuzhang.wang/207-cpp-high-response-ratio-first/">https://yuzhang.wang/207-cpp-high-response-ratio-first/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://yuzhang.wang" target="_blank">YuZhangWang的领域</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/C/">C++</a><a class="post-meta__tags" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E7%AE%97%E6%B3%95/">操作系统算法</a></div><div class="post-share"><div class="social-share" data-image="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-207-high-response-ratio-first.svg" data-sites="wechat,qq,weibo"></div><link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script data-cfasync="false" src="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195242695.jpg" target="_blank"><img class="post-qr-code-img" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195242695.jpg" alt="支付宝" loading='lazy'/></a><div class="post-qr-code-desc">支付宝</div></li><li class="reward-item"><a href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195556282.png" target="_blank"><img class="post-qr-code-img" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195556282.png" alt="微信" loading='lazy'/></a><div class="post-qr-code-desc">微信</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/209-cpp-judgment-date/" title="Judgment Date：基础数论与数值计算"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-209-judgment-date.svg" data-btf-fallback="/img/404.jpg" alt="cover of previous post" loading='lazy'><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">Judgment Date：基础数论与数值计算</div></div><div class="info-2"><div class="info-item-1"> 源码目录：C&amp;C++\83JudgmentDate。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。  问题模型与真实源码Judgment Date 当前可核验的核心文件是 JudgmentDate/src/main.rs，项目共扫描到 1 个文件、约 95 行。核心文件 JudgmentDate/src/main.rs 把年月日当作一组互相约束的状态；月末、闰年和非法输入是比正常样例更重要的检查点。 结构定义与操作模块   文件 行数 阅读职责    JudgmentDate/src/main.rs 95 程序入口与主流程   这个项目只有 JudgmentDate/src/main.rs 一个可读核心文件，因此程序行为可以直接从该文件追踪。 函数、结点与关键状态   符号 源码范围 本文关注的作用    main 5–95 程序入口，决定对象创建与主流程顺序   算法入口main 位于 JudgmentDate/src/main.rs 第 5–95 行。下面先保留原码，再用状态表说明它实际做了什么： 12345678910111...</div></div></div></a><a class="pagination-related" href="/208-cpp-integer-classification/" title="Integer Classification：基础数论与数值计算"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-208-integer-classification.svg" data-btf-fallback="/img/404.jpg" alt="cover of next post" loading='lazy'><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">Integer Classification：基础数论与数值计算</div></div><div class="info-2"><div class="info-item-1"> 源码目录：C&amp;C++\57IntegerClassification。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。  问题模型与真实源码Integer Classification 当前可核验的核心文件是 Main.cpp，项目共扫描到 2 个文件、约 82 行。核心文件 Main.cpp 围绕整数运算和循环边界工作；本文会用源码里的实际变量说明终止条件与溢出风险。 结构定义与操作模块   文件 行数 阅读职责    Main.cpp 75 程序入口与主流程   CMakeLists.txt 7 配置、依赖或构建声明   Main.cpp 是本文的执行锚点；CMakeLists.txt（配置、依赖或构建声明） 在表中按各自职责参与验证、配置或结果呈现。 函数、结点与关键状态   符号 源码范围 本文关注的作用    main 12–75 程序入口，决定对象创建与主流程顺序   算法入口main 位于 Main.cpp 第 12–75 行。下面先保留原码，再用状态表说明它实际做了什么： 1234567891011121314151...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/193-cpp-disk-scheduling/" title="磁盘调度算法"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-193-disk-scheduling.svg" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2026-12-03</div><div class="info-item-2">磁盘调度算法</div></div><div class="info-2"><div class="info-item-1"> 源码目录：C&amp;C++\77DiskScheduling。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。  被模拟的资源与任务状态磁盘调度算法 当前可核验的核心文件是 Main.cpp，项目共扫描到 2 个文件、约 263 行。核心文件 Main.cpp 模拟资源或任务状态转换；必须说明每一步分别修改了队列、计数器或资源向量中的哪一项。 队列、资源表与调度模块   文件 行数 阅读职责    Main.cpp 257 程序入口与主流程   CMakeLists.txt 6 配置、依赖或构建声明   Main.cpp 是本文的执行锚点；CMakeLists.txt（配置、依赖或构建声明） 在表中按各自职责参与验证、配置或结果呈现。 调度函数与状态字段   符号 源码范围 本文关注的作用    ReadInteger 21–47 封装一段可复用行为   ReadRequestsFromConsole 49–81 封装一段可复用行为   TryReadRequestsFromFile 83–102 封装一段可复用行为   Calculat...</div></div></div></a><a class="pagination-related" href="/224-cpp-page-replacement/" title="页面置换算法"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-224-page-replacement.svg" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2026-12-03</div><div class="info-item-2">页面置换算法</div></div><div class="info-2"><div class="info-item-1"> 源码目录：C&amp;C++\76PageReplacement。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。  被模拟的资源与任务状态页面置换算法 当前可核验的核心文件是 Main.cpp，项目共扫描到 2 个文件、约 128 行。核心文件 Main.cpp 模拟资源或任务状态转换；必须说明每一步分别修改了队列、计数器或资源向量中的哪一项。 队列、资源表与调度模块   文件 行数 阅读职责    Main.cpp 122 程序入口与主流程   CMakeLists.txt 6 配置、依赖或构建声明   Main.cpp 是本文的执行锚点；CMakeLists.txt（配置、依赖或构建声明） 在表中按各自职责参与验证、配置或结果呈现。 调度函数与状态字段   符号 源码范围 本文关注的作用    Print 11–18 把内部状态转换成可见结果   Travel 20–33 封装一段可复用行为   NRU 35–95 封装一段可复用行为   main 97–122 程序入口，决定对象创建与主流程顺序   模拟器启动入口main 位于 M...</div></div></div></a><a class="pagination-related" href="/232-cpp-round-robin-scheduling/" title="时间片轮转调度"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-232-round-robin-scheduling.svg" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2026-12-03</div><div class="info-item-2">时间片轮转调度</div></div><div class="info-2"><div class="info-item-1"> 源码目录：C&amp;C++\73RoundRobinScheduling。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。  被模拟的资源与任务状态时间片轮转调度 当前可核验的核心文件是 Main.c，项目共扫描到 2 个文件、约 214 行。核心文件 Main.c 模拟资源或任务状态转换；必须说明每一步分别修改了队列、计数器或资源向量中的哪一项。 队列、资源表与调度模块   文件 行数 阅读职责    Main.c 208 程序入口与主流程   CMakeLists.txt 6 配置、依赖或构建声明   Main.c 是本文的执行锚点；CMakeLists.txt（配置、依赖或构建声明） 在表中按各自职责参与验证、配置或结果呈现。 调度函数与状态字段   符号 源码范围 本文关注的作用    Run 144–199 执行核心计算或状态变化   main 201–207 程序入口，决定对象创建与主流程顺序   模拟器启动入口Run 位于 Main.c 第 144–199 行。下面先保留原码，再用状态表说明它实际做了什么： 12345678...</div></div></div></a><a class="pagination-related" href="/227-cpp-production-consumption/" title="生产者消费者问题"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-227-production-consumption.svg" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2026-12-03</div><div class="info-item-2">生产者消费者问题</div></div><div class="info-2"><div class="info-item-1"> 源码目录：C&amp;C++\70ProductionConsumption。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。  被模拟的资源与任务状态生产者消费者问题 当前可核验的核心文件是 ProductionConsumption.cpp，项目共扫描到 2 个文件、约 157 行。核心文件 ProductionConsumption.cpp 模拟资源或任务状态转换；必须说明每一步分别修改了队列、计数器或资源向量中的哪一项。 队列、资源表与调度模块   文件 行数 阅读职责    ProductionConsumption.cpp 150 核心实现或配套模块   CMakeLists.txt 7 配置、依赖或构建声明   ProductionConsumption.cpp 是本文的执行锚点；CMakeLists.txt（配置、依赖或构建声明） 在表中按各自职责参与验证、配置或结果呈现。 调度函数与状态字段   符号 源码范围 本文关注的作用    Run 26–52 执行核心计算或状态变化   ProducerWorker 55–62 ...</div></div></div></a><a class="pagination-related" href="/229-cpp-reader-writer/" title="读者写者问题"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-229-reader-writer.svg" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2026-12-03</div><div class="info-item-2">读者写者问题</div></div><div class="info-2"><div class="info-item-1"> 源码目录：C&amp;C++\71ReaderWriter。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。  被模拟的资源与任务状态读者写者问题 当前可核验的核心文件是 Main.cpp，项目共扫描到 2 个文件、约 209 行。核心文件 Main.cpp 模拟资源或任务状态转换；必须说明每一步分别修改了队列、计数器或资源向量中的哪一项。 队列、资源表与调度模块   文件 行数 阅读职责    Main.cpp 202 程序入口与主流程   CMakeLists.txt 7 配置、依赖或构建声明   Main.cpp 是本文的执行锚点；CMakeLists.txt（配置、依赖或构建声明） 在表中按各自职责参与验证、配置或结果呈现。 调度函数与状态字段   符号 源码范围 本文关注的作用    EnterRead 32–41 封装一段可复用行为   LeaveRead 43–51 封装一段可复用行为   EnterWrite 53–64 封装一段可复用行为   LeaveWrite 66–71 封装一段可复用行为   PrintMessag...</div></div></div></a><a class="pagination-related" href="/176-cpp-banker-algorithm/" title="银行家算法"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261203-code-176-banker-algorithm.svg" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2026-12-03</div><div class="info-item-2">银行家算法</div></div><div class="info-2"><div class="info-item-1"> 源码目录：C&amp;C++\74BankerAlgorithm。本文以当前文件而不是标题想象为准；每一次跳转、状态变化和复现命令都能回到这里的源码行。  项目实际完成的工作银行家算法 当前可核验的核心文件是 Main.cpp，项目共扫描到 2 个文件、约 195 行。核心文件 Main.cpp 先把最大需求、已分配与尚需量组成资源向量，再反复寻找能让系统继续推进的进程。 文件在运行链中的位置   文件 行数 阅读职责    Main.cpp 189 程序入口与主流程   CMakeLists.txt 6 配置、依赖或构建声明   Main.cpp 是本文的执行锚点；CMakeLists.txt（配置、依赖或构建声明） 在表中按各自职责参与验证、配置或结果呈现。 入口与关键符号   符号 源码范围 本文关注的作用    main 136–189 程序入口，决定对象创建与主流程顺序   程序入口main 位于 Main.cpp 第 136–189 行。下面先保留原码，再用状态表说明它实际做了什么： 12345678910111213141516171819202122232425...</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="giscus-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/images/site-avatar.png" width="110" height="110" data-btf-fallback="/img/friend_404.gif" alt="avatar" loading="eager" fetchpriority="high"/></div><div class="author-info-name">YuZhangWang</div><div class="author-info-description">PLUSULTRA!</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">351</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">401</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://yuzhang-wang.translate.goog/?_x_tr_sl=zh-CN&amp;_x_tr_tl=en&amp;_x_tr_hl=zh-CN&amp;_x_tr_pto=wapp"><i class="fa-solid fa-earth-americas"></i><span>English Version Blog</span></a><div class="card-info-social-icons"><a class="social-icon" href="mailto:YuZhangWang233@163.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a><a class="social-icon" href="https://github.com/YuZhangWang" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="https://space.bilibili.com/19474542" target="_blank" title="bilibili"><i class="fab fa-bilibili" style="color: #FB7299;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/mmqrcode1615295634051.png" target="_blank" title="WeChat"><i class="fab fa-weixin" style="color: #199D18;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/qrcode_1615295622746.jpg" target="_blank" title="QQ"><i class="fab fa-qq" style="color: #4AABE7;"></i></a><a class="social-icon" href="https://yuzhang.wang/rss2.xml" target="_blank" title="RSS"><i class="fa-solid fa-rss" style="color: #F99C36;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">1.视频发布于B站，文章发布于博客</br> 2.待修复bug:无</br> 3.待优化地方:无</br></div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A2%AB%E6%A8%A1%E6%8B%9F%E7%9A%84%E8%B5%84%E6%BA%90%E4%B8%8E%E4%BB%BB%E5%8A%A1%E7%8A%B6%E6%80%81"><span class="toc-number">1.</span> <span class="toc-text">被模拟的资源与任务状态</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%98%9F%E5%88%97%E3%80%81%E8%B5%84%E6%BA%90%E8%A1%A8%E4%B8%8E%E8%B0%83%E5%BA%A6%E6%A8%A1%E5%9D%97"><span class="toc-number">2.</span> <span class="toc-text">队列、资源表与调度模块</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B0%83%E5%BA%A6%E5%87%BD%E6%95%B0%E4%B8%8E%E7%8A%B6%E6%80%81%E5%AD%97%E6%AE%B5"><span class="toc-number">3.</span> <span class="toc-text">调度函数与状态字段</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A8%A1%E6%8B%9F%E5%99%A8%E5%90%AF%E5%8A%A8%E5%85%A5%E5%8F%A3"><span class="toc-number">4.</span> <span class="toc-text">模拟器启动入口</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E5%AE%9E%E7%8E%B0%EF%BC%9ACalculateResponseRatio"><span class="toc-number">5.</span> <span class="toc-text">关键实现：CalculateResponseRatio</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E5%AE%9E%E7%8E%B0%EF%BC%9AReadInteger"><span class="toc-number">6.</span> <span class="toc-text">关键实现：ReadInteger</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E8%BD%AE%E8%B0%83%E5%BA%A6%E6%80%8E%E6%A0%B7%E6%9B%B4%E6%96%B0%E7%8A%B6%E6%80%81"><span class="toc-number">7.</span> <span class="toc-text">一轮调度怎样更新状态</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%98%9F%E5%88%97%E5%92%8C%E8%B5%84%E6%BA%90%E6%A8%A1%E5%9E%8B%E4%B8%BA%E4%BB%80%E4%B9%88%E8%BF%99%E6%A0%B7%E8%AE%BE%E8%AE%A1"><span class="toc-number">8.</span> <span class="toc-text">队列和资源模型为什么这样设计</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B5%84%E6%BA%90%E6%81%A2%E5%A4%8D%E4%B8%8E%E7%BB%88%E6%AD%A2%E8%BE%B9%E7%95%8C"><span class="toc-number">9.</span> <span class="toc-text">资源恢复与终止边界</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%94%A8%E5%9B%BA%E5%AE%9A%E8%BE%93%E5%85%A5%E5%A4%8D%E7%8E%B0%E8%B0%83%E5%BA%A6%E7%BB%93%E6%9E%9C"><span class="toc-number">10.</span> <span class="toc-text">用固定输入复现调度结果</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Reference"><span class="toc-number">11.</span> <span class="toc-text">Reference</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/351-how-to-be-flourish/" title="人生显化操作手册"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261208-life-manifestation-manual-light.svg" width="64" height="64" data-btf-fallback="/img/404.jpg" alt="人生显化操作手册" loading='lazy'/></a><div class="content"><a class="title" href="/351-how-to-be-flourish/" title="人生显化操作手册">人生显化操作手册</a><time datetime="2026-12-08T12:10:00.000Z" title="更新于 2026-12-08 20:10:00">2026-12-08</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/350-bigtech-title-career-capital/" title="大厂 Title 不是现金流：一份职业收益的风险核算"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-bigtech-career-cash-cover.svg" width="64" height="64" data-btf-fallback="/img/404.jpg" alt="大厂 Title 不是现金流：一份职业收益的风险核算" loading='lazy'/></a><div class="content"><a class="title" href="/350-bigtech-title-career-capital/" title="大厂 Title 不是现金流：一份职业收益的风险核算">大厂 Title 不是现金流：一份职业收益的风险核算</a><time datetime="2026-12-04T20:19:10.000Z" title="更新于 2026-12-05 04:19:10">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/349-question-dignity-knowledge-curse/" title="被说“这很简单”之后：知识诅咒与提问的尊严"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-question-dignity-cover.svg" width="64" height="64" data-btf-fallback="/img/404.jpg" alt="被说“这很简单”之后：知识诅咒与提问的尊严" loading='lazy'/></a><div class="content"><a class="title" href="/349-question-dignity-knowledge-curse/" title="被说“这很简单”之后：知识诅咒与提问的尊严">被说“这很简单”之后：知识诅咒与提问的尊严</a><time datetime="2026-12-04T20:18:35.000Z" title="更新于 2026-12-05 04:18:35">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/348-fluid-stability-conservation/" title="稳定不等于守恒：实时 2D 流体的三项数值审计"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-fluid-audit-cover.svg" width="64" height="64" data-btf-fallback="/img/404.jpg" alt="稳定不等于守恒：实时 2D 流体的三项数值审计" loading='lazy'/></a><div class="content"><a class="title" href="/348-fluid-stability-conservation/" title="稳定不等于守恒：实时 2D 流体的三项数值审计">稳定不等于守恒：实时 2D 流体的三项数值审计</a><time datetime="2026-12-04T20:17:59.000Z" title="更新于 2026-12-05 04:17:59">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/347-information-theoretic-privacy/" title="数据没上传不等于信息没泄露：从条件互信息到差分隐私"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-information-privacy-cover.svg" width="64" height="64" data-btf-fallback="/img/404.jpg" alt="数据没上传不等于信息没泄露：从条件互信息到差分隐私" loading='lazy'/></a><div class="content"><a class="title" href="/347-information-theoretic-privacy/" title="数据没上传不等于信息没泄露：从条件互信息到差分隐私">数据没上传不等于信息没泄露：从条件互信息到差分隐私</a><time datetime="2026-12-04T19:53:55.000Z" title="更新于 2026-12-05 03:53:55">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/346-distributed-sgd-time-to-target/" title="每轮更快不等于收敛更快：分布式 SGD 的时间到目标分析"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-distributed-efficiency-cover.svg" width="64" height="64" data-btf-fallback="/img/404.jpg" alt="每轮更快不等于收敛更快：分布式 SGD 的时间到目标分析" loading='lazy'/></a><div class="content"><a class="title" href="/346-distributed-sgd-time-to-target/" title="每轮更快不等于收敛更快：分布式 SGD 的时间到目标分析">每轮更快不等于收敛更快：分布式 SGD 的时间到目标分析</a><time datetime="2026-12-04T19:53:20.000Z" title="更新于 2026-12-05 03:53:20">2026-12-05</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"></div><div class="footer_custom_text"><div class="coin-title"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" alt="Moe" style="height:1.3em" loading='lazy'/>&nbsp;萌ICP备<a href="https://icp.gov.moe/?keyword=20238869" target="_blank" rel="noopener noreferrer">20238869</a>号&nbsp;<i class="fa-fw fas fa-duotone fa-cat"></i>&nbsp;<a href="https://github.com/YuZhangWang" target="_blank" rel="noopener noreferrer">YuZhangWang</a>&nbsp;©2019-Present</div><div class="coin-title">Powered By&nbsp;<a href="https://hexo.io/zh-cn/index.html" target="_blank" rel="noopener noreferrer">Hexo</a>&nbsp;|&nbsp;Theme By&nbsp;<a href="https://github.com/jerryc127/hexo-theme-butterfly" target="_blank" rel="noopener noreferrer">Butterfly</a></div><div class="coin-title"><a href="https://www.cloudflare.com" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202509140110525.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures01@main/img/20210826081712.svg" alt="Cloudflare" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://www.jsdelivr.com" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" alt="Jsdelivr" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://blogwe.com/" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" alt="博客大全" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://vim-adventures.com/" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" alt="vim-adventures" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://qwerty.kaiyi.cool/" target="_blank" rel="nofollow noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" alt="qwerty-learner" style="height:1.3em" loading='lazy'/></a></div></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script data-cfasync="false" src="/js/utils.js?v=20261205-load-comment-guard-1"></script><script data-cfasync="false" src="/js/main.js?v=20261205-caption-controls-1"></script><script data-cfasync="false" src="https://gcore.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.umd.min.js"></script><script data-cfasync="false" src="/js/instantpage.js?v=5.2.0" type="module"></script><div class="js-pjax"><script data-cfasync="false">(() => {
   const parseViewBox = viewBox => {
     if (!viewBox) return null
     const parts = viewBox.trim().split(/[\s,]+/).map(n => Number(n))
