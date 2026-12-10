@@ -143,39 +143,9 @@
       </description>
       <author>YuZhangWang</author>
       <category domain="https://yuzhang.wang/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</category>
-      <category domain="https://yuzhang.wang/tags/Butterfly/">Butterfly</category>
       <category domain="https://yuzhang.wang/tags/%E7%BD%91%E7%AB%99/">网站</category>
+      <category domain="https://yuzhang.wang/tags/Butterfly/">Butterfly</category>
       <pubDate>Fri, 04 Dec 2026 05:49:49 GMT</pubDate>
-    </item>
-    <item>
-      <title>马克思主义基本原理：概念、机制与证据</title>
-      <link>https://yuzhang.wang/332-marxism-basic-principles-course/</link>
-      <description>
-        <![CDATA[<blockquote>
-<p>马克思主义理论不是一组可以替换主语的口号，而是一套分析社会关系、历史条件和实践结果的解释框架。判断一份分析是否成立，要看它能否说明机制、给出证据、区分层次，并允许反例检验。</p>
-</blockquote>
-<h2]]>
-      </description>
-      <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
-      <category domain="https://yuzhang.wang/tags/%E9%A9%AC%E5%85%8B%E6%80%9D%E4%B8%BB%E4%B9%89/">马克思主义</category>
-      <category domain="https://yuzhang.wang/tags/%E5%93%B2%E5%AD%A6/">哲学</category>
-      <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
-    </item>
-    <item>
-      <title>中国近现代史：主权、革命与现代国家形成</title>
-      <link>https://yuzhang.wang/333-modern-chinese-history-course/</link>
-      <description>
-        <![CDATA[<blockquote>
-<p>近现代史不是年份和条约的串联，而是国家主权、财政能力、社会动员和制度合法性同时变化的过程。文章每提出一个因果判断，都应区分条约文本、执行材料与后人解释。</p>
-</blockquote>
-<h2 id="怎样理解“半殖民地半封建社会”"><a]]>
-      </description>
-      <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
-      <category domain="https://yuzhang.wang/tags/%E4%B8%AD%E5%9B%BD%E8%BF%91%E7%8E%B0%E4%BB%A3%E5%8F%B2/">中国近现代史</category>
-      <category domain="https://yuzhang.wang/tags/%E5%8E%86%E5%8F%B2%E5%AD%A6/">历史学</category>
-      <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
     <item>
       <title>大学英语 I：可复核的句子、段落与翻译</title>
@@ -208,18 +178,18 @@
       <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
     <item>
-      <title>C 语言：对象模型、内存与可验证程序</title>
-      <link>https://yuzhang.wang/335-c-language-course/</link>
+      <title>马克思主义基本原理：概念、机制与证据</title>
+      <link>https://yuzhang.wang/332-marxism-basic-principles-course/</link>
       <description>
         <![CDATA[<blockquote>
-<p>C 语言的难点不是写出能通过编译的语句，而是证明每一个对象都有确定的类型、大小、生命周期和所有权，并说明所有可能输入下都不会越界、泄漏或触发未定义行为。</p>
+<p>马克思主义理论不是一组可以替换主语的口号，而是一套分析社会关系、历史条件和实践结果的解释框架。判断一份分析是否成立，要看它能否说明机制、给出证据、区分层次，并允许反例检验。</p>
 </blockquote>
-<h2 id="类型决定对象能做什么"><a]]>
+<h2]]>
       </description>
       <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</category>
-      <category domain="https://yuzhang.wang/tags/C%E8%AF%AD%E8%A8%80/">C语言</category>
-      <category domain="https://yuzhang.wang/tags/%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1/">程序设计</category>
+      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
+      <category domain="https://yuzhang.wang/tags/%E9%A9%AC%E5%85%8B%E6%80%9D%E4%B8%BB%E4%B9%89/">马克思主义</category>
+      <category domain="https://yuzhang.wang/tags/%E5%93%B2%E5%AD%A6/">哲学</category>
       <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
     <item>
@@ -238,6 +208,21 @@
       <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
     <item>
+      <title>中国近现代史：主权、革命与现代国家形成</title>
+      <link>https://yuzhang.wang/333-modern-chinese-history-course/</link>
+      <description>
+        <![CDATA[<blockquote>
+<p>近现代史不是年份和条约的串联，而是国家主权、财政能力、社会动员和制度合法性同时变化的过程。文章每提出一个因果判断，都应区分条约文本、执行材料与后人解释。</p>
+</blockquote>
+<h2 id="怎样理解“半殖民地半封建社会”"><a]]>
+      </description>
+      <author>YuZhangWang</author>
+      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
+      <category domain="https://yuzhang.wang/tags/%E4%B8%AD%E5%9B%BD%E8%BF%91%E7%8E%B0%E4%BB%A3%E5%8F%B2/">中国近现代史</category>
+      <category domain="https://yuzhang.wang/tags/%E5%8E%86%E5%8F%B2%E5%AD%A6/">历史学</category>
+      <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
+    </item>
+    <item>
       <title>Java 程序设计：对象契约、多态与集合</title>
       <link>https://yuzhang.wang/336-java-programming-course/</link>
       <description>
@@ -253,18 +238,33 @@
       <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
     <item>
-      <title>离散数学：定义驱动的证明</title>
-      <link>https://yuzhang.wang/340-discrete-mathematics-course/</link>
+      <title>C/C++ 程序设计：生命周期、资源所有权与泛型</title>
+      <link>https://yuzhang.wang/338-cpp-programming-course/</link>
       <description>
         <![CDATA[<blockquote>
-<p>离散数学不是名词表，而是把自然语言问题转成形式对象，再用定义和推理规则得到结论。证明的每一步都应当能回答“为什么可以从上一行推出这一行”。</p>
+<p>C++ 同时追求高性能、类型安全和资源安全。真正的核心不是记住多少 <code>new/delete</code> 语法，而是理解对象何时创建、资源由谁拥有、复制和移动会做什么、模板在什么条件下才合法。</p>
 </blockquote>
-<h2 id="命题逻辑先固定真值"><a]]>
+<h2]]>
       </description>
       <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
-      <category domain="https://yuzhang.wang/tags/%E7%A6%BB%E6%95%A3%E6%95%B0%E5%AD%A6/">离散数学</category>
-      <category domain="https://yuzhang.wang/tags/%E6%95%B0%E5%AD%A6%E8%AF%81%E6%98%8E/">数学证明</category>
+      <category domain="https://yuzhang.wang/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">C++学习笔记</category>
+      <category domain="https://yuzhang.wang/tags/C/">C++</category>
+      <category domain="https://yuzhang.wang/tags/%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1/">程序设计</category>
+      <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
+    </item>
+    <item>
+      <title>C 语言：对象模型、内存与可验证程序</title>
+      <link>https://yuzhang.wang/335-c-language-course/</link>
+      <description>
+        <![CDATA[<blockquote>
+<p>C 语言的难点不是写出能通过编译的语句，而是证明每一个对象都有确定的类型、大小、生命周期和所有权，并说明所有可能输入下都不会越界、泄漏或触发未定义行为。</p>
+</blockquote>
+<h2 id="类型决定对象能做什么"><a]]>
+      </description>
+      <author>YuZhangWang</author>
+      <category domain="https://yuzhang.wang/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</category>
+      <category domain="https://yuzhang.wang/tags/%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1/">程序设计</category>
+      <category domain="https://yuzhang.wang/tags/C%E8%AF%AD%E8%A8%80/">C语言</category>
       <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
     <item>
@@ -283,18 +283,18 @@
       <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
     <item>
-      <title>数据结构：不变量、复杂度与实现选择</title>
-      <link>https://yuzhang.wang/341-data-structures-course/</link>
+      <title>离散数学：定义驱动的证明</title>
+      <link>https://yuzhang.wang/340-discrete-mathematics-course/</link>
       <description>
         <![CDATA[<blockquote>
-<p>数据结构不是链表、栈、队列的代码模板，而是一组值、允许操作和操作必须维持的条件。实现是否正确，要看容量、链接、边界和复杂度能否同时被证明。</p>
+<p>离散数学不是名词表，而是把自然语言问题转成形式对象，再用定义和推理规则得到结论。证明的每一步都应当能回答“为什么可以从上一行推出这一行”。</p>
 </blockquote>
-<h2 id="先定义抽象类型，再选择存储"><a]]>
+<h2 id="命题逻辑先固定真值"><a]]>
       </description>
       <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">数据结构学习笔记</category>
-      <category domain="https://yuzhang.wang/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/">数据结构</category>
-      <category domain="https://yuzhang.wang/tags/%E7%AE%97%E6%B3%95%E5%88%86%E6%9E%90/">算法分析</category>
+      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
+      <category domain="https://yuzhang.wang/tags/%E7%A6%BB%E6%95%A3%E6%95%B0%E5%AD%A6/">离散数学</category>
+      <category domain="https://yuzhang.wang/tags/%E6%95%B0%E5%AD%A6%E8%AF%81%E6%98%8E/">数学证明</category>
       <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
   </channel>

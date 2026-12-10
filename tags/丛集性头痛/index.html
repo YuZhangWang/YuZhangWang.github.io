@@ -30,459 +30,163 @@
     }
   }, true)
 })()
-</script><style>/*
- * First-paint layout safety net for Butterfly.
- *
- * This file is inlined into <head> before the generated site-core.css. Every
- * selector is wrapped in :where() so the normal theme and custom CSS always
- * win when they load. The rules only make the HTML readable and bounded if a
- * stylesheet is missing, rejected, or temporarily unavailable.
- */
-
-:where(html) {
-  --btf-fallback-bg: #f7f9fc;
-  --btf-fallback-card: #ffffff;
-  --btf-fallback-text: #2f3542;
-  --btf-fallback-muted: #78818a;
-  --btf-fallback-border: rgba(127, 135, 147, 0.2);
-  --btf-fallback-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
-  color-scheme: light;
-  background: var(--btf-fallback-bg);
-}
-
-:where(html[data-theme="dark"]) {
-  --btf-fallback-bg: #121212;
-  --btf-fallback-card: #1e1e1e;
-  --btf-fallback-text: #eeeeee;
-  --btf-fallback-muted: #a7a7a7;
-  --btf-fallback-border: rgba(255, 255, 255, 0.12);
-  --btf-fallback-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
-  color-scheme: dark;
-}
-
-:where(*, *::before, *::after) {
-  box-sizing: border-box;
-}
-
-:where(body) {
-  min-height: 100vh;
-  margin: 0;
-  overflow-x: hidden;
-  background: var(--btf-fallback-bg);
-  color: var(--btf-fallback-text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-  line-height: 1.65;
-}
-
-:where(body a) {
-  color: var(--btf-fallback-text);
-  text-decoration: none;
-  overflow-wrap: break-word;
-  word-break: break-word;
-}
-
-:where(body a:hover) {
-  color: #49b1f5;
-}
-
-:where(#sidebar #menu-mask) {
-  display: none;
-}
-
-:where(#sidebar-menus) {
+</script><style>html { background-color: #fff; }
+html[data-theme="dark"] { background-color: #121212; }
+#btf-first-paint-guard {
   position: fixed;
-  top: 0;
-  right: -300px;
-  z-index: 103;
-  width: 300px;
-  height: 100%;
-  overflow-x: hidden;
-  overflow-y: auto;
-  padding-left: 5px;
+  inset: 0;
+  z-index: 2147483647;
   background: #fff;
-  transition: all 0.5s;
-}
-
-:where(#sidebar-menus.open) {
-  transform: translate3d(-100%, 0, 0);
-}
-
-:where(#sidebar-menus .avatar-img) {
-  margin: 20px auto;
-}
-
-:where(#body-wrap) {
-  display: flex;
-  min-height: 100vh;
-  flex-direction: column;
-}
-
-:where(#page-header) {
-  position: relative;
-  width: 100%;
-  background-color: #49b1f5;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
-}
-
-:where(#page-header.not-top-img) {
-  height: 60px;
-  margin-bottom: 10px;
-  background: #fff;
-  box-shadow: 0 5px 6px -5px rgba(133, 133, 133, 0.6);
-}
-
-:where(#page-header.not-top-img .title-seo) {
-  display: none;
-}
-
-:where(#nav) {
-  position: absolute;
-  top: 0;
-  z-index: 90;
-  display: flex;
-  width: 100%;
-  height: 60px;
-  align-items: center;
-  gap: 20px;
-  padding: 0 28px;
   opacity: 1;
-  color: var(--btf-fallback-text);
+  pointer-events: auto;
+  transition: opacity 90ms linear;
 }
-
-:where(#nav a, #nav .site-page) {
-  color: var(--btf-fallback-text);
+html[data-theme="dark"] #btf-first-paint-guard {
+  background: #121212;
 }
+</style><script data-cfasync="false">(() => {
+  const coreReady = new Promise(resolve => {
+    const check = () => {
+      const coreLink = document.querySelector('link[data-btf-core]')
+      if (coreLink && coreLink.sheet) {
+        resolve()
+        return
+      }
+      setTimeout(check, 16)
+    }
+    check()
+  })
+  const domReady = new Promise(resolve => {
+    const check = () => {
+      if (document.readyState === 'loading') {
+        setTimeout(check, 16)
+      } else {
+        resolve()
+      }
+    }
+    check()
+  })
 
-:where(#blog-info) {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  align-items: center;
-}
+  const nextFrame = () => new Promise(resolve => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(resolve)
+    })
+  })
 
-:where(#blog-info a) {
-  display: inline-flex;
-  min-width: 0;
-  align-items: center;
-}
+  const waitForImages = async () => {
+    const images = Array.from(document.images).filter(image => {
+      const rect = image.getBoundingClientRect()
+      return rect.width > 0 &&
+        rect.height > 0 &&
+        rect.bottom > 0 &&
+        rect.right > 0 &&
+        rect.top < innerHeight &&
+        rect.left < innerWidth
+    })
 
-:where(#menus, #menus .menus_items, #menus .menus_item) {
-  display: flex;
-  align-items: center;
-}
-
-:where(#menus) {
-  min-width: 0;
-  margin-left: auto;
-}
-
-:where(#menus .menus_items) {
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px 16px;
-}
-
-:where(#menus .menus_item) {
-  gap: 4px;
-}
-
-:where(#search-button, #toggle-menu) {
-  display: inline-flex;
-  align-items: center;
-}
-
-:where(#toggle-menu) {
-  display: none;
-}
-
-:where(.btf-fallback-menu-glyph) {
-  display: inline-block;
-  margin-left: 8px;
-  font-family: sans-serif;
-  font-size: 1.35em;
-  line-height: 1;
-}
-
-:where(.site-icon) {
-  display: block;
-  width: 36px;
-  height: 36px;
-  max-width: 36px;
-  max-height: 36px;
-  margin-right: 6px;
-  object-fit: cover;
-  border-radius: 50%;
-}
-
-:where(.site-name) {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-:where(#content-inner.layout) {
-  display: flex;
-  width: 100%;
-  max-width: 1200px;
-  flex: 1 auto;
-  align-items: flex-start;
-  gap: 0;
-  margin: 0 auto;
-  padding: 40px 15px;
-}
-
-/*
- * The live configuration uses aside.position: left. Content therefore takes
- * the flexible main column and the aside receives order: 2. The value is
- * replaced by critical_layout_fallback.js if the config is changed.
- */
-:where(#content-inner.layout > div:first-child) {
-  order: 2;
-  width: 74%;
-  min-width: 0;
-  transition: all 0.3s;
-}
-
-:where(#content-inner.layout > #recent-posts) {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-:where(#recent-posts) {
-  width: 100%;
-  min-width: 0;
-}
-
-:where(.recent-post-item) {
-  position: relative;
-  display: flex;
-  min-width: 0;
-  height: 16.8em;
-  align-items: center;
-  margin-bottom: 20px;
-  overflow: hidden;
-  border-radius: 8px;
-  background: var(--btf-fallback-card);
-  box-shadow: var(--btf-fallback-shadow);
-}
-
-:where(.recent-post-item.category-magnet-card) {
-  display: block;
-  height: auto;
-}
-
-:where(#catalog_magnet) {
-  display: flex;
-  width: 100%;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  justify-content: space-between;
-  gap: 0;
-  padding: 10px 10px 0;
-}
-
-:where(#catalog_magnet .magnet_item) {
-  flex: 0 0 calc(50% - 5px);
-  margin-bottom: 10px;
-  min-width: 0;
-  border-radius: 8px;
-  background: #f2f2f2;
-}
-
-:where(#catalog_magnet .magnet_link) {
-  display: block;
-  color: #1f2937;
-}
-
-:where(#catalog_magnet .magnet_link_context) {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  padding: 10px;
-  color: #1f2937;
-}
-
-:where(#catalog_magnet .magnet_link_more) {
-  flex: 1;
-  margin-bottom: 10px;
-  text-align: center;
-  color: #1f2937;
-}
-
-:where(.recent-post-item > .post_cover) {
-  display: block;
-  width: 42%;
-  height: 100%;
-  flex: 0 0 42%;
-  overflow: hidden;
-}
-
-:where(.recent-post-item > .post_cover > a) {
-  display: block;
-  height: 100%;
-}
-
-:where(.recent-post-item img.post-bg) {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  height: 100%;
-  max-height: 100%;
-  object-fit: cover;
-}
-
-:where(.recent-post-item > .recent-post-info) {
-  min-width: 0;
-  flex: 1 1 auto;
-  padding: 24px;
-}
-
-:where(.recent-post-item .article-title) {
-  display: block;
-  margin-bottom: 10px;
-  color: var(--btf-fallback-text);
-  font-size: 1.35rem;
-  font-weight: 700;
-  line-height: 1.4;
-}
-
-:where(.recent-post-item .article-meta-wrap) {
-  color: var(--btf-fallback-muted);
-  font-size: 0.9em;
-}
-
-:where(.recent-post-item .content) {
-  color: var(--btf-fallback-muted);
-  overflow-wrap: break-word;
-  word-break: break-word;
-}
-
-:where(#aside-content) {
-  display: block;
-  width: 26%;
-  min-width: 0;
-  flex: 0 0 26%;
-}
-
-:where(#aside-content .card-widget) {
-  margin-bottom: 20px;
-  padding: 20px 24px;
-  overflow: hidden;
-  border-radius: 8px;
-  background: var(--btf-fallback-card);
-  box-shadow: var(--btf-fallback-shadow);
-}
-
-:where(.avatar-img) {
-  width: 110px;
-  height: 110px;
-  margin: 0 auto;
-  overflow: hidden;
-  border-radius: 50%;
-}
-
-:where(.avatar-img img) {
-  display: block;
-  width: 110px;
-  height: 110px;
-  max-width: 110px;
-  max-height: 110px;
-  object-fit: cover;
-  border-radius: 50%;
-}
-
-:where(.site-data) {
-  display: table;
-  width: 100%;
-  table-layout: fixed;
-}
-
-:where(.site-data > a) {
-  display: table-cell;
-  text-align: center;
-}
-
-:where(.site-data .headline) {
-  overflow: hidden;
-  color: var(--btf-fallback-muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-:where(.site-data .length-num) {
-  color: var(--btf-fallback-text);
-  font-size: 1.2em;
-}
-
-:where(#footer) {
-  margin-top: 32px;
-  padding: 24px;
-  color: var(--btf-fallback-muted);
-  text-align: center;
-  background: var(--btf-fallback-card);
-}
-
-:where(#aside-content, #sidebar-menus) {
-  overflow-wrap: break-word;
-  word-break: break-word;
-}
-
-@media (max-width: 900px) {
-  :where(#content-inner.layout) {
-    display: flex;
-    width: 100%;
-    flex-direction: column;
-    padding: 20px 5px;
+    await Promise.allSettled(images.map(image => {
+      if (image.complete) return Promise.resolve()
+      return typeof image.decode === 'function'
+        ? image.decode()
+        : new Promise(resolve => {
+          image.addEventListener('load', resolve, { once: true })
+          image.addEventListener('error', resolve, { once: true })
+        })
+    }))
   }
 
-  :where(#content-inner.layout > div:first-child) {
-    order: 0;
-    width: 100%;
+  const waitForAnimations = async () => {
+    if (!document.getAnimations) return
+
+    const pendingAnimations = () => document.getAnimations().filter(animation => {
+      const timing = animation.effect && animation.effect.getComputedTiming()
+      return timing &&
+        Number.isFinite(timing.endTime) &&
+        animation.playState !== 'idle' &&
+        animation.playState !== 'finished'
+    })
+
+    const delay = milliseconds => new Promise(resolve => {
+      setTimeout(resolve, milliseconds)
+    })
+
+    let quietFrames = 0
+    const deadline = performance.now() + 3000
+
+    while (performance.now() < deadline) {
+      const animations = pendingAnimations()
+      if (animations.length) {
+        quietFrames = 0
+        await Promise.allSettled(animations.map(animation => {
+          return Promise.race([animation.finished, delay(250)])
+        }))
+        continue
+      }
+
+      quietFrames += 1
+      if (quietFrames >= 3) return
+      await nextFrame()
+    }
   }
 
-  :where(#aside-content) {
-    width: 100%;
-    flex: 0 0 auto;
-    margin-top: 20px;
-  }
-}
+  Promise.allSettled([domReady, coreReady])
+    .then(() => new Promise(resolve => setTimeout(resolve, 0)))
+    .then(() => document.fonts ? document.fonts.ready : Promise.resolve())
+    .then(() => nextFrame())
+    .then(() => waitForImages())
+    .then(() => waitForAnimations())
+    .then(() => document.fonts ? document.fonts.ready : Promise.resolve())
+    .then(() => waitForAnimations())
+    .then(() => nextFrame())
+    .then(() => {
+      const guard = document.getElementById('btf-first-paint-guard')
+      const finishReveal = () => {
+        if (guard) guard.style.display = 'none'
+        if (document.body) document.body.style.removeProperty('pointer-events')
+        nextFrame().then(() => {
+          document.documentElement.dataset.btfReady = 'true'
+        })
+      }
 
-@media (max-width: 768px) {
-  :where(#nav) {
-    height: 60px;
-    padding: 0 16px;
+      if (!guard) {
+        finishReveal()
+        return
+      }
+
+      let revealed = false
+      const revealOnce = () => {
+        if (revealed) return
+        revealed = true
+        finishReveal()
+      }
+      guard.addEventListener('transitionend', revealOnce, { once: true })
+      setTimeout(revealOnce, 160)
+      guard.style.opacity = '0'
+    })
+
+  const hideBeforeNavigation = () => {
+    if (!document.body) return
+    document.body.style.setProperty('pointer-events', 'none', 'important')
+    const guard = document.getElementById('btf-first-paint-guard')
+    if (guard) {
+      guard.style.opacity = '1'
+      guard.style.display = 'block'
+    }
   }
 
-  :where(#menus .menus_items) {
-    display: none;
-  }
-
-  :where(#toggle-menu) {
-    display: inline-flex;
-  }
-
-  :where(.recent-post-item) {
-    display: block;
-    height: auto;
-  }
-
-  :where(.recent-post-item > .post_cover) {
-    width: 100%;
-    height: 230px;
-    flex-basis: auto;
-  }
-
-  :where(.recent-post-item > .recent-post-info) {
-    padding: 20px;
-  }
-
-  :where(#catalog_magnet .magnet_item) {
-    flex-basis: 100%;
-  }
-}
-</style><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>标签: 丛集性头痛 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="PLUSULTRA!">
+  window.addEventListener('pagehide', hideBeforeNavigation)
+  window.addEventListener('beforeunload', hideBeforeNavigation)
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return
+    document.body?.style.removeProperty('pointer-events')
+    const guard = document.getElementById('btf-first-paint-guard')
+    if (guard) {
+      guard.style.opacity = '1'
+      guard.style.display = 'none'
+    }
+  })
+})()
+</script><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>标签: 丛集性头痛 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="PLUSULTRA!">
 <meta property="og:type" content="website">
 <meta property="og:title" content="YuZhangWang的领域">
 <meta property="og:url" content="https://yuzhang.wang/tags/%E4%B8%9B%E9%9B%86%E6%80%A7%E5%A4%B4%E7%97%9B/index.html">
@@ -512,7 +216,7 @@
 <meta property="article:tag" content="计算机视觉">
 <meta property="article:tag" content="高中数学">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="https://yuzhang.wang/images/site-avatar.png"><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/tags/%E4%B8%9B%E9%9B%86%E6%80%A7%E5%A4%B4%E7%97%9B/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="preload" href="/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/webfonts/fa-brands-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/webfonts/fa-regular-400.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/site-core.css?v=20261211-layout-resilience-1" data-btf-core data-btf-retry="true" fetchpriority="high"><link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.min.css" media="print" onload="this.media='all'"><script data-cfasync="false">
+<meta name="twitter:image" content="https://yuzhang.wang/images/site-avatar.png"><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/tags/%E4%B8%9B%E9%9B%86%E6%80%A7%E5%A4%B4%E7%97%9B/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="preload" href="/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/webfonts/fa-brands-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/webfonts/fa-regular-400.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/site-core.css?v=20261204-navigation-19" data-btf-core data-btf-retry="true" fetchpriority="high"><link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.min.css" media="print" onload="this.media='all'"><script data-cfasync="false">
     (() => {
       
     const saveToLocal = {
@@ -716,7 +420,7 @@
   isToc: false,
   pageType: 'tag'
 }</script><link rel="preload" as="image" href="/images/site-avatar.png" fetchpriority="high"><!-- hexo injector head_end start --><link rel="stylesheet" href="/css/history-calendar.css?v=20261204-2"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/rss2.xml" title="YuZhangWang的领域" type="application/rss+xml">
-</head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/images/site-avatar.png" width="110" height="110" data-btf-fallback="/img/friend_404.gif" alt="avatar" loading='lazy'/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">351</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">401</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div></div></div><div class="page" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="/images/site-avatar.png" width="36" height="36" alt="Logo" loading="eager" fetchpriority="high"><span class="site-name">YuZhangWang的领域</span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><span class="btf-fallback-menu-glyph" aria-hidden="true">☰</span><i class="fas fa-bars fa-fw"></i></span></div></div></nav><h1 class="title-seo">丛集性头痛</h1></header><main class="layout" id="content-inner"><div id="tag"><div class="article-sort-title">标签 - 丛集性头痛</div><div class="article-sort"><div class="article-sort-item year">2021</div><div class="article-sort-item"><a class="article-sort-item-img" href="/102-strange-disease/" title="一次奇怪的患病经历"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/19/20220419153204762.png" alt="一次奇怪的患病经历" data-btf-fallback="/img/404.jpg" loading='lazy'></a><div class="article-sort-item-info"><div class="article-sort-item-time"><i class="far fa-calendar-alt"></i><time class="post-meta-date-created" datetime="2021-09-20T16:00:00.000Z" title="发表于 2021-09-21 00:00:00">2021-09-21</time></div><a class="article-sort-item-title" href="/102-strange-disease/" title="一次奇怪的患病经历">一次奇怪的患病经历</a></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/images/site-avatar.png" width="110" height="110" data-btf-fallback="/img/friend_404.gif" alt="avatar" loading="eager" fetchpriority="high"/></div><div class="author-info-name">YuZhangWang</div><div class="author-info-description">PLUSULTRA!</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">351</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">401</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://yuzhang-wang.translate.goog/?_x_tr_sl=zh-CN&amp;_x_tr_tl=en&amp;_x_tr_hl=zh-CN&amp;_x_tr_pto=wapp"><i class="fa-solid fa-earth-americas"></i><span>English Version Blog</span></a><div class="card-info-social-icons"><a class="social-icon" href="mailto:YuZhangWang233@163.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a><a class="social-icon" href="https://github.com/YuZhangWang" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="https://space.bilibili.com/19474542" target="_blank" title="bilibili"><i class="fab fa-bilibili" style="color: #FB7299;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/mmqrcode1615295634051.png" target="_blank" title="WeChat"><i class="fab fa-weixin" style="color: #199D18;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/qrcode_1615295622746.jpg" target="_blank" title="QQ"><i class="fab fa-qq" style="color: #4AABE7;"></i></a><a class="social-icon" href="https://yuzhang.wang/rss2.xml" target="_blank" title="RSS"><i class="fa-solid fa-rss" style="color: #F99C36;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">1.视频发布于B站，文章发布于博客</br> 2.待修复bug:无</br> 3.待优化地方:无</br></div></div><div class="sticky_layout"><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/351-how-to-be-flourish/" title="人生显化操作手册"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261208-life-manifestation-manual-light.svg" width="64" height="64" data-btf-fallback="/img/404.jpg" alt="人生显化操作手册" loading='lazy'/></a><div class="content"><a class="title" href="/351-how-to-be-flourish/" title="人生显化操作手册">人生显化操作手册</a><time datetime="2026-12-08T12:10:00.000Z" title="更新于 2026-12-08 20:10:00">2026-12-08</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/350-bigtech-title-career-capital/" title="大厂 Title 不是现金流：一份职业收益的风险核算"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-bigtech-career-cash-cover.svg" width="64" height="64" data-btf-fallback="/img/404.jpg" alt="大厂 Title 不是现金流：一份职业收益的风险核算" loading='lazy'/></a><div class="content"><a class="title" href="/350-bigtech-title-career-capital/" title="大厂 Title 不是现金流：一份职业收益的风险核算">大厂 Title 不是现金流：一份职业收益的风险核算</a><time datetime="2026-12-04T20:19:10.000Z" title="更新于 2026-12-05 04:19:10">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/349-question-dignity-knowledge-curse/" title="被说“这很简单”之后：知识诅咒与提问的尊严"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-question-dignity-cover.svg" width="64" height="64" data-btf-fallback="/img/404.jpg" alt="被说“这很简单”之后：知识诅咒与提问的尊严" loading='lazy'/></a><div class="content"><a class="title" href="/349-question-dignity-knowledge-curse/" title="被说“这很简单”之后：知识诅咒与提问的尊严">被说“这很简单”之后：知识诅咒与提问的尊严</a><time datetime="2026-12-04T20:18:35.000Z" title="更新于 2026-12-05 04:18:35">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/348-fluid-stability-conservation/" title="稳定不等于守恒：实时 2D 流体的三项数值审计"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-fluid-audit-cover.svg" width="64" height="64" data-btf-fallback="/img/404.jpg" alt="稳定不等于守恒：实时 2D 流体的三项数值审计" loading='lazy'/></a><div class="content"><a class="title" href="/348-fluid-stability-conservation/" title="稳定不等于守恒：实时 2D 流体的三项数值审计">稳定不等于守恒：实时 2D 流体的三项数值审计</a><time datetime="2026-12-04T20:17:59.000Z" title="更新于 2026-12-05 04:17:59">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/347-information-theoretic-privacy/" title="数据没上传不等于信息没泄露：从条件互信息到差分隐私"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-information-privacy-cover.svg" width="64" height="64" data-btf-fallback="/img/404.jpg" alt="数据没上传不等于信息没泄露：从条件互信息到差分隐私" loading='lazy'/></a><div class="content"><a class="title" href="/347-information-theoretic-privacy/" title="数据没上传不等于信息没泄露：从条件互信息到差分隐私">数据没上传不等于信息没泄露：从条件互信息到差分隐私</a><time datetime="2026-12-04T19:53:55.000Z" title="更新于 2026-12-05 03:53:55">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/346-distributed-sgd-time-to-target/" title="每轮更快不等于收敛更快：分布式 SGD 的时间到目标分析"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-distributed-efficiency-cover.svg" width="64" height="64" data-btf-fallback="/img/404.jpg" alt="每轮更快不等于收敛更快：分布式 SGD 的时间到目标分析" loading='lazy'/></a><div class="content"><a class="title" href="/346-distributed-sgd-time-to-target/" title="每轮更快不等于收敛更快：分布式 SGD 的时间到目标分析">每轮更快不等于收敛更快：分布式 SGD 的时间到目标分析</a><time datetime="2026-12-04T19:53:20.000Z" title="更新于 2026-12-05 03:53:20">2026-12-05</time></div></div></div></div><div class="card-widget card-categories"><div class="item-headline"><i class="fas fa-folder-open"></i><span>分类</span><a class="card-more-btn" href="/categories/" title="查看更多">
+</head><body style="pointer-events:none"><div id="btf-first-paint-guard" aria-hidden="true"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/images/site-avatar.png" data-btf-fallback="/img/friend_404.gif" alt="avatar" loading='lazy'/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">351</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">401</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div></div></div><div class="page" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="/images/site-avatar.png" alt="Logo" loading="eager" fetchpriority="high"><span class="site-name">YuZhangWang的领域</span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><h1 class="title-seo">丛集性头痛</h1></header><main class="layout" id="content-inner"><div id="tag"><div class="article-sort-title">标签 - 丛集性头痛</div><div class="article-sort"><div class="article-sort-item year">2021</div><div class="article-sort-item"><a class="article-sort-item-img" href="/102-strange-disease/" title="一次奇怪的患病经历"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/19/20220419153204762.png" alt="一次奇怪的患病经历" data-btf-fallback="/img/404.jpg" loading='lazy'></a><div class="article-sort-item-info"><div class="article-sort-item-time"><i class="far fa-calendar-alt"></i><time class="post-meta-date-created" datetime="2021-09-20T16:00:00.000Z" title="发表于 2021-09-21 00:00:00">2021-09-21</time></div><a class="article-sort-item-title" href="/102-strange-disease/" title="一次奇怪的患病经历">一次奇怪的患病经历</a></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/images/site-avatar.png" data-btf-fallback="/img/friend_404.gif" alt="avatar" loading="eager" fetchpriority="high"/></div><div class="author-info-name">YuZhangWang</div><div class="author-info-description">PLUSULTRA!</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">351</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">401</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://yuzhang-wang.translate.goog/?_x_tr_sl=zh-CN&amp;_x_tr_tl=en&amp;_x_tr_hl=zh-CN&amp;_x_tr_pto=wapp"><i class="fa-solid fa-earth-americas"></i><span>English Version Blog</span></a><div class="card-info-social-icons"><a class="social-icon" href="mailto:YuZhangWang233@163.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a><a class="social-icon" href="https://github.com/YuZhangWang" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="https://space.bilibili.com/19474542" target="_blank" title="bilibili"><i class="fab fa-bilibili" style="color: #FB7299;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/mmqrcode1615295634051.png" target="_blank" title="WeChat"><i class="fab fa-weixin" style="color: #199D18;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/qrcode_1615295622746.jpg" target="_blank" title="QQ"><i class="fab fa-qq" style="color: #4AABE7;"></i></a><a class="social-icon" href="https://yuzhang.wang/rss2.xml" target="_blank" title="RSS"><i class="fa-solid fa-rss" style="color: #F99C36;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">1.视频发布于B站，文章发布于博客</br> 2.待修复bug:无</br> 3.待优化地方:无</br></div></div><div class="sticky_layout"><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/351-how-to-be-flourish/" title="人生显化操作手册"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261208-life-manifestation-manual-light.svg" data-btf-fallback="/img/404.jpg" alt="人生显化操作手册" loading='lazy'/></a><div class="content"><a class="title" href="/351-how-to-be-flourish/" title="人生显化操作手册">人生显化操作手册</a><time datetime="2026-12-08T12:10:00.000Z" title="更新于 2026-12-08 20:10:00">2026-12-08</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/350-bigtech-title-career-capital/" title="大厂 Title 不是现金流：一份职业收益的风险核算"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-bigtech-career-cash-cover.svg" data-btf-fallback="/img/404.jpg" alt="大厂 Title 不是现金流：一份职业收益的风险核算" loading='lazy'/></a><div class="content"><a class="title" href="/350-bigtech-title-career-capital/" title="大厂 Title 不是现金流：一份职业收益的风险核算">大厂 Title 不是现金流：一份职业收益的风险核算</a><time datetime="2026-12-04T20:19:10.000Z" title="更新于 2026-12-05 04:19:10">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/349-question-dignity-knowledge-curse/" title="被说“这很简单”之后：知识诅咒与提问的尊严"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-question-dignity-cover.svg" data-btf-fallback="/img/404.jpg" alt="被说“这很简单”之后：知识诅咒与提问的尊严" loading='lazy'/></a><div class="content"><a class="title" href="/349-question-dignity-knowledge-curse/" title="被说“这很简单”之后：知识诅咒与提问的尊严">被说“这很简单”之后：知识诅咒与提问的尊严</a><time datetime="2026-12-04T20:18:35.000Z" title="更新于 2026-12-05 04:18:35">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/348-fluid-stability-conservation/" title="稳定不等于守恒：实时 2D 流体的三项数值审计"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-fluid-audit-cover.svg" data-btf-fallback="/img/404.jpg" alt="稳定不等于守恒：实时 2D 流体的三项数值审计" loading='lazy'/></a><div class="content"><a class="title" href="/348-fluid-stability-conservation/" title="稳定不等于守恒：实时 2D 流体的三项数值审计">稳定不等于守恒：实时 2D 流体的三项数值审计</a><time datetime="2026-12-04T20:17:59.000Z" title="更新于 2026-12-05 04:17:59">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/347-information-theoretic-privacy/" title="数据没上传不等于信息没泄露：从条件互信息到差分隐私"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-information-privacy-cover.svg" data-btf-fallback="/img/404.jpg" alt="数据没上传不等于信息没泄露：从条件互信息到差分隐私" loading='lazy'/></a><div class="content"><a class="title" href="/347-information-theoretic-privacy/" title="数据没上传不等于信息没泄露：从条件互信息到差分隐私">数据没上传不等于信息没泄露：从条件互信息到差分隐私</a><time datetime="2026-12-04T19:53:55.000Z" title="更新于 2026-12-05 03:53:55">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/346-distributed-sgd-time-to-target/" title="每轮更快不等于收敛更快：分布式 SGD 的时间到目标分析"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-distributed-efficiency-cover.svg" data-btf-fallback="/img/404.jpg" alt="每轮更快不等于收敛更快：分布式 SGD 的时间到目标分析" loading='lazy'/></a><div class="content"><a class="title" href="/346-distributed-sgd-time-to-target/" title="每轮更快不等于收敛更快：分布式 SGD 的时间到目标分析">每轮更快不等于收敛更快：分布式 SGD 的时间到目标分析</a><time datetime="2026-12-04T19:53:20.000Z" title="更新于 2026-12-05 03:53:20">2026-12-05</time></div></div></div></div><div class="card-widget card-categories"><div class="item-headline"><i class="fas fa-folder-open"></i><span>分类</span><a class="card-more-btn" href="/categories/" title="查看更多">
       <i class="fas fa-angle-right"></i></a></div>
           <ul class="card-category-list" id="aside-cat-list">
             <li class="card-category-list-item "><a class="card-category-list-link" href="/categories/C-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/"><span class="card-category-list-name">C++学习笔记</span><span class="card-category-list-count">91</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/CV%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/"><span class="card-category-list-name">CV学习笔记</span><span class="card-category-list-count">12</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/Java%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/"><span class="card-category-list-name">Java学习笔记</span><span class="card-category-list-count">39</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/Python%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/"><span class="card-category-list-name">Python学习笔记</span><span class="card-category-list-count">27</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E5%89%8D%E7%AB%AF%E4%B8%89%E5%89%91%E5%AE%A2%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/"><span class="card-category-list-name">前端三剑客学习笔记</span><span class="card-category-list-count">15</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E5%8A%A8%E7%89%A9%E5%A4%A7%E8%B5%8F/"><span class="card-category-list-name">动物大赏</span><span class="card-category-list-count">7</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E5%A5%BD%E5%8F%A5%E6%91%98%E6%8A%84/"><span class="card-category-list-name">好句摘抄</span><span class="card-category-list-count">11</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/"><span class="card-category-list-name">学术研究</span><span class="card-category-list-count">48</span></a></li>
@@ -783,7 +487,7 @@
         </li>
       
     </ul>
-  </div><div class="card-widget card-webinfo"><div class="item-headline"><i class="fas fa-chart-line"></i><span>网站信息</span></div><div class="webinfo"><div class="webinfo-item"><div class="item-name">文章数目 :</div><div class="item-count">351</div></div><div class="webinfo-item"><div class="item-name">本站总字数 :</div><div class="item-count">129.0w</div></div><div class="webinfo-item"><div class="item-name">本站访客数 :</div><div class="item-count" id="busuanzi_value_site_uv"><i class="fa-solid fa-spinner fa-spin"></i></div></div><div class="webinfo-item"><div class="item-name">本站总浏览量 :</div><div class="item-count" id="busuanzi_value_site_pv"><i class="fa-solid fa-spinner fa-spin"></i></div></div><div class="webinfo-item"><div class="item-name">最后更新时间 :</div><div class="item-count" id="last-push-date" data-lastPushDate="2026-12-10T16:54:47.150Z"><i class="fa-solid fa-spinner fa-spin"></i></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"></div><div class="footer_custom_text"><div class="coin-title"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" alt="Moe" style="height:1.3em" loading='lazy'/>&nbsp;萌ICP备<a href="https://icp.gov.moe/?keyword=20238869" target="_blank" rel="noopener noreferrer">20238869</a>号&nbsp;<i class="fa-fw fas fa-duotone fa-cat"></i>&nbsp;<a href="https://github.com/YuZhangWang" target="_blank" rel="noopener noreferrer">YuZhangWang</a>&nbsp;©2019-Present</div><div class="coin-title">Powered By&nbsp;<a href="https://hexo.io/zh-cn/index.html" target="_blank" rel="noopener noreferrer">Hexo</a>&nbsp;|&nbsp;Theme By&nbsp;<a href="https://github.com/jerryc127/hexo-theme-butterfly" target="_blank" rel="noopener noreferrer">Butterfly</a></div><div class="coin-title"><a href="https://www.cloudflare.com" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202509140110525.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures01@main/img/20210826081712.svg" alt="Cloudflare" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://www.jsdelivr.com" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" alt="Jsdelivr" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://blogwe.com/" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" alt="博客大全" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://vim-adventures.com/" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" alt="vim-adventures" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://qwerty.kaiyi.cool/" target="_blank" rel="nofollow noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" alt="qwerty-learner" style="height:1.3em" loading='lazy'/></a></div></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script data-cfasync="false" src="/js/utils.js?v=20261205-load-comment-guard-1"></script><script data-cfasync="false" src="/js/main.js?v=20261205-caption-controls-1"></script><script data-cfasync="false" src="https://gcore.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.umd.min.js"></script><script data-cfasync="false" src="/js/instantpage.js?v=5.2.0" type="module"></script><div class="js-pjax"><script data-cfasync="false">(() => {
+  </div><div class="card-widget card-webinfo"><div class="item-headline"><i class="fas fa-chart-line"></i><span>网站信息</span></div><div class="webinfo"><div class="webinfo-item"><div class="item-name">文章数目 :</div><div class="item-count">351</div></div><div class="webinfo-item"><div class="item-name">本站总字数 :</div><div class="item-count">139.1w</div></div><div class="webinfo-item"><div class="item-name">本站访客数 :</div><div class="item-count" id="busuanzi_value_site_uv"><i class="fa-solid fa-spinner fa-spin"></i></div></div><div class="webinfo-item"><div class="item-name">本站总浏览量 :</div><div class="item-count" id="busuanzi_value_site_pv"><i class="fa-solid fa-spinner fa-spin"></i></div></div><div class="webinfo-item"><div class="item-name">最后更新时间 :</div><div class="item-count" id="last-push-date" data-lastPushDate="2026-12-08T12:10:10.431Z"><i class="fa-solid fa-spinner fa-spin"></i></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"></div><div class="footer_custom_text"><div class="coin-title"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" alt="Moe" style="height:1.3em" loading='lazy'/>&nbsp;萌ICP备<a href="https://icp.gov.moe/?keyword=20238869" target="_blank" rel="noopener noreferrer">20238869</a>号&nbsp;<i class="fa-fw fas fa-duotone fa-cat"></i>&nbsp;<a href="https://github.com/YuZhangWang" target="_blank" rel="noopener noreferrer">YuZhangWang</a>&nbsp;©2019-Present</div><div class="coin-title">Powered By&nbsp;<a href="https://hexo.io/zh-cn/index.html" target="_blank" rel="noopener noreferrer">Hexo</a>&nbsp;|&nbsp;Theme By&nbsp;<a href="https://github.com/jerryc127/hexo-theme-butterfly" target="_blank" rel="noopener noreferrer">Butterfly</a></div><div class="coin-title"><a href="https://www.cloudflare.com" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202509140110525.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures01@main/img/20210826081712.svg" alt="Cloudflare" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://www.jsdelivr.com" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" alt="Jsdelivr" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://blogwe.com/" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" alt="博客大全" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://vim-adventures.com/" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" alt="vim-adventures" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://qwerty.kaiyi.cool/" target="_blank" rel="nofollow noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" alt="qwerty-learner" style="height:1.3em" loading='lazy'/></a></div></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script data-cfasync="false" src="/js/utils.js?v=20261205-load-comment-guard-1"></script><script data-cfasync="false" src="/js/main.js?v=20261205-caption-controls-1"></script><script data-cfasync="false" src="https://gcore.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.umd.min.js"></script><script data-cfasync="false" src="/js/instantpage.js?v=5.2.0" type="module"></script><div class="js-pjax"><script data-cfasync="false">(() => {
   const parseViewBox = viewBox => {
     if (!viewBox) return null
     const parts = viewBox.trim().split(/[\s,]+/).map(n => Number(n))

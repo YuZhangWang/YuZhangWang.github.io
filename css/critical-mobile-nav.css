@@ -11,11 +11,6 @@
  * 起始符号（大括号紧跟井号、大括号紧跟百分号、以及连续两个大括号），否则从该处起
  * 的内容会被当作模板注释吞掉，样式截断后页面会直接变黑。2026-09-11 连续踩过两次。
  */
-/* 兜底样式只在 site-core.css 不可用时显示这个字符；正常加载时隐藏。 */
-.btf-fallback-menu-glyph {
-  display: none;
-}
-
 @media (max-width: 768px) {
   #nav .menus_items {
     display: none !important;
