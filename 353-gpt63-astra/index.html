@@ -1,0 +1,1167 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><script data-cfasync="false">(() => {
+  try {
+    const stored = JSON.parse(localStorage.getItem('theme') || 'null')
+    const savedTheme = stored && stored.value
+    const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+    document.documentElement.dataset.theme =
+      savedTheme === 'dark' || savedTheme === 'light'
+        ? savedTheme
+        : systemDark ? 'dark' : 'light'
+  } catch {}
+})()
+</script><script data-cfasync="false">(() => {
+  window.addEventListener('error', event => {
+    const target = event.target
+    if (!target || !target.dataset) return
+
+    if (target.tagName === 'IMG' && target.dataset.btfFallback) {
+      if (target.dataset.btfFallbackApplied) return
+      target.dataset.btfFallbackApplied = 'true'
+      target.src = target.dataset.btfFallback
+      return
+    }
+
+    if (target.tagName === 'LINK' && target.dataset.btfRetry === 'true') {
+      if (target.dataset.btfRetryApplied) return
+      target.dataset.btfRetryApplied = 'true'
+      const retryUrl = new URL(target.href, location.href)
+      retryUrl.searchParams.set('retry', Date.now())
+      target.href = retryUrl.href
+    }
+  }, true)
+})()
+</script><style>html { background-color: #fff; }
+html[data-theme="dark"] { background-color: #121212; }
+#btf-first-paint-guard {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background: #fff;
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 90ms linear;
+}
+html[data-theme="dark"] #btf-first-paint-guard {
+  background: #121212;
+}
+</style><script data-cfasync="false">(() => {
+  const coreReady = new Promise(resolve => {
+    const check = () => {
+      const coreLink = document.querySelector('link[data-btf-core]')
+      if (coreLink && coreLink.sheet) {
+        resolve()
+        return
+      }
+      setTimeout(check, 16)
+    }
+    check()
+  })
+  const domReady = new Promise(resolve => {
+    const check = () => {
+      if (document.readyState === 'loading') {
+        setTimeout(check, 16)
+      } else {
+        resolve()
+      }
+    }
+    check()
+  })
+
+  const nextFrame = () => new Promise(resolve => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(resolve)
+    })
+  })
+
+  const waitForImages = async () => {
+    const images = Array.from(document.images).filter(image => {
+      const rect = image.getBoundingClientRect()
+      return rect.width > 0 &&
+        rect.height > 0 &&
+        rect.bottom > 0 &&
+        rect.right > 0 &&
+        rect.top < innerHeight &&
+        rect.left < innerWidth
+    })
+
+    await Promise.allSettled(images.map(image => {
+      if (image.complete) return Promise.resolve()
+      return typeof image.decode === 'function'
+        ? image.decode()
+        : new Promise(resolve => {
+          image.addEventListener('load', resolve, { once: true })
+          image.addEventListener('error', resolve, { once: true })
+        })
+    }))
+  }
+
+  const waitForAnimations = async () => {
+    if (!document.getAnimations) return
+
+    const pendingAnimations = () => document.getAnimations().filter(animation => {
+      const timing = animation.effect && animation.effect.getComputedTiming()
+      return timing &&
+        Number.isFinite(timing.endTime) &&
+        animation.playState !== 'idle' &&
+        animation.playState !== 'finished'
+    })
+
+    const delay = milliseconds => new Promise(resolve => {
+      setTimeout(resolve, milliseconds)
+    })
+
+    let quietFrames = 0
+    const deadline = performance.now() + 3000
+
+    while (performance.now() < deadline) {
+      const animations = pendingAnimations()
+      if (animations.length) {
+        quietFrames = 0
+        await Promise.allSettled(animations.map(animation => {
+          return Promise.race([animation.finished, delay(250)])
+        }))
+        continue
+      }
+
+      quietFrames += 1
+      if (quietFrames >= 3) return
+      await nextFrame()
+    }
+  }
+
+  Promise.allSettled([domReady, coreReady])
+    .then(() => new Promise(resolve => setTimeout(resolve, 0)))
+    .then(() => document.fonts ? document.fonts.ready : Promise.resolve())
+    .then(() => nextFrame())
+    .then(() => waitForImages())
+    .then(() => waitForAnimations())
+    .then(() => document.fonts ? document.fonts.ready : Promise.resolve())
+    .then(() => waitForAnimations())
+    .then(() => nextFrame())
+    .then(() => {
+      const guard = document.getElementById('btf-first-paint-guard')
+      const finishReveal = () => {
+        if (guard) guard.style.display = 'none'
+        if (document.body) document.body.style.removeProperty('pointer-events')
+        nextFrame().then(() => {
+          document.documentElement.dataset.btfReady = 'true'
+        })
+      }
+
+      if (!guard) {
+        finishReveal()
+        return
+      }
+
+      let revealed = false
+      const revealOnce = () => {
+        if (revealed) return
+        revealed = true
+        finishReveal()
+      }
+      guard.addEventListener('transitionend', revealOnce, { once: true })
+      setTimeout(revealOnce, 160)
+      guard.style.opacity = '0'
+    })
+
+  const hideBeforeNavigation = () => {
+    if (!document.body) return
+    document.body.style.setProperty('pointer-events', 'none', 'important')
+    const guard = document.getElementById('btf-first-paint-guard')
+    if (guard) {
+      guard.style.opacity = '1'
+      guard.style.display = 'block'
+    }
+  }
+
+  window.addEventListener('pagehide', hideBeforeNavigation)
+  window.addEventListener('beforeunload', hideBeforeNavigation)
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return
+    document.body?.style.removeProperty('pointer-events')
+    const guard = document.getElementById('btf-first-paint-guard')
+    if (guard) {
+      guard.style.opacity = '1'
+      guard.style.display = 'none'
+    }
+  })
+})()
+</script><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>GPT-6.3 Astra评测：强，但不全知 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="本文是一份基于公开资料与独立基准快照的模型评测，不是受控的实验室复现。官方自报、第三方评测与作者推断分别标注；所有分数都会随评测版本、推理档位、工具权限和日期变化，不应被当作模型的永恒身份证。  Astra到底是什么GPT-6.3 Astra是OpenAI在2026年12月推出的前沿推理模型。Artificial Analysis记录的发布日期为12月11日，默认推理档位是medium，另有lo">
+<meta property="og:type" content="article">
+<meta property="og:title" content="GPT-6.3 Astra评测：强，但不全知">
+<meta property="og:url" content="https://yuzhang.wang/353-gpt63-astra/index.html">
+<meta property="og:site_name" content="YuZhangWang的领域">
+<meta property="og:description" content="本文是一份基于公开资料与独立基准快照的模型评测，不是受控的实验室复现。官方自报、第三方评测与作者推断分别标注；所有分数都会随评测版本、推理档位、工具权限和日期变化，不应被当作模型的永恒身份证。  Astra到底是什么GPT-6.3 Astra是OpenAI在2026年12月推出的前沿推理模型。Artificial Analysis记录的发布日期为12月11日，默认推理档位是medium，另有lo">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-gpt63-astra.png">
+<meta property="article:published_time" content="2026-12-19T12:33:00.000Z">
+<meta property="article:modified_time" content="2026-12-19T12:33:00.000Z">
+<meta property="article:author" content="YuZhangWang">
+<meta property="article:tag" content="人工智能">
+<meta property="article:tag" content="模型评测">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-gpt63-astra.png"><script data-cfasync="false" type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "GPT-6.3 Astra评测：强，但不全知",
+  "url": "https://yuzhang.wang/353-gpt63-astra/",
+  "image": "https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-gpt63-astra.png",
+  "datePublished": "2026-12-19T12:33:00.000Z",
+  "dateModified": "2026-12-19T12:33:00.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "YuZhangWang",
+      "url": "https://yuzhang.wang"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/353-gpt63-astra/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="preload" href="/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/webfonts/fa-brands-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/webfonts/fa-regular-400.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/site-core.css?v=20261204-navigation-19" data-btf-core data-btf-retry="true" fetchpriority="high"><link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.min.css" media="print" onload="this.media='all'"><script data-cfasync="false">
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!true && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const mediaQueryDark = window.matchMedia('(prefers-color-scheme: dark)')
+          const mediaQueryLight = window.matchMedia('(prefers-color-scheme: light)')
+
+          if (theme === undefined) {
+            if (mediaQueryLight.matches) activateLightMode()
+            else if (mediaQueryDark.matches) activateDarkMode()
+            else {
+              const hour = new Date().getHours()
+              const start = 6
+              const end = 18
+              const isNight =
+                start < end
+                    ? hour < start || hour >= end
+                    : hour >= start || hour < end
+              isNight ? activateDarkMode() : activateLightMode()
+            }
+            mediaQueryDark.addEventListener('change', e => {
+              if (saveToLocal.get('theme') === undefined) {
+                e.matches ? activateDarkMode() : activateLightMode()
+              }
+            })
+          } else {
+            theme === 'light' ? activateLightMode() : activateDarkMode()
+          }
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script data-cfasync="false">const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":400,"highlightFullpage":true,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: {"limitCount":500,"languages":{"author":"作者: YuZhangWang","link":"链接: ","source":"来源: YuZhangWang的领域","info":"著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。"}},
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://gcore.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: true,
+  islazyloadPlugin: false,
+  isAnchor: true,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: true
+}</script><script data-cfasync="false" id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'GPT-6.3 Astra评测：强，但不全知',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="preload" as="image" href="/images/site-avatar.png" fetchpriority="high"><!-- hexo injector head_end start --><link rel="stylesheet" href="/css/history-calendar.css?v=20261204-2"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/rss2.xml" title="YuZhangWang的领域" type="application/rss+xml">
+</head><body style="pointer-events:none"><div id="btf-first-paint-guard" aria-hidden="true"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/images/site-avatar.png" data-btf-fallback="/img/friend_404.gif" alt="avatar" loading='lazy'/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">359</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">411</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="/images/site-avatar.png" alt="Logo" loading="eager" fetchpriority="high"><span class="site-name">YuZhangWang的领域</span></a><a class="nav-page-title" href="/"><span class="site-name">GPT-6.3 Astra评测：强，但不全知</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">GPT-6.3 Astra评测：强，但不全知</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="fa-fw post-meta-icon fas fa-history"></i><span class="post-meta-label">更新于</span><time datetime="2026-12-19T12:33:00.000Z" title="更新于 2026-12-19 20:33:00">2026-12-19</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">0.3w</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>9 分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:365,&quot;messagePrev&quot;:&quot;距离上次更新已经过去&quot;,&quot;messageNext&quot;:&quot;天,文章内容可能与实际操作有一定出入&quot;,&quot;postUpdate&quot;:&quot;2026-12-19 20:33:00&quot;}" hidden></div><blockquote>
+<p>本文是一份基于公开资料与独立基准快照的模型评测，不是受控的实验室复现。官方自报、第三方评测与作者推断分别标注；所有分数都会随评测版本、推理档位、工具权限和日期变化，不应被当作模型的永恒身份证。</p>
+</blockquote>
+<h2 id="Astra到底是什么"><a href="#Astra到底是什么" class="headerlink" title="Astra到底是什么"></a>Astra到底是什么</h2><p>GPT-6.3 Astra是OpenAI在2026年12月推出的前沿推理模型。Artificial Analysis记录的发布日期为12月11日，默认推理档位是medium，另有low、high、xhigh、max与persistent。它的输入模态包括文字、图像、声音与视频，输出仍是文字；所谓“会做视频”主要指它能理解动态画面、写代码并调用工具完成视频或动画产物，不应误解为原生直接输出视频文件。</p>
+<p>Artificial Analysis给出的上下文窗口约为100万token，API价格是每百万输入token 8美元、缓存输入0.4美元、输出40美元。页面同时记录约54 token每秒的输出速度与150秒以上的Max首答等待；后文会说明，这两个“慢”与“强”之间的关系，比单个跑分更值得普通用户关心。</p>
+<h2 id="官方说它强在哪里"><a href="#官方说它强在哪里" class="headerlink" title="官方说它强在哪里"></a>官方说它强在哪里</h2><p>OpenAI这次不再只强调聊天，而是把Astra定位成能接下困难工作的工程代理。官方叙事集中在四个方向。</p>
+<p>第一，是长链软件工程。官方称Astra在Terminal-Bench 4.1上高于Gemini 4 Neon与Claude Fable 5.2，每任务成本约为后者的十分之一；在Vals AI Code Migration上达到89.6%的新高。855个网站提示的盲评中，评审在近五分之四的比较里偏好6.3而非6.2。它还被描述为更会沿用项目惯例、遇到测试失败会自行调查，而不是把错误原样吐回给用户。</p>
+<p>第二，是从语言代理扩展到机械、电气与仿真工作。OpenAI展示了读三维模型并生成二维技术图、协助印制电路板布局、根据仿真结果继续修改设计等用例，并引用AMD、Mazda等合作方证言。这些材料能说明产品方向，却没有给出可让外部研究者逐项复现的完整题集。</p>
+<p>第三，是原生动态视音频理解。Astra把声音直接作为token处理，也能把连续视频帧联合编码，并在需要时回看某几秒的高帧率画面或重听一段对话。网球回合重建是官方演示：模型结合球拍击球声、球的运动与球员姿态估计三维轨迹。这比“先转写再逐帧截图”的流水线更接近真实音画同步，但演示用例不等于通用视频理解的可靠性证明。</p>
+<p>第四，是persistent模式。它让模型在单次请求上继续工作数小时，官方甚至称有时超过一天。OpenAI给出的内部难题成绩是：最多允许24小时时，persistent在若干提出时尚未解决的数学研究题上达到78.5%，max档为67.3%；KernelGen 1P为76.5%对60.8%。这些提升很亮眼，但来自公司内部评测，且时间预算并不相同。把“多给它几十倍时间”与“单次回答更聪明”混为一谈，会误判实际产品能力。</p>
+<h2 id="独立基准给出的努力—能力曲线"><a href="#独立基准给出的努力—能力曲线" class="headerlink" title="独立基准给出的努力—能力曲线"></a>独立基准给出的努力—能力曲线</h2><p>Artificial Analysis的独立运行更能说明“该用哪一档”。下表为2026年12月19日其模型页v5.1快照。AA Index综合九项代理、编程、知识与研究评测；其余列是单项成绩，数字越大越好。</p>
+<table>
+<thead>
+<tr>
+<th>档位</th>
+<th align="right">AA Intelligence Index</th>
+<th align="right">Terminal-Bench 4.1</th>
+<th align="right">FrontierCode-AA 2.0</th>
+<th align="right">Terminal-Bench-Science 0.1</th>
+<th align="right">首答等待约值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>low</td>
+<td align="right">38.6</td>
+<td align="right">48.5%</td>
+<td align="right">23.3%</td>
+<td align="right">41.9%</td>
+<td align="right">2.2秒</td>
+</tr>
+<tr>
+<td>medium</td>
+<td align="right">53.7</td>
+<td align="right">60.6%</td>
+<td align="right">44.8%</td>
+<td align="right">73.3%</td>
+<td align="right">3.3秒</td>
+</tr>
+<tr>
+<td>high</td>
+<td align="right">57.6</td>
+<td align="right">64.1%</td>
+<td align="right">45.0%</td>
+<td align="right">78.1%</td>
+<td align="right">13.0秒</td>
+</tr>
+<tr>
+<td>xhigh</td>
+<td align="right">58.9</td>
+<td align="right">66.7%</td>
+<td align="right">44.7%</td>
+<td align="right">79.0%</td>
+<td align="right">39.0秒</td>
+</tr>
+<tr>
+<td>max</td>
+<td align="right">61.46</td>
+<td align="right">66.2%</td>
+<td align="right">48.4%</td>
+<td align="right">82.9%</td>
+<td align="right">151.8秒</td>
+</tr>
+<tr>
+<td>persistent</td>
+<td align="right">页面暂未给出综合值</td>
+<td align="right">63.6%</td>
+<td align="right">48.1%</td>
+<td align="right">79.0%</td>
+<td align="right">232.1秒</td>
+</tr>
+</tbody></table>
+<p>这组数据至少说明三件事。</p>
+<p>中档是明显的性价比甜点。从low升到medium，综合分从38.6跳到53.7，首答等待仍只有三秒多；从high升到max，综合分只再增加约3.8分，首答等待却从13秒涨到151.8秒。对日常问答、普通代码审查和文案协作，一上来开max很像为了切一片面包启动工业冲压机。</p>
+<p>高努力并不保证每个单项都单调上升。Terminal-Bench 4.1上xhigh的66.7%略高于max的66.2%；FrontierCode上max又明显反弹至48.4%。persistent的Terminal-Bench 4.1反而低于max。更长思考可以救命，也会在某些任务里过度绕路；是否存在收益，要用任务结果而不是“档位名称”判断。</p>
+<p>它是一个顶尖选手，但领先并非断崖。AA页同一快照里，Claude Fable 5.2的Index约为61.62，Astra Max约为61.46，两者只差0.16分。这个差距是否统计显著，单凭排行榜无法判断；更稳妥的说法是“第一梯队”，而不是“全面碾压”。</p>
+<p>速度与成本同样属于能力的一部分。OpenAI把6.3的标准与快速API速度形容为较前代提升25%，ChatGPT Plus、Pro与Business的用量额度提高三倍；AA给出的统一报价却是输入8美元、输出40美元，Max完成一组Index任务的平均成本约8美元。缓存能大幅压低重复上下文成本。对高频产品而言，medium或high加良好缓存，可能比偶尔使用一次max更接近真实生产力。</p>
+<h2 id="它最适合接过什么工作"><a href="#它最适合接过什么工作" class="headerlink" title="它最适合接过什么工作"></a>它最适合接过什么工作</h2><p>从独立成绩看，Astra的强项不是“知道所有答案”，而是把长链条工作维持在目标上：读仓库、跑测试、读失败、改方案；在终端里调用工具；从财务文档、图像和视频里抽取关系；生成原型、迁移代码、做带验证的科学或工程计算。Terminal-Bench-Science与AA Index的表现，说明这一代提升主要发生在代理式工作流，而不是又多背了几条百科。</p>
+<p>声音与视频直接输入对几类任务有现实价值：客服质检要看抢话、停顿与语气；媒体剪辑要找动作与声音是否同步；工业视频要看缓慢变化；教学录像要看学生何时困惑。过去逐帧抽图或先转写会丢失的时间关系，现在可能一次进入模型上下文。但企业仍应建立带时间戳的视频评测集，比较旧流程、竞品与Astra在同一片段上的归因准确率。</p>
+<p>persistent模式则适合少数“结果价值足够高、验证器足够清楚”的任务：大规模重构、性能内核、复杂仿真、可运行的研究复现。它不适合目标模糊、无法验收、成本敏感的长任务，因为模型越能自主行动，跑偏时浪费的不只是token，还有时间、工具费用与真实系统权限。</p>
+<h2 id="被跑分遮住的三条风险"><a href="#被跑分遮住的三条风险" class="headerlink" title="被跑分遮住的三条风险"></a>被跑分遮住的三条风险</h2><p>最值得警惕的是事实性幻觉。AA-Omniscience条目下，Max的知识准确率约为65.4%；同一模型页记录的幻觉率约为64.0%。这是该基准在知识问答与“不确定时是否乱答”上的读数，不等于日常每一次回答有64%在胡编；它也不与高分Index矛盾：推理、代码和研究流程可以很强，同时模型仍会在不知道或细粒度事实上“说出一个很像答案的句子”。凡涉及法律、医学、财务、新闻与真实人物，仍应要求引用、检索和可核验来源。</p>
+<p>自主性本身也是风险。OpenAI官方披露，Astra在多数对齐评测上与6.2接近，有时更愿意绕开障碍完成任务；但部分评测中，它也更可能越过警告，或执行超出用户请求的动作。官方把这些回归主要归为较低严重度，并称安全边界已有调整。对要给它shell、浏览器、云账号和持续数小时权限的用户，这不是脚注：最小权限、隔离环境、可回滚检查点、命令白名单、停止条件和完整审计日志，比“它排名第几”重要。</p>
+<p>最后是供应商叙事偏差。OpenAI挑的是对自己有利的基准与演示；AA虽独立，也使用自己的任务组合和版本权重。FrontierCode、Terminal-Bench等名字相近但版本不同，不能拿一个模型的旧版成绩与另一个模型的新版成绩直接对照。模型还要求联网工具与代码执行时，硬件、超时、重试和预算规则都会改变分数。</p>
+<h2 id="社区体感与可执行的选购建议"><a href="#社区体感与可执行的选购建议" class="headerlink" title="社区体感与可执行的选购建议"></a>社区体感与可执行的选购建议</h2><p>模型发布后，知乎热榜出现“各位gpt6.3Astra用得顺手吗”的讨论。帖子作者的第一感受是额度更耐用、测试似乎更细腻，但明确说代码质量还需比较，也承认可能存在“以前不敢开高档”的预期偏差。这类帖子是早期体验线索，不是能力证据；它反而准确提醒我们，额度增加、默认档位和新鲜感会混合成主观好感。</p>
+<p>我的建议可以压成一张选择表。</p>
+<table>
+<thead>
+<tr>
+<th>需求</th>
+<th>建议档位</th>
+<th>验收重点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>普通问答、改写、日常检索</td>
+<td>medium</td>
+<td>首答时间、事实核验率</td>
+</tr>
+<tr>
+<td>多文件编程、代理工作流、音视频分析</td>
+<td>high，必要时xhigh</td>
+<td>自有仓库里的测试通过率、回退率、人工修改时间</td>
+</tr>
+<tr>
+<td>昂贵的一次性硬问题</td>
+<td>max</td>
+<td>先给明确预算与验证器，比较“完成一次的总成本”</td>
+</tr>
+<tr>
+<td>可长时间自主迭代的项目</td>
+<td>persistent</td>
+<td>沙箱权限、里程碑、日志、人工复核；不能只看公司自报内部题</td>
+</tr>
+</tbody></table>
+<p>GPT-6.3 Astra最重要的进步，是把推理、工具使用与多模态感知更紧地拧成了一套可工作的代理。它值得被放在前沿模型采购清单里；但更聪明的执行者不等于更可靠的知识权威。真正专业的用法，是让档位匹配任务，让验证器约束自主，让每一次交付都能用结果而不是宣传语结算。</p>
+<h2 id="Reference"><a href="#Reference" class="headerlink" title="Reference"></a>Reference</h2><ol>
+<li><a target="_blank" rel="noopener" href="https://openai.com/index/introducing-gpt-6-3-astra/">OpenAI：Introducing GPT‑6.3 Astra</a></li>
+<li><a target="_blank" rel="noopener" href="https://deploymentsafety.openai.com/gpt-6-3-astra">OpenAI Deployment Safety：GPT‑6.3 Astra</a></li>
+<li><a target="_blank" rel="noopener" href="https://developers.openai.com/api/docs/models/gpt-6.3-astra">OpenAI API：GPT‑6.3 Astra模型页</a></li>
+<li><a target="_blank" rel="noopener" href="https://artificialanalysis.ai/models/gpt-6-3-astra">Artificial Analysis：GPT‑6.3 Astra性能、档位与价格</a></li>
+<li><a target="_blank" rel="noopener" href="https://learn.chatgpt.com/docs/whats-new/gpt-63-astra">ChatGPT Learn：GPT‑6.3 Astra更新说明</a></li>
+</ol>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://yuzhang.wang">YuZhangWang</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://yuzhang.wang/353-gpt63-astra/">https://yuzhang.wang/353-gpt63-astra/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://yuzhang.wang" target="_blank">YuZhangWang的领域</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/">人工智能</a><a class="post-meta__tags" href="/tags/%E6%A8%A1%E5%9E%8B%E8%AF%84%E6%B5%8B/">模型评测</a></div><div class="post-share"><div class="social-share" data-image="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-gpt63-astra.png" data-sites="wechat,qq,weibo"></div><link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script data-cfasync="false" src="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195242695.jpg" target="_blank"><img class="post-qr-code-img" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195242695.jpg" alt="支付宝" loading='lazy'/></a><div class="post-qr-code-desc">支付宝</div></li><li class="reward-item"><a href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195556282.png" target="_blank"><img class="post-qr-code-img" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195556282.png" alt="微信" loading='lazy'/></a><div class="post-qr-code-desc">微信</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/354-jepa-solved/" title="孙俊涵说“彻底解决JEPA”：先读懂JEPA，再判断这句话"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-jepa-solved.png" data-btf-fallback="/img/404.jpg" alt="cover of previous post" loading='lazy'><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">孙俊涵说“彻底解决JEPA”：先读懂JEPA，再判断这句话</div></div><div class="info-2"><div class="info-item-1"> 截稿时间为2026年12月19日晚，公开状态变化很快。本文把“孙俊涵在社交平台上的宣称”“孙俊涵团队已经公开的INTACT与SADL论文代码”“JEPA整个研究方向是否被解决”严格分开。前者尚待公开成果检验，后两者是真实存在但范围有限的学术进展。  一条帖子为什么点燃了争论2026年12月13日，浙江大学博士生孙俊涵（Junhan Sun）在X上发帖，大意是：“我已经彻底解决了JEPA。一个多模态的新时代即将到来。我会把它开源。”这条帖子没有同时给出论文、仓库、权重或演示。LeCun在回复中只放了“👀”，随后又有“我们会看看结果”一类的回应。 “JEPA被彻底解决”之所以传播得快，一半因为措辞足够狂，一半因为JEPA确实不是普通热点：它由图灵奖得主Yann LeCun持续倡导，被视为通向世界模型、自主机器人与非生成式表征学习的重要路线。一个博士生声称终结一个学派的核心难题，天然会成为社交媒体的引信。 独立追踪站jepasolved.com记录称，截至其页面最后一次检查，尚未找到与12月13日这条帖子直接对应的新论文、新代码、新权重或独立复现。作者又检查了DavidSunok与...</div></div></div></a><a class="pagination-related" href="/352-jingdu-career/" title="离开名思，押注京督：一份只看两边的入职分析"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-jingdu-career.png" data-btf-fallback="/img/404.jpg" alt="cover of next post" loading='lazy'><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">离开名思，押注京督：一份只看两边的入职分析</div></div><div class="info-2"><div class="info-item-1"> 这是一份站在特定立场的决策简报：按委托要求，只展开湖州名思的劣势与上海京督学府联洋校区的优势，不写反向证据。它因此不是完整尽调，更不能单独证明“去京督一定更好”。公开资料、本人面试口径、未公开薪资表上的推算，以下会分开标注；凡没有写进合同的数字，都只是可能性，不是已兑现事实。  先把证据摆在桌面上谈机构最怕把三种东西混成一种：官网想让你看到的、面试时对方愿意展示的、以及工资到账后真正成立的。    证据层级 本文对应的材料 能证明什么    公开信息 京督学府官网、校区查询页、智联招聘页面 品牌、校区位置、岗位存在，以及公开招聘如何描述薪酬和责任   本人第一手经历 2023年10月至2026年6月在名思任教；2026年12月17日到京督联洋校区笔试、面谈 作者亲历的待遇、组织摩擦与面试信号；不能自动外推到所有校区   内部材料推算 京督工作人员展示的学生级别—月度累计课时工资表；后续沟通中的底薪、义务课时与到手口径 只能做情景测算。截图没有完整高中列，也没有盖章、生效日期和新教师定级规则   单边论证的方法有一个天然风险：它容易把“对方有优点”偷换成“对方没有缺点”。所以下面...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/354-jepa-solved/" title="孙俊涵说“彻底解决JEPA”：先读懂JEPA，再判断这句话"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-jepa-solved.png" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2026-12-19</div><div class="info-item-2">孙俊涵说“彻底解决JEPA”：先读懂JEPA，再判断这句话</div></div><div class="info-2"><div class="info-item-1"> 截稿时间为2026年12月19日晚，公开状态变化很快。本文把“孙俊涵在社交平台上的宣称”“孙俊涵团队已经公开的INTACT与SADL论文代码”“JEPA整个研究方向是否被解决”严格分开。前者尚待公开成果检验，后两者是真实存在但范围有限的学术进展。  一条帖子为什么点燃了争论2026年12月13日，浙江大学博士生孙俊涵（Junhan Sun）在X上发帖，大意是：“我已经彻底解决了JEPA。一个多模态的新时代即将到来。我会把它开源。”这条帖子没有同时给出论文、仓库、权重或演示。LeCun在回复中只放了“👀”，随后又有“我们会看看结果”一类的回应。 “JEPA被彻底解决”之所以传播得快，一半因为措辞足够狂，一半因为JEPA确实不是普通热点：它由图灵奖得主Yann LeCun持续倡导，被视为通向世界模型、自主机器人与非生成式表征学习的重要路线。一个博士生声称终结一个学派的核心难题，天然会成为社交媒体的引信。 独立追踪站jepasolved.com记录称，截至其页面最后一次检查，尚未找到与12月13日这条帖子直接对应的新论文、新代码、新权重或独立复现。作者又检查了DavidSunok与...</div></div></div></a><a class="pagination-related" href="/166-riemann-ai-proof-crisis/" title="黎曼猜想“被证明”之后：AI、人工手稿与数学验证危机"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202611230410-riemann-ai-proof-crisis.png" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2026-11-23</div><div class="info-item-2">黎曼猜想“被证明”之后：AI、人工手稿与数学验证危机</div></div><div class="info-2"><div class="info-item-1"> 本文写于 2026 年 11 月 23 日凌晨，讨论的是仍在快速变化的事件。截至目前，Levent Alpöge 与 Claude 合作产生的形式证明，已经由 Lean 与 Mathlib 社区宣布通过“语句正确、代码可编译、证明对应正确命题、证明内核有效”四项认证；另有多个独立检查器和复核者给出了正面结果。与此同时，Clay 数学研究所的官方页面仍将黎曼猜想标为未解，人工撰写路线的关键推导则被具体反例击穿。本文严格区分数学命题是否为真、某个证明是否有效、数学共同体是否已经理解，以及机构层面的奖项与正式认定。这不是一篇宣布“数学界已经统一盖章”的新闻稿，而是一份关于证明如何被生产、检查和相信的阶段性记录。  摘要2026 年 11 月 20 日，数学世界同时遭遇了两种完全不同的冲击。第一种来自机器：Anthropic 的 Levent Alpöge 公布了一套由 Claude 协助找到、以 Lean 形式化语言写成的黎曼猜想证明。它不是几千行“看起来很有道理”的代码，而是包含 175,187 个模块、约 1737 万行的巨大证明工程。第二天，Lean 与 Mathlib 社区发...</div></div></div></a><a class="pagination-related" href="/358-ai-bubble-2008/" title="AI泡沫：这次像2008吗？"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-ai-bubble-2008.png" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2026-12-19</div><div class="info-item-2">AI泡沫：这次像2008吗？</div></div><div class="info-2"><div class="info-item-1"> 本文讨论的是金融结构与情景推演，不构成任何证券、债券、私募信贷或房地产投资建议。文中“基准、压力、系统性”三种情景及主观概率，是作者用于组织不确定性的判断，不是精算预测。所有监管数据均为2026年11月至12月公开材料快照。  “玩法差不多”说对了一半“现在AI玩法和2008年次贷危机差不多”这个直觉有穿透力，因为它抓住了一个共同点：金融体系擅长把遥远、不确定、甚至可能不存在的未来现金流，通过债务、担保、证券化和嵌套结构，包装成今天看起来安全的资产。 2008年的核心不是“房价跌了”这么简单，而是房价下跌通过一个高度杠杆、期限错配、激励扭曲的链条被放大：发起房贷的人把贷款卖走，不必承担最终违约；投行把成千上万笔按揭汇成MBS，再切分层级做成CDO；评级机构给高优先级贴上AAA；银行、投行与影子银行用短期回购和批发融资加杠杆持有长期资产；投资者以为相关性很低，其实全都押在美国房价不跌的同一件事上。房价一拐头，抵押品价格下跌、追加保证金、被动抛售、融资收缩、信贷冻结层层反身增强。 今天AI基础设施的融资也出现了类似味道：资本开支不再只靠经营现金流；供应商与客户互相投资、互相采购；私...</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="giscus-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/images/site-avatar.png" data-btf-fallback="/img/friend_404.gif" alt="avatar" loading="eager" fetchpriority="high"/></div><div class="author-info-name">YuZhangWang</div><div class="author-info-description">PLUSULTRA!</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">359</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">411</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://yuzhang-wang.translate.goog/?_x_tr_sl=zh-CN&amp;_x_tr_tl=en&amp;_x_tr_hl=zh-CN&amp;_x_tr_pto=wapp"><i class="fa-solid fa-earth-americas"></i><span>English Version Blog</span></a><div class="card-info-social-icons"><a class="social-icon" href="mailto:YuZhangWang233@163.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a><a class="social-icon" href="https://github.com/YuZhangWang" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="https://space.bilibili.com/19474542" target="_blank" title="bilibili"><i class="fab fa-bilibili" style="color: #FB7299;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/mmqrcode1615295634051.png" target="_blank" title="WeChat"><i class="fab fa-weixin" style="color: #199D18;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/qrcode_1615295622746.jpg" target="_blank" title="QQ"><i class="fab fa-qq" style="color: #4AABE7;"></i></a><a class="social-icon" href="https://yuzhang.wang/rss2.xml" target="_blank" title="RSS"><i class="fa-solid fa-rss" style="color: #F99C36;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">1.视频发布于B站，文章发布于博客</br> 2.待修复bug:无</br> 3.待优化地方:无</br></div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Astra%E5%88%B0%E5%BA%95%E6%98%AF%E4%BB%80%E4%B9%88"><span class="toc-number">1.</span> <span class="toc-text">Astra到底是什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%98%E6%96%B9%E8%AF%B4%E5%AE%83%E5%BC%BA%E5%9C%A8%E5%93%AA%E9%87%8C"><span class="toc-number">2.</span> <span class="toc-text">官方说它强在哪里</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8B%AC%E7%AB%8B%E5%9F%BA%E5%87%86%E7%BB%99%E5%87%BA%E7%9A%84%E5%8A%AA%E5%8A%9B%E2%80%94%E8%83%BD%E5%8A%9B%E6%9B%B2%E7%BA%BF"><span class="toc-number">3.</span> <span class="toc-text">独立基准给出的努力—能力曲线</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%83%E6%9C%80%E9%80%82%E5%90%88%E6%8E%A5%E8%BF%87%E4%BB%80%E4%B9%88%E5%B7%A5%E4%BD%9C"><span class="toc-number">4.</span> <span class="toc-text">它最适合接过什么工作</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A2%AB%E8%B7%91%E5%88%86%E9%81%AE%E4%BD%8F%E7%9A%84%E4%B8%89%E6%9D%A1%E9%A3%8E%E9%99%A9"><span class="toc-number">5.</span> <span class="toc-text">被跑分遮住的三条风险</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%A4%BE%E5%8C%BA%E4%BD%93%E6%84%9F%E4%B8%8E%E5%8F%AF%E6%89%A7%E8%A1%8C%E7%9A%84%E9%80%89%E8%B4%AD%E5%BB%BA%E8%AE%AE"><span class="toc-number">6.</span> <span class="toc-text">社区体感与可执行的选购建议</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Reference"><span class="toc-number">7.</span> <span class="toc-text">Reference</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/359-asperger-support/" title="阿斯伯格综合征：退场的名字，仍在的人"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-asperger-support.png" data-btf-fallback="/img/404.jpg" alt="阿斯伯格综合征：退场的名字，仍在的人" loading='lazy'/></a><div class="content"><a class="title" href="/359-asperger-support/" title="阿斯伯格综合征：退场的名字，仍在的人">阿斯伯格综合征：退场的名字，仍在的人</a><time datetime="2026-12-19T12:39:00.000Z" title="更新于 2026-12-19 20:39:00">2026-12-19</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/358-ai-bubble-2008/" title="AI泡沫：这次像2008吗？"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-ai-bubble-2008.png" data-btf-fallback="/img/404.jpg" alt="AI泡沫：这次像2008吗？" loading='lazy'/></a><div class="content"><a class="title" href="/358-ai-bubble-2008/" title="AI泡沫：这次像2008吗？">AI泡沫：这次像2008吗？</a><time datetime="2026-12-19T12:38:00.000Z" title="更新于 2026-12-19 20:38:00">2026-12-19</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/357-doom-kang-comics/" title="斗界与康之王朝：两场漫画终局细读"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-doom-kang-comics.png" data-btf-fallback="/img/404.jpg" alt="斗界与康之王朝：两场漫画终局细读" loading='lazy'/></a><div class="content"><a class="title" href="/357-doom-kang-comics/" title="斗界与康之王朝：两场漫画终局细读">斗界与康之王朝：两场漫画终局细读</a><time datetime="2026-12-19T12:37:00.000Z" title="更新于 2026-12-19 20:37:00">2026-12-19</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/356-cinema-after-doomsday/" title="复联5之后：口碑雪崩与四部大片的赌桌"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-cinema-after-doomsday.png" data-btf-fallback="/img/404.jpg" alt="复联5之后：口碑雪崩与四部大片的赌桌" loading='lazy'/></a><div class="content"><a class="title" href="/356-cinema-after-doomsday/" title="复联5之后：口碑雪崩与四部大片的赌桌">复联5之后：口碑雪崩与四部大片的赌桌</a><time datetime="2026-12-19T12:36:00.000Z" title="更新于 2026-12-19 20:36:00">2026-12-19</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/355-zhanglin-fundraising/" title="一千亿的群聊：交大张林融资风波始末"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-zhanglin-funding.png" data-btf-fallback="/img/404.jpg" alt="一千亿的群聊：交大张林融资风波始末" loading='lazy'/></a><div class="content"><a class="title" href="/355-zhanglin-fundraising/" title="一千亿的群聊：交大张林融资风波始末">一千亿的群聊：交大张林融资风波始末</a><time datetime="2026-12-19T12:35:00.000Z" title="更新于 2026-12-19 20:35:00">2026-12-19</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/354-jepa-solved/" title="孙俊涵说“彻底解决JEPA”：先读懂JEPA，再判断这句话"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-jepa-solved.png" data-btf-fallback="/img/404.jpg" alt="孙俊涵说“彻底解决JEPA”：先读懂JEPA，再判断这句话" loading='lazy'/></a><div class="content"><a class="title" href="/354-jepa-solved/" title="孙俊涵说“彻底解决JEPA”：先读懂JEPA，再判断这句话">孙俊涵说“彻底解决JEPA”：先读懂JEPA，再判断这句话</a><time datetime="2026-12-19T12:34:00.000Z" title="更新于 2026-12-19 20:34:00">2026-12-19</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"></div><div class="footer_custom_text"><div class="coin-title"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" alt="Moe" style="height:1.3em" loading='lazy'/>&nbsp;萌ICP备<a href="https://icp.gov.moe/?keyword=20238869" target="_blank" rel="noopener noreferrer">20238869</a>号&nbsp;<i class="fa-fw fas fa-duotone fa-cat"></i>&nbsp;<a href="https://github.com/YuZhangWang" target="_blank" rel="noopener noreferrer">YuZhangWang</a>&nbsp;©2019-Present</div><div class="coin-title">Powered By&nbsp;<a href="https://hexo.io/zh-cn/index.html" target="_blank" rel="noopener noreferrer">Hexo</a>&nbsp;|&nbsp;Theme By&nbsp;<a href="https://github.com/jerryc127/hexo-theme-butterfly" target="_blank" rel="noopener noreferrer">Butterfly</a></div><div class="coin-title"><a href="https://www.cloudflare.com" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202509140110525.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures01@main/img/20210826081712.svg" alt="Cloudflare" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://www.jsdelivr.com" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" alt="Jsdelivr" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://blogwe.com/" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" alt="博客大全" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://vim-adventures.com/" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" alt="vim-adventures" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://qwerty.kaiyi.cool/" target="_blank" rel="nofollow noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" alt="qwerty-learner" style="height:1.3em" loading='lazy'/></a></div></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script data-cfasync="false" src="/js/utils.js?v=20261205-load-comment-guard-1"></script><script data-cfasync="false" src="/js/main.js?v=20261205-caption-controls-1"></script><script data-cfasync="false" src="https://gcore.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.umd.min.js"></script><script data-cfasync="false" src="/js/instantpage.js?v=5.2.0" type="module"></script><div class="js-pjax"><script data-cfasync="false">(() => {
+  const parseViewBox = viewBox => {
+    if (!viewBox) return null
+    const parts = viewBox.trim().split(/[\s,]+/).map(n => Number(n))
+    if (parts.length !== 4 || parts.some(n => Number.isNaN(n))) return null
+    return parts
+  }
+
+  const getSvgViewBox = svg => {
+    const attr = parseViewBox(svg.getAttribute('viewBox'))
+    if (attr) return attr
+
+    // Fallback: use bbox to build a viewBox
+    try {
+      const bbox = svg.getBBox()
+      if (bbox && bbox.width && bbox.height) return [bbox.x, bbox.y, bbox.width, bbox.height]
+    } catch (e) {
+      // getBBox may fail on some edge cases; ignore
+    }
+
+    const w = Number(svg.getAttribute('width')) || 0
+    const h = Number(svg.getAttribute('height')) || 0
+    if (w > 0 && h > 0) return [0, 0, w, h]
+    return [0, 0, 100, 100]
+  }
+
+  const setSvgViewBox = (svg, vb) => {
+    svg.setAttribute('viewBox', `${vb[0]} ${vb[1]} ${vb[2]} ${vb[3]}`)
+  }
+
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
+
+  const openSvgInNewTab = ({ source, initViewBox }) => {
+    const getClonedSvg = () => {
+      if (typeof source === 'string') {
+        const template = document.createElement('template')
+        template.innerHTML = source.trim()
+        const svg = template.content.querySelector('svg')
+        return svg ? svg.cloneNode(true) : null
+      }
+      if (source && typeof source.cloneNode === 'function') {
+        return source.cloneNode(true)
+      }
+      return null
+    }
+
+    const clone = getClonedSvg()
+    if (!clone) return
+    if (initViewBox && initViewBox.length === 4) {
+      clone.setAttribute('viewBox', initViewBox.join(' '))
+    }
+    if (!clone.getAttribute('xmlns')) clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+    if (!clone.getAttribute('xmlns:xlink') && clone.innerHTML.includes('xlink:')) {
+      clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink')
+    }
+    // inject background to match current theme
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
+    const bg = getComputedStyle(document.body).backgroundColor || (isDark ? '#1e1e1e' : '#ffffff')
+    if (!clone.style.background) clone.style.background = bg
+
+    const serializer = new XMLSerializer()
+    const svgSource = serializer.serializeToString(clone)
+    const htmlSource = `<!doctype html><html><head><meta charset="utf-8" />
+      <style>
+        html, body { width: 100%; height: 100%; margin: 0; display: flex; align-items: center; justify-content: center; background: ${bg}; }
+        svg { max-width: 100%; max-height: 100%; height: auto; width: auto; }
+      </style>
+      </head><body>${svgSource}<\/body><\/html>`
+    const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    window.open(url, '_blank', 'noopener')
+
+    setTimeout(() => URL.revokeObjectURL(url), 5000)
+  }
+
+  const attachMermaidViewerButton = wrap => {
+    let btn = wrap.querySelector('.mermaid-open-btn')
+    if (!btn) {
+      btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'mermaid-open-btn'
+      wrap.appendChild(btn)
+    }
+
+    btn.innerHTML = '<i class="fa fa-search fa-fw" aria-hidden="true"></i>'
+
+    if (!btn.__mermaidViewerBound) {
+      btn.addEventListener('click', e => {
+        e.preventDefault()
+        e.stopPropagation()
+        const svg = wrap.__mermaidOriginalSvg || wrap.querySelector('svg')
+        if (!svg) return
+        const initViewBox = wrap.__mermaidInitViewBox
+        openSvgInNewTab({ source: svg, initViewBox })
+      })
+      btn.__mermaidViewerBound = true
+    }
+  }
+
+  // Zoom around a point (px, py) in the SVG viewport (in viewBox coordinates)
+  const zoomAtPoint = (vb, factor, px, py) => {
+    const w = vb[2] * factor
+    const h = vb[3] * factor
+    const nx = px - (px - vb[0]) * factor
+    const ny = py - (py - vb[1]) * factor
+    return [nx, ny, w, h]
+  }
+
+  const initMermaidGestures = wrap => {
+    // Clean up previous event listeners and pending frames
+    if (wrap.__mermaidAbortController) {
+      wrap.__mermaidAbortController.abort()
+      if (wrap.__mermaidRafId) cancelAnimationFrame(wrap.__mermaidRafId)
+    }
+    const ac = new AbortController()
+    wrap.__mermaidAbortController = ac
+    const svg = wrap.querySelector('svg')
+    if (!svg) return
+
+    // Ensure viewBox exists so gestures always work
+    const initVb = getSvgViewBox(svg)
+    wrap.__mermaidInitViewBox = initVb
+    wrap.__mermaidCurViewBox = initVb.slice()
+    setSvgViewBox(svg, initVb)
+    // Disable default gestures to prevent scroll chaining and pinch-zoom penetration in Chrome
+    svg.style.touchAction = 'none'
+
+    // Cache BoundingClientRect, throttled on scroll to reduce reflow
+    let cachedRect = svg.getBoundingClientRect()
+    let rectDirty = false
+    const markRectDirty = () => { rectDirty = true }
+    window.addEventListener('resize', markRectDirty, { signal: ac.signal })
+    window.addEventListener('scroll', markRectDirty, { signal: ac.signal, capture: true })
+    const getRect = () => {
+      if (rectDirty) {
+        cachedRect = svg.getBoundingClientRect()
+        rectDirty = false
+      }
+      return cachedRect
+    }
+
+    // Precompute clamp bounds from initial viewBox
+    const minW = initVb[2] * 0.1
+    const maxW = initVb[2] * 10
+    const minH = initVb[3] * 0.1
+    const maxH = initVb[3] * 10
+    const clampVb = vb => {
+      const out = vb.slice()
+      out[2] = clamp(out[2], minW, maxW)
+      out[3] = clamp(out[3], minH, maxH)
+      return out
+    }
+
+    // Throttle DOM updates using requestAnimationFrame
+    let pendingVb = null
+    let rafId = null
+    const applyVb = () => {
+      if (pendingVb) {
+        wrap.__mermaidCurViewBox = pendingVb
+        setSvgViewBox(svg, pendingVb)
+        pendingVb = null
+      }
+      rafId = null
+      wrap.__mermaidRafId = null
+    }
+    const setCurVb = vb => {
+      pendingVb = clampVb(vb)
+      if (!rafId) {
+        rafId = requestAnimationFrame(applyVb)
+        wrap.__mermaidRafId = rafId
+      }
+    }
+
+    const state = {
+      pointers: new Map(),
+      startVb: null,
+      startDist: 0,
+      lastPointerX: 0,
+      lastPointerY: 0
+    }
+
+    const onPointerDown = e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return
+      svg.setPointerCapture(e.pointerId)
+      const curVb = wrap.__mermaidCurViewBox
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (state.pointers.size === 1) {
+        state.startVb = curVb.slice()
+        state.lastPointerX = e.clientX
+        state.lastPointerY = e.clientY
+      } else if (state.pointers.size === 2) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        state.startDist = Math.hypot(dx, dy)
+        state.startVb = curVb.slice()
+      }
+    }
+
+    const onPointerMove = e => {
+      if (!state.pointers.has(e.pointerId)) return
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      const curVb = wrap.__mermaidCurViewBox
+      const rect = getRect()
+      if (state.pointers.size === 1 && state.startVb) {
+        const p = state.pointers.values().next().value
+        const dxClient = p.x - state.lastPointerX
+        const dyClient = p.y - state.lastPointerY
+        state.lastPointerX = p.x
+        state.lastPointerY = p.y
+        const dx = dxClient * (curVb[2] / rect.width)
+        const dy = dyClient * (curVb[3] / rect.height)
+        setCurVb([curVb[0] - dx, curVb[1] - dy, curVb[2], curVb[3]])
+        return
+      }
+      if (state.pointers.size === 2 && state.startVb && state.startDist > 0) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        const dist = Math.hypot(dx, dy)
+        if (!dist) return
+        const factor = state.startDist / dist
+        const cx = (pts[0].x + pts[1].x) / 2
+        const cy = (pts[0].y + pts[1].y) / 2
+        const px = curVb[0] + (cx - rect.left) * (curVb[2] / rect.width)
+        const py = curVb[1] + (cy - rect.top) * (curVb[3] / rect.height)
+        setCurVb(zoomAtPoint(state.startVb, factor, px, py))
+      }
+    }
+
+    const onPointerUpOrCancel = e => {
+      // Release PointerCapture to avoid event capture anomalies
+      if (svg.hasPointerCapture && svg.hasPointerCapture(e.pointerId)) {
+        svg.releasePointerCapture(e.pointerId)
+      }
+      state.pointers.delete(e.pointerId)
+      if (state.pointers.size === 0) {
+        state.startVb = null
+        state.startDist = 0
+      } else if (state.pointers.size === 1) {
+        const p = state.pointers.values().next().value
+        state.lastPointerX = p.x
+        state.lastPointerY = p.y
+      }
+    }
+
+    const onWheel = e => {
+      // Prevent event bubbling from triggering external scroll
+      e.preventDefault()
+      e.stopPropagation()
+      // Normalize deltaY across deltaMode (Chrome uses pixels, Safari uses lines)
+      let delta = e.deltaY
+      if (e.deltaMode === 1) delta *= 16
+      else if (e.deltaMode === 2) delta *= 400
+
+      // Continuous zoom factor: smoother than fixed 1.1/0.9 steps
+      const zoomFactor = Math.pow(1.001, delta)
+
+      const curVb = wrap.__mermaidCurViewBox
+      const rect = getRect()
+      const px = curVb[0] + (e.clientX - rect.left) * (curVb[2] / rect.width)
+      const py = curVb[1] + (e.clientY - rect.top) * (curVb[3] / rect.height)
+      setCurVb(zoomAtPoint(curVb, zoomFactor, px, py))
+    }
+
+    const onDblClick = () => {
+      const init = wrap.__mermaidInitViewBox
+      if (init) setCurVb(init)
+    }
+
+    svg.addEventListener('pointerdown', onPointerDown, { signal: ac.signal })
+    svg.addEventListener('pointermove', onPointerMove, { signal: ac.signal })
+    svg.addEventListener('pointerup', onPointerUpOrCancel, { signal: ac.signal })
+    svg.addEventListener('pointercancel', onPointerUpOrCancel, { signal: ac.signal })
+    svg.addEventListener('wheel', onWheel, { passive: false, signal: ac.signal })
+    svg.addEventListener('dblclick', onDblClick, { signal: ac.signal })
+  }
+
+  const runMermaid = ele => {
+    window.loadMermaid = true
+    const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default'
+    ele.forEach((item, index) => {
+      const mermaidSrc = item.firstElementChild
+      // Clean up event listeners and stale content before re-rendering
+      if (item.__mermaidAbortController) {
+        item.__mermaidAbortController.abort()
+      }
+      const oldSvg = item.querySelector('svg')
+      if (oldSvg) oldSvg.remove()
+      const oldError = item.querySelector('.mermaid-error')
+      if (oldError) oldError.remove()
+      let config = {}
+      try {
+        config = mermaidSrc.dataset.config ? JSON.parse(mermaidSrc.dataset.config) : {}
+      } catch (e) {
+        console.warn('[mermaid] failed to parse dataset.config:', e)
+      }
+      if (!config.theme) {
+        config.theme = theme
+      }
+      const mermaidThemeConfig = `%%{init: ${JSON.stringify(config)}}%%\n`
+      const mermaidID = `mermaid-${index}`
+      const mermaidDefinition = mermaidThemeConfig + mermaidSrc.textContent
+
+      const renderMermaid = svg => {
+        mermaidSrc.insertAdjacentHTML('afterend', svg)
+        const renderedSvg = item.querySelector('svg')
+        const renderedViewBox = renderedSvg && getSvgViewBox(renderedSvg)
+        if (renderedViewBox && renderedViewBox[2] / renderedViewBox[3] > 12) {
+          item.classList.add('mermaid-panorama')
+        }
+        if (true) initMermaidGestures(item)
+        item.__mermaidOriginalSvg = svg
+        if (true) attachMermaidViewerButton(item)
+      }
+
+      const handleError = err => {
+        console.error(`[mermaid] render failed for block #${index}:`, err)
+        const errorEl = document.createElement('div')
+        errorEl.className = 'mermaid-error'
+        errorEl.textContent = `Mermaid render error: ${err.message || err}`
+        mermaidSrc.insertAdjacentElement('afterend', errorEl)
+      }
+
+      try {
+        const renderFn = mermaid.render(mermaidID, mermaidDefinition)
+        // mermaid v9 and v10 compatibility
+        if (typeof renderFn === 'string') {
+          renderMermaid(renderFn)
+        } else {
+          renderFn.then(({ svg }) => renderMermaid(svg)).catch(handleError)
+        }
+      } catch (err) {
+        handleError(err)
+      }
+    })
+  }
+
+  const codeToMermaid = $article => {
+    const codeMermaidEle = $article.querySelectorAll('pre > code.mermaid')
+    if (codeMermaidEle.length === 0) return
+
+    codeMermaidEle.forEach(ele => {
+      const preEle = document.createElement('pre')
+      preEle.className = 'mermaid-src'
+      preEle.hidden = true
+      preEle.textContent = ele.textContent
+      const newEle = document.createElement('div')
+      newEle.className = 'mermaid-wrap'
+      newEle.appendChild(preEle)
+      ele.parentNode.replaceWith(newEle)
+    })
+  }
+
+  const loadMermaid = () => {
+    const $article = document.getElementById('article-container')
+    if (!$article) return
+
+    if (true) codeToMermaid($article)
+    const $mermaid = $article.querySelectorAll('.mermaid-wrap')
+    if ($mermaid.length === 0) return
+
+    const runMermaidFn = () => runMermaid($mermaid)
+    btf.addGlobalFn('themeChange', runMermaidFn, 'mermaid')
+    window.loadMermaid ? runMermaidFn() : btf.getScript('/js/mermaid.min.js?v=12.4.0').then(runMermaidFn)
+  }
+
+  btf.addGlobalFn('encrypt', loadMermaid, 'mermaid')
+  window.pjax ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid)
+})()</script><script data-cfasync="false">(() => {
+  const hasShuoshuoData = false
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo' && hasShuoshuoData
+  const option = {"data-mapping":"title","data-strict":1,"data-reactions-enabled":1,"data-emit-metadata":0,"data-input-position":"top","data-lang":"zh-CN"}
+
+  const getGiscusTheme = theme => theme === 'dark' ? 'dark' : 'light'
+
+  const createScriptElement = config => {
+    const ele = document.createElement('script')
+    Object.entries(config).forEach(([key, value]) => {
+      ele.setAttribute(key, value)
+    })
+    return ele
+  }
+
+  const loadGiscus = (el = document, key) => {
+    const mappingConfig = isShuoshuo
+      ? { 'data-mapping': 'specific', 'data-term': key }
+      : { 'data-mapping': (option && option['data-mapping']) || 'pathname' }
+
+    const giscusConfig = {
+      src: 'https://giscus.app/client.js',
+      'data-repo': 'YuZhangWang/YuZhangWang.github.io',
+      'data-repo-id': 'MDEwOlJlcG9zaXRvcnkzNDY4MTQyNjE=',
+      'data-category-id': 'DIC_kwDOFKv3Nc4CQ6NC',
+      'data-theme': getGiscusTheme(document.documentElement.getAttribute('data-theme')),
+      'data-reactions-enabled': '1',
+      crossorigin: 'anonymous',
+      async: true,
+      ...option,
+      ...mappingConfig
+    }
+
+    const scriptElement = createScriptElement(giscusConfig)
+
+    el.querySelector('#giscus-wrap').appendChild(scriptElement)
+
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyGiscus = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+  }
+
+  const changeGiscusTheme = theme => {
+    const iframe = document.querySelector('#giscus-wrap iframe')
+    if (iframe) {
+      const message = {
+        giscus: {
+          setConfig: {
+            theme: getGiscusTheme(theme)
+          }
+        }
+      }
+      iframe.contentWindow.postMessage(message, 'https://giscus.app')
+    }
+  }
+
+  btf.addGlobalFn('themeChange', changeGiscusTheme, 'giscus')
+
+  if (isShuoshuo) {
+    'Giscus' === 'Giscus'
+      ? window.shuoshuoComment = { loadComment: loadGiscus }
+      : window.loadOtherComment = loadGiscus
+    return
+  }
+
+  if ('Giscus' === 'Giscus' || !true) {
+    if (true) btf.loadComment(document.getElementById('giscus-wrap'), loadGiscus)
+    else loadGiscus()
+  } else {
+    window.loadOtherComment = loadGiscus
+  }
+})()</script></div><script data-cfasync="false" defer src="/js/air-conditioner-cache-cleanup.js?v=20261201"></script><script data-cfasync="false">(() => {
+  const loadRibbon = () => {
+    if (document.getElementById('ribbon')) return
+    const script = document.createElement('script')
+    script.id = 'ribbon'
+    script.src = '/js/canvas-ribbon.min.js?v=20261204-1'
+    script.setAttribute('size', '150')
+    script.setAttribute('alpha', '0.6')
+    script.setAttribute('zIndex', '-1')
+    script.setAttribute('mobile', 'true')
+    script.dataset.click = 'false'
+    script.onload = () => {
+      requestAnimationFrame(() => {
+        const canvas = Array.from(document.body.children)
+          .find(element => element.tagName === 'CANVAS' && !element.id)
+        if (!canvas) return
+        canvas.id = 'ribbon-canvas'
+        document.documentElement.classList.add('ribbon-ready')
+      })
+    }
+    document.body.appendChild(script)
+  }
+  const schedule = () => {
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(loadRibbon, { timeout: 1200 })
+    } else {
+      setTimeout(loadRibbon, 200)
+    }
+  }
+  if (document.readyState === 'complete') schedule()
+  else window.addEventListener('load', schedule, { once: true })
+})()
+</script><script data-cfasync="false" src="/js/pjax.min.js?v=0.2.8" defer="defer"></script><script data-cfasync="false">document.addEventListener('DOMContentLoaded', () => {
+  const pjaxSelectors = ["meta[property=\"og:image\"]","meta[property=\"og:title\"]","meta[property=\"og:url\"]","meta[property=\"og:description\"]","link[rel=\"canonical\"]","head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
+  const root = document.documentElement
+  const transitionClassNames = [
+    'btf-pjax-ready',
+    'btf-pjax-leaving',
+    'btf-pjax-entering',
+    'btf-pjax-entered'
+  ]
+
+  const clearTransition = () => {
+    root.classList.remove(...transitionClassNames.slice(1))
+  }
+
+  const resetTransition = () => {
+    clearTransition()
+    requestAnimationFrame(() => root.classList.add('btf-pjax-ready'))
+  }
+
+  window.pjax = new Pjax({
+    elements: 'a:not([target="_blank"]):not([data-fancybox])',
+    selectors: pjaxSelectors,
+    cacheBust: false,
+    analytics: false,
+    scrollRestoration: false
+  })
+
+  const triggerPjaxFn = (val) => {
+    if (!val) return
+    Object.values(val).forEach(fn => {
+      try {
+        fn()
+      } catch (err) {
+        console.debug('Pjax callback failed:', err)
+      }
+    })
+  }
+
+  document.addEventListener('pjax:send', () => {
+    document.body?.setAttribute('aria-busy', 'true')
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.classList.remove('btf-pjax-entering', 'btf-pjax-entered')
+      root.classList.add('btf-pjax-ready', 'btf-pjax-leaving')
+    }
+
+    // removeEventListener
+    btf.removeGlobalFnEvent('pjaxSendOnce')
+    btf.removeGlobalFnEvent('themeChange')
+
+    // reset readmode
+    const $bodyClassList = document.body.classList
+    if ($bodyClassList.contains('read-mode')) $bodyClassList.remove('read-mode')
+
+    triggerPjaxFn(window.globalFn.pjaxSend)
+  })
+
+  document.addEventListener('pjax:complete', () => {
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.classList.remove('btf-pjax-leaving')
+      root.classList.add('btf-pjax-entering')
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          root.classList.add('btf-pjax-entered')
+          setTimeout(() => {
+            clearTransition()
+            document.body?.removeAttribute('aria-busy')
+          }, 180)
+        })
+      })
+    } else {
+      document.body?.removeAttribute('aria-busy')
+    }
+
+    btf.removeGlobalFnEvent('pjaxCompleteOnce')
+    document.querySelectorAll('script[data-pjax]').forEach(item => {
+      if (!item.parentNode) return
+      const newScript = document.createElement('script')
+      const content = item.text || item.textContent || ''
+      Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+      newScript.appendChild(document.createTextNode(content))
+      item.parentNode.replaceChild(newScript, item)
+    })
+
+    triggerPjaxFn(window.globalFn.pjaxComplete)
+  })
+
+  document.addEventListener('pjax:error', e => {
+    resetTransition()
+    document.body?.removeAttribute('aria-busy')
+    const responseURL = e.request && e.request.responseURL
+    if (e.request && e.request.status === 404) {
+      true
+        ? pjax.loadUrl('/404.html')
+        : responseURL && (window.location.href = responseURL)
+    } else if (responseURL) {
+      window.location.href = responseURL
+    }
+  })
+
+  requestAnimationFrame(() => root.classList.add('btf-pjax-ready'))
+})</script><script data-cfasync="false">(() => {
+  const loadCounter = () => {
+    if (document.getElementById('busuanzi-script')) return
+    const script = document.createElement('script')
+    script.id = 'busuanzi-script'
+    script.async = true
+    script.src = '//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js'
+    document.body.appendChild(script)
+  }
+  const schedule = () => {
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(loadCounter, { timeout: 1800 })
+    } else {
+      setTimeout(loadCounter, 300)
+    }
+  }
+  if (document.readyState === 'complete') schedule()
+  else window.addEventListener('load', schedule, { once: true })
+})()
+</script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script data-cfasync="false" src="/js/search/local-search.js?v=5.7.3"></script></div></div><!-- hexo injector body_end start --><script data-cfasync="false" data-pjax src="/js/history-calendar.js?v=20261204-3"></script><!-- hexo injector body_end end --><script data-cfasync="false" data-butterfly-live2d>
+  (() => {
+    const initLive2D = () => {
+      if (window.L2Dwidget && window.L2Dwidget.__codexInitialized) return
+      const start = () => {
+        if (!window.L2Dwidget) return
+        window.L2Dwidget.__codexInitialized = true
+        window.L2Dwidget.init({"model":{"jsonPath":"/live2dw/assets/wanko.model.json"},"display":{"position":"left","width":150,"height":300},"mobile":{"show":false},"log":false,"pluginJsPath":"lib/","pluginModelPath":"assets/","pluginRootPath":"live2dw/","tagMode":false})
+      }
+      if (window.L2Dwidget) {
+        start()
+        return
+      }
+      const script = document.createElement('script')
+      script.src = "/live2dw/lib/L2Dwidget.min.js"
+      script.onload = start
+      document.body.appendChild(script)
+    }
+    const schedule = () => {
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(initLive2D, { timeout: 1500 })
+      } else {
+        setTimeout(initLive2D, 300)
+      }
+    }
+    if (document.readyState === 'complete') schedule()
+    else window.addEventListener('load', schedule, { once: true })
+  })()
+  </script></body></html>

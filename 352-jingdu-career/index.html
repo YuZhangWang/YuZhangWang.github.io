@@ -1,0 +1,1165 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><script data-cfasync="false">(() => {
+  try {
+    const stored = JSON.parse(localStorage.getItem('theme') || 'null')
+    const savedTheme = stored && stored.value
+    const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+    document.documentElement.dataset.theme =
+      savedTheme === 'dark' || savedTheme === 'light'
+        ? savedTheme
+        : systemDark ? 'dark' : 'light'
+  } catch {}
+})()
+</script><script data-cfasync="false">(() => {
+  window.addEventListener('error', event => {
+    const target = event.target
+    if (!target || !target.dataset) return
+
+    if (target.tagName === 'IMG' && target.dataset.btfFallback) {
+      if (target.dataset.btfFallbackApplied) return
+      target.dataset.btfFallbackApplied = 'true'
+      target.src = target.dataset.btfFallback
+      return
+    }
+
+    if (target.tagName === 'LINK' && target.dataset.btfRetry === 'true') {
+      if (target.dataset.btfRetryApplied) return
+      target.dataset.btfRetryApplied = 'true'
+      const retryUrl = new URL(target.href, location.href)
+      retryUrl.searchParams.set('retry', Date.now())
+      target.href = retryUrl.href
+    }
+  }, true)
+})()
+</script><style>html { background-color: #fff; }
+html[data-theme="dark"] { background-color: #121212; }
+#btf-first-paint-guard {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background: #fff;
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 90ms linear;
+}
+html[data-theme="dark"] #btf-first-paint-guard {
+  background: #121212;
+}
+</style><script data-cfasync="false">(() => {
+  const coreReady = new Promise(resolve => {
+    const check = () => {
+      const coreLink = document.querySelector('link[data-btf-core]')
+      if (coreLink && coreLink.sheet) {
+        resolve()
+        return
+      }
+      setTimeout(check, 16)
+    }
+    check()
+  })
+  const domReady = new Promise(resolve => {
+    const check = () => {
+      if (document.readyState === 'loading') {
+        setTimeout(check, 16)
+      } else {
+        resolve()
+      }
+    }
+    check()
+  })
+
+  const nextFrame = () => new Promise(resolve => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(resolve)
+    })
+  })
+
+  const waitForImages = async () => {
+    const images = Array.from(document.images).filter(image => {
+      const rect = image.getBoundingClientRect()
+      return rect.width > 0 &&
+        rect.height > 0 &&
+        rect.bottom > 0 &&
+        rect.right > 0 &&
+        rect.top < innerHeight &&
+        rect.left < innerWidth
+    })
+
+    await Promise.allSettled(images.map(image => {
+      if (image.complete) return Promise.resolve()
+      return typeof image.decode === 'function'
+        ? image.decode()
+        : new Promise(resolve => {
+          image.addEventListener('load', resolve, { once: true })
+          image.addEventListener('error', resolve, { once: true })
+        })
+    }))
+  }
+
+  const waitForAnimations = async () => {
+    if (!document.getAnimations) return
+
+    const pendingAnimations = () => document.getAnimations().filter(animation => {
+      const timing = animation.effect && animation.effect.getComputedTiming()
+      return timing &&
+        Number.isFinite(timing.endTime) &&
+        animation.playState !== 'idle' &&
+        animation.playState !== 'finished'
+    })
+
+    const delay = milliseconds => new Promise(resolve => {
+      setTimeout(resolve, milliseconds)
+    })
+
+    let quietFrames = 0
+    const deadline = performance.now() + 3000
+
+    while (performance.now() < deadline) {
+      const animations = pendingAnimations()
+      if (animations.length) {
+        quietFrames = 0
+        await Promise.allSettled(animations.map(animation => {
+          return Promise.race([animation.finished, delay(250)])
+        }))
+        continue
+      }
+
+      quietFrames += 1
+      if (quietFrames >= 3) return
+      await nextFrame()
+    }
+  }
+
+  Promise.allSettled([domReady, coreReady])
+    .then(() => new Promise(resolve => setTimeout(resolve, 0)))
+    .then(() => document.fonts ? document.fonts.ready : Promise.resolve())
+    .then(() => nextFrame())
+    .then(() => waitForImages())
+    .then(() => waitForAnimations())
+    .then(() => document.fonts ? document.fonts.ready : Promise.resolve())
+    .then(() => waitForAnimations())
+    .then(() => nextFrame())
+    .then(() => {
+      const guard = document.getElementById('btf-first-paint-guard')
+      const finishReveal = () => {
+        if (guard) guard.style.display = 'none'
+        if (document.body) document.body.style.removeProperty('pointer-events')
+        nextFrame().then(() => {
+          document.documentElement.dataset.btfReady = 'true'
+        })
+      }
+
+      if (!guard) {
+        finishReveal()
+        return
+      }
+
+      let revealed = false
+      const revealOnce = () => {
+        if (revealed) return
+        revealed = true
+        finishReveal()
+      }
+      guard.addEventListener('transitionend', revealOnce, { once: true })
+      setTimeout(revealOnce, 160)
+      guard.style.opacity = '0'
+    })
+
+  const hideBeforeNavigation = () => {
+    if (!document.body) return
+    document.body.style.setProperty('pointer-events', 'none', 'important')
+    const guard = document.getElementById('btf-first-paint-guard')
+    if (guard) {
+      guard.style.opacity = '1'
+      guard.style.display = 'block'
+    }
+  }
+
+  window.addEventListener('pagehide', hideBeforeNavigation)
+  window.addEventListener('beforeunload', hideBeforeNavigation)
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return
+    document.body?.style.removeProperty('pointer-events')
+    const guard = document.getElementById('btf-first-paint-guard')
+    if (guard) {
+      guard.style.opacity = '1'
+      guard.style.display = 'none'
+    }
+  })
+})()
+</script><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>离开名思，押注京督：一份只看两边的入职分析 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="这是一份站在特定立场的决策简报：按委托要求，只展开湖州名思的劣势与上海京督学府联洋校区的优势，不写反向证据。它因此不是完整尽调，更不能单独证明“去京督一定更好”。公开资料、本人面试口径、未公开薪资表上的推算，以下会分开标注；凡没有写进合同的数字，都只是可能性，不是已兑现事实。  先把证据摆在桌面上谈机构最怕把三种东西混成一种：官网想让你看到的、面试时对方愿意展示的、以及工资到账后真正成立的。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="离开名思，押注京督：一份只看两边的入职分析">
+<meta property="og:url" content="https://yuzhang.wang/352-jingdu-career/index.html">
+<meta property="og:site_name" content="YuZhangWang的领域">
+<meta property="og:description" content="这是一份站在特定立场的决策简报：按委托要求，只展开湖州名思的劣势与上海京督学府联洋校区的优势，不写反向证据。它因此不是完整尽调，更不能单独证明“去京督一定更好”。公开资料、本人面试口径、未公开薪资表上的推算，以下会分开标注；凡没有写进合同的数字，都只是可能性，不是已兑现事实。  先把证据摆在桌面上谈机构最怕把三种东西混成一种：官网想让你看到的、面试时对方愿意展示的、以及工资到账后真正成立的。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-jingdu-career.png">
+<meta property="article:published_time" content="2026-12-19T12:32:00.000Z">
+<meta property="article:modified_time" content="2026-12-19T12:32:00.000Z">
+<meta property="article:author" content="YuZhangWang">
+<meta property="article:tag" content="教培行业">
+<meta property="article:tag" content="职业规划">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-jingdu-career.png"><script data-cfasync="false" type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "离开名思，押注京督：一份只看两边的入职分析",
+  "url": "https://yuzhang.wang/352-jingdu-career/",
+  "image": "https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-jingdu-career.png",
+  "datePublished": "2026-12-19T12:32:00.000Z",
+  "dateModified": "2026-12-19T12:32:00.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "YuZhangWang",
+      "url": "https://yuzhang.wang"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/352-jingdu-career/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="preload" href="/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/webfonts/fa-brands-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/webfonts/fa-regular-400.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/site-core.css?v=20261204-navigation-19" data-btf-core data-btf-retry="true" fetchpriority="high"><link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.min.css" media="print" onload="this.media='all'"><script data-cfasync="false">
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!true && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const mediaQueryDark = window.matchMedia('(prefers-color-scheme: dark)')
+          const mediaQueryLight = window.matchMedia('(prefers-color-scheme: light)')
+
+          if (theme === undefined) {
+            if (mediaQueryLight.matches) activateLightMode()
+            else if (mediaQueryDark.matches) activateDarkMode()
+            else {
+              const hour = new Date().getHours()
+              const start = 6
+              const end = 18
+              const isNight =
+                start < end
+                    ? hour < start || hour >= end
+                    : hour >= start || hour < end
+              isNight ? activateDarkMode() : activateLightMode()
+            }
+            mediaQueryDark.addEventListener('change', e => {
+              if (saveToLocal.get('theme') === undefined) {
+                e.matches ? activateDarkMode() : activateLightMode()
+              }
+            })
+          } else {
+            theme === 'light' ? activateLightMode() : activateDarkMode()
+          }
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script data-cfasync="false">const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":400,"highlightFullpage":true,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: {"limitCount":500,"languages":{"author":"作者: YuZhangWang","link":"链接: ","source":"来源: YuZhangWang的领域","info":"著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。"}},
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://gcore.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: true,
+  islazyloadPlugin: false,
+  isAnchor: true,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: true
+}</script><script data-cfasync="false" id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '离开名思，押注京督：一份只看两边的入职分析',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="preload" as="image" href="/images/site-avatar.png" fetchpriority="high"><!-- hexo injector head_end start --><link rel="stylesheet" href="/css/history-calendar.css?v=20261204-2"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/rss2.xml" title="YuZhangWang的领域" type="application/rss+xml">
+</head><body style="pointer-events:none"><div id="btf-first-paint-guard" aria-hidden="true"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/images/site-avatar.png" data-btf-fallback="/img/friend_404.gif" alt="avatar" loading='lazy'/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">359</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">411</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="/images/site-avatar.png" alt="Logo" loading="eager" fetchpriority="high"><span class="site-name">YuZhangWang的领域</span></a><a class="nav-page-title" href="/"><span class="site-name">离开名思，押注京督：一份只看两边的入职分析</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">离开名思，押注京督：一份只看两边的入职分析</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="fa-fw post-meta-icon fas fa-history"></i><span class="post-meta-label">更新于</span><time datetime="2026-12-19T12:32:00.000Z" title="更新于 2026-12-19 20:32:00">2026-12-19</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E7%94%9F%E6%B4%BB%E6%84%9F%E6%82%9F/">生活感悟</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">0.3w</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>9 分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:365,&quot;messagePrev&quot;:&quot;距离上次更新已经过去&quot;,&quot;messageNext&quot;:&quot;天,文章内容可能与实际操作有一定出入&quot;,&quot;postUpdate&quot;:&quot;2026-12-19 20:32:00&quot;}" hidden></div><blockquote>
+<p>这是一份站在特定立场的决策简报：按委托要求，只展开湖州名思的劣势与上海京督学府联洋校区的优势，不写反向证据。它因此不是完整尽调，更不能单独证明“去京督一定更好”。公开资料、本人面试口径、未公开薪资表上的推算，以下会分开标注；凡没有写进合同的数字，都只是可能性，不是已兑现事实。</p>
+</blockquote>
+<h2 id="先把证据摆在桌面上"><a href="#先把证据摆在桌面上" class="headerlink" title="先把证据摆在桌面上"></a>先把证据摆在桌面上</h2><p>谈机构最怕把三种东西混成一种：官网想让你看到的、面试时对方愿意展示的、以及工资到账后真正成立的。</p>
+<table>
+<thead>
+<tr>
+<th>证据层级</th>
+<th>本文对应的材料</th>
+<th>能证明什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>公开信息</td>
+<td>京督学府官网、校区查询页、智联招聘页面</td>
+<td>品牌、校区位置、岗位存在，以及公开招聘如何描述薪酬和责任</td>
+</tr>
+<tr>
+<td>本人第一手经历</td>
+<td>2023年10月至2026年6月在名思任教；2026年12月17日到京督联洋校区笔试、面谈</td>
+<td>作者亲历的待遇、组织摩擦与面试信号；不能自动外推到所有校区</td>
+</tr>
+<tr>
+<td>内部材料推算</td>
+<td>京督工作人员展示的学生级别—月度累计课时工资表；后续沟通中的底薪、义务课时与到手口径</td>
+<td>只能做情景测算。截图没有完整高中列，也没有盖章、生效日期和新教师定级规则</td>
+</tr>
+</tbody></table>
+<p>单边论证的方法有一个天然风险：它容易把“对方有优点”偷换成“对方没有缺点”。所以下面只回答一个较窄的问题——<strong>若必须在名思的旧位置与京督的机会之间下注，为什么前者值得离开、后者值得争取？</strong></p>
+<h2 id="名思的劣势：单价天花板压低了努力的现金回报"><a href="#名思的劣势：单价天花板压低了努力的现金回报" class="headerlink" title="名思的劣势：单价天花板压低了努力的现金回报"></a>名思的劣势：单价天花板压低了努力的现金回报</h2><p>名思给作者的长期口径是：初中统一140元一节，高中统一200元一节，底薪1800元，缴五险，没有住房公积金。这里的“一节”按两小时计。这个薪酬结构最直接的问题，是个人课量再高，也很难突破单价天花板。</p>
+<p>2024年和2025年，作者的课表记录分别约为786节与753节，纯课时费约为14.56万元与14.01万元；加上全年2.16万元底薪，现金口径约为16.72万元与16.17万元。把生活成本统一按20万元一年计算，名思这一段职业生涯对应的不是积累，而是约3万元左右的年度现金缺口。课表样本是作者个人记录，不是名思全体教师的统计，但正因为它是真实的连续记录，才比招聘广告上的一句“综合年薪”更有解释力。</p>
+<p>高课量没有换来高留存，原因并不神秘：名思的单价接近统一价，努力主要只能换来更多节数；而人的时间、嗓子和恢复能力有上限。当每节价格固定、底薪又低时，教师承担的是“用身体扩产”的成本，收入增长却缺少同一量级的杠杆。</p>
+<p>福利结构也偏薄。五险解决了部分基础保障，但没有住房公积金，意味着名义薪酬之外的长期资产积累少了一块。对一名准备还债、置业和读研的成年人，这一块不是福利清单上的装饰，而是实打实的机会成本。</p>
+<h2 id="名思的隐性成本：组织信任与个人控制感"><a href="#名思的隐性成本：组织信任与个人控制感" class="headerlink" title="名思的隐性成本：组织信任与个人控制感"></a>名思的隐性成本：组织信任与个人控制感</h2><p>作者在第一手经历中，还付出了不易写进工资条的摩擦成本：竞聘与晋升过程带来的程序疑问、校区调动、与管理层关系恶化，最终在2026年6月离开。这里只把它当作作者的主观组织体验，不把它包装成经过司法或第三方核实的公共结论。</p>
+<p>但职业选择不能假装这些经历不存在。一个岗位即使还在发工资，如果教师对规则是否公平、资源如何分配、冲突如何解决缺少稳定预期，那么心理消耗会进入总报酬。名思的旧路径因此呈现出一种闭锁：现金回报见顶、福利不厚、组织摩擦却已经真实发生。继续停留，边际收益低，边际消耗却不低。</p>
+<h2 id="京督的优势：更高单价、更厚保障与更清晰的能力信号"><a href="#京督的优势：更高单价、更厚保障与更清晰的能力信号" class="headerlink" title="京督的优势：更高单价、更厚保障与更清晰的能力信号"></a>京督的优势：更高单价、更厚保障与更清晰的能力信号</h2><p>京督首先是作者已经实地验证过的真实机会。官网与校区页列出多地校区和上海浦东联洋校区；公开招聘也确有上海浦东的数学教师岗位。对作者而言，面试当天的数学笔试过程完整、答案基本正确，校长的正向反馈很强烈，随后双方进入了具体薪资、排课、义务课时与入职节奏的谈判。能力被看见，本身就是职业市场里稀缺的议价资源。</p>
+<p>更重要的是，京督的薪酬不是名思那样的统一平铺，而是“底薪＋按学生级别与月度累计课时分档的课时费”。内部截图显示的初中区间为：5A学生250—370元一节，8A学生300—420元一节，S级以上学生370—490元一节；公开招聘页写高中290—530元一节。高中完整分档没有公开，后文的高中值是结构拟合，不是机构确认。</p>
+<table>
+<thead>
+<tr>
+<th>薪酬特征</th>
+<th>名思的旧口径</th>
+<th>京督展示出的优势</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>基础单价</td>
+<td>初中统一140元，高中统一200元</td>
+<td>公开招聘高中290—530元；展示表按学生级别与月累计档位递增</td>
+</tr>
+<tr>
+<td>固定部分</td>
+<td>底薪1800元&#x2F;月</td>
+<td>招聘页底薪5000—6000元；本人按更保守的4000元测算</td>
+</tr>
+<tr>
+<td>保障</td>
+<td>五险，无一金</td>
+<td>招聘页称五险一金；最终仍应以实际参保记录为准</td>
+</tr>
+<tr>
+<td>增长杠杆</td>
+<td>主要靠多上课</td>
+<td>单价随学生级别、单生单科月度累计课时上行，天花板明显更高</td>
+</tr>
+</tbody></table>
+<p>即使故意采用更保守的底薪4000元，京督的价格结构仍然优于名思。假设全年总授课800—900节，其中包含每月15节、全年180节不发课时费的义务课，那么付费课为620—720节。再按招聘页上下限与展示表结构反推高中价格，可以得到下面的现金情景表；所有数字都只按“底薪＋有薪课时费”计算，不再额外扣税、社保或公积金。</p>
+<table>
+<thead>
+<tr>
+<th>京督情景</th>
+<th align="right">有薪课平均单价</th>
+<th align="right">含4.8万元底薪的全年现金</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>全部5A第一档</td>
+<td align="right">290元</td>
+<td align="right">22.8万—25.7万元</td>
+</tr>
+<tr>
+<td>5A、8A各一半，均第一档</td>
+<td align="right">315元</td>
+<td align="right">24.3万—27.5万元</td>
+</tr>
+<tr>
+<td>5A、8A、S级以上各约三分之一，均第一档</td>
+<td align="right">约346.7元</td>
+<td align="right">26.3万—29.8万元</td>
+</tr>
+<tr>
+<td>8A与S级以上各一半，均第一档</td>
+<td align="right">375元</td>
+<td align="right">28.1万—31.8万元</td>
+</tr>
+<tr>
+<td>全部S级以上第一档</td>
+<td align="right">410元</td>
+<td align="right">30.2万—34.3万元</td>
+</tr>
+<tr>
+<td>数学上限：每节都按S级以上第六档530元</td>
+<td align="right">530元</td>
+<td align="right">37.7万—43.0万元</td>
+</tr>
+</tbody></table>
+<p>这张表的价值不在于替校长画的饼盖章，而在于分清“结构优势”和“结果保证”。京督不是躺着就比名思多赚一倍；普通新教师若生源多为第一档5A、8A，现实落点更接近二十多万元。但即便按最低一档、按全年620—720节有薪课保守算，它也高于名思2024—2025年约16万—17万元的真实现金结果。<strong>名思的问题是没有上行结构，京督的优势是存在可兑现的上行结构。</strong></p>
+<p>35万—45万元能否实现，则取决于四个变量同时站到有利一侧：底薪是否高于4000元、是否稳定拿到足够多8A与S级以上学生、单生单科月课时能否把单价推入高档、学校对“到手”的口径是否包含固定奖金。底薪4000元时，要拿到手35万元，620—720节有薪课的平均单价需达到约419—487元；要拿到45万元，需约558—648元，已经高于反推的最高530元。因此，单边简报仍应把35万—45万元叫作<strong>上行情景</strong>，而不是入职承诺。</p>
+<h2 id="比钱更值钱的是教学自主与低行政摩擦"><a href="#比钱更值钱的是教学自主与低行政摩擦" class="headerlink" title="比钱更值钱的是教学自主与低行政摩擦"></a>比钱更值钱的是教学自主与低行政摩擦</h2><p>作者面试时特别看重的三点，校长都给予了正面回应，并明确表达“主要看能不能提分，其他是小事情”。面试口径还包括：教师不用做值日打扫，每月测试成绩不理想不罚钱；先以兼职方式试水，双方匹配再转全职。这些都不是足以单独签约的条款，却击中了一名成熟教师最在意的成本：时间是否被浪费在非教学事务上，评价是否回到课堂结果本身。</p>
+<p>京督的另一个优势，是它愿意用一场真实笔试而不是空泛履历判断人。对作者这种长期在一线积累课量、解题速度和课堂交付能力的人，这种信号比“名校头衔”更友好。校长欣赏的是立即能上课、能把过程讲清、能服务上海家长的数学教师；机构扩张需要这样的人，作者的能力也正好可以在此卖出更高价格。两件事同时成立，才是这次跳槽机会真正的商业基础。</p>
+<h2 id="为什么仍然值得押注，但只能带条件押注"><a href="#为什么仍然值得押注，但只能带条件押注" class="headerlink" title="为什么仍然值得押注，但只能带条件押注"></a>为什么仍然值得押注，但只能带条件押注</h2><p>只谈两边，结论并不含糊：名思的旧结构已经把作者的努力锁在低单价、低底薪、无公积金的天花板下；京督则同时提供了更高的标价、更厚的保障预期、更尊重教学能力的面谈信号，以及按学生质量和课时集中度上行的薪酬阶梯。对一个要靠工资恢复现金流、还清15万元并继续积累的人来说，后者显然更值得争取。</p>
+<p>但“值得”不等于“闭眼”。既然35万—45万元来自多种有利条件的叠加，就应把优势逐项写成可验证的条款：实际签约和发薪主体；五险一金的缴纳月份、基数与地点；底薪4000元是否写入合同；高中完整课时表与3A试听价；哪些学生属于8A或S级以上、如何分配；每月15节义务课是否同样适用于3月兼职；转全职后的首月、第三个月、第六个月各有多少有薪课；提分、续费、退费与扣款之间的边界。</p>
+<p>校长的欣赏是入场券，薪资表是赔率表，到账记录才是胜利结算。离开名思的旧天花板值得，押注京督的上升结构也值得；但这份单边报告只能证明“京督的方向更优”，不能替一份尚未签字的合同提前兑现那笔钱。</p>
+<h2 id="Reference"><a href="#Reference" class="headerlink" title="Reference"></a>Reference</h2><ol>
+<li><a target="_blank" rel="noopener" href="https://www.jdjy2008.com/">京督学府官网</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.jdjy2008.com/contact">京督学府校区查询页</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.zhaopin.com/jobdetail/CCL1512998110J40809601006.htm">智联招聘：京督学府浦东高中数学教师岗位</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.zhaopin.com/companydetail/CZL1512998110.htm">智联招聘：北京京督府学科技有限公司公司页</a></li>
+</ol>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://yuzhang.wang">YuZhangWang</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://yuzhang.wang/352-jingdu-career/">https://yuzhang.wang/352-jingdu-career/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://yuzhang.wang" target="_blank">YuZhangWang的领域</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E6%95%99%E5%9F%B9%E8%A1%8C%E4%B8%9A/">教培行业</a><a class="post-meta__tags" href="/tags/%E8%81%8C%E4%B8%9A%E8%A7%84%E5%88%92/">职业规划</a></div><div class="post-share"><div class="social-share" data-image="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-jingdu-career.png" data-sites="wechat,qq,weibo"></div><link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script data-cfasync="false" src="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195242695.jpg" target="_blank"><img class="post-qr-code-img" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195242695.jpg" alt="支付宝" loading='lazy'/></a><div class="post-qr-code-desc">支付宝</div></li><li class="reward-item"><a href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195556282.png" target="_blank"><img class="post-qr-code-img" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195556282.png" alt="微信" loading='lazy'/></a><div class="post-qr-code-desc">微信</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/353-gpt63-astra/" title="GPT-6.3 Astra评测：强，但不全知"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-gpt63-astra.png" data-btf-fallback="/img/404.jpg" alt="cover of previous post" loading='lazy'><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">GPT-6.3 Astra评测：强，但不全知</div></div><div class="info-2"><div class="info-item-1"> 本文是一份基于公开资料与独立基准快照的模型评测，不是受控的实验室复现。官方自报、第三方评测与作者推断分别标注；所有分数都会随评测版本、推理档位、工具权限和日期变化，不应被当作模型的永恒身份证。  Astra到底是什么GPT-6.3 Astra是OpenAI在2026年12月推出的前沿推理模型。Artificial Analysis记录的发布日期为12月11日，默认推理档位是medium，另有low、high、xhigh、max与persistent。它的输入模态包括文字、图像、声音与视频，输出仍是文字；所谓“会做视频”主要指它能理解动态画面、写代码并调用工具完成视频或动画产物，不应误解为原生直接输出视频文件。 Artificial Analysis给出的上下文窗口约为100万token，API价格是每百万输入token 8美元、缓存输入0.4美元、输出40美元。页面同时记录约54 token每秒的输出速度与150秒以上的Max首答等待；后文会说明，这两个“慢”与“强”之间的关系，比单个跑分更值得普通用户关心。 官方说它强在哪里OpenAI这次不再只强调聊天，而是把Astra定位...</div></div></div></a><a class="pagination-related" href="/351-how-to-be-flourish/" title="人生显化操作手册"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261208-life-manifestation-manual-light.svg" data-btf-fallback="/img/404.jpg" alt="cover of next post" loading='lazy'><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">人生显化操作手册</div></div><div class="info-2"><div class="info-item-1"> 本文所说的“显化”，不是把愿望投射给宇宙，也不是用积极想象替代行动。它指的是一套更冷静、更可验证的过程：把模糊愿望翻译成可观察结果，再通过身份、注意、行动、反馈、资源和风险控制，让某种生活从概率上更可能发生。本文讨论中国大陆语境下的法律与制度事实，但不构成医疗、心理、投资或法律意见；遇到急症、诉讼、重大合同或刑事风险，应使用文末列出的专业渠道。  为什么许愿没有用人很容易把“想要”误认为“正在靠近”。 我想要更自由，于是收藏了一百条极简生活视频；我想要更健康，于是买了跑鞋、维生素和睡眠监测环；我想要更高的收入，于是反复研究行业报告，却迟迟没有做出一个可以被市场检验的作品；我想要一段可靠的关系，于是学习“高情商表达”，却从不观察对方是否真的尊重拒绝。 这些动作都会制造一种逼真的推进感。它们调动了情绪，消耗了时间，甚至花了钱，却没有改变现实系统中的任何关键变量。第二天醒来，生活还是原来的生活，于是人又得出结论：我不够自律、不够幸运、不够相信、命中没有。 这个结论通常太快了。 愿望没有兑现，至少可能有五种原因：  它根本不是目标，只是一种逃离当前痛苦的愿望； 它没有被翻译成可观察的结...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/350-bigtech-title-career-capital/" title="大厂 Title 不是现金流：一份职业收益的风险核算"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-bigtech-career-cash-cover.svg" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2026-12-05</div><div class="info-item-2">大厂 Title 不是现金流：一份职业收益的风险核算</div></div><div class="info-2"><div class="info-item-1"> 本文讨论大厂履历、薪酬结构、内部口碑与职业收益之间的一般关系，不评价任何具体个人，也不使用匿名转述作为某个人表现的证据。大厂当然可能带来高现金、强平台和优秀同事；问题只是：这些收益不能被“进了大厂”四个字自动证明。  为什么 Title 看起来像收益大厂 Title 是一种劳动力市场信号。招聘方无法在几分钟内完整判断一个人的能力，于是会借助可观察标签降低筛选成本。信号经济学早已指出，证书、品牌和履历之所以有价值，是因为它们能影响别人对能力的先验判断。 信号有三条限制：  它依赖招聘方是否相信这个品牌； 它会随岗位、团队和年份变化； 它会随时间折旧。  所以“进入大厂”确实可能提升简历通过率，却不等于已经拿到同等现金，更不等于组织内部已经认可其能力。Title 是可能性，现金流是结果。 四张不同的账同一个年包，至少有四种计价方式。    账本 记录什么 常见混淆    名义总包 基础工资、目标奖金、权益授予价值的宣传口径 把未来授予当成今年到账   已实现现金 税后工资、已发奖金、已归属并能出售的权益 把未归属、未出售资产当成现金   可支配储蓄 现金减去房租、生活、家庭与风险支...</div></div></div></a><a class="pagination-related" href="/159-tutoring-gray-industry/" title="教培行业为何走向灰色：预收费、税务与组织失范的结构性分析"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20260831075518-tutoring-gray-industry.png" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2026-08-31</div><div class="info-item-2">教培行业为何走向灰色：预收费、税务与组织失范的结构性分析</div></div><div class="info-2"><div class="info-item-1"> 本文讨论的“灰色”，不指向对全部从业者的道德指控，而是描述一类运营路径在信息、财务与组织治理三方面的系统性失范。所有强结论都应标注成立边界；本文刻意回避“必然如此”“所有人都会跑路”这类不可证伪的全称判断。  摘要教培行业长期给人一种“暴利”的印象：家长支付大额学费，机构迅速获得大量现金，校区扩张、销售团队、续费话术都看起来运转高效。然而，把“现金到账”当作“利润实现”，把“续费”当作“教学质量”，把“服从”当作“组织能力”，往往会掩盖三个基本事实：预收款在财务上不是收入而是履约负债；教学交付的质量决定续费，而续费决定现金流；组织内部的忠诚与权力结构如果不能服务于可验证的教学效果，就会把经营风险推向家长、教师与公共信任。 本文的第二个目的，是回答一个更具体的问题：为什么有些机构赚钱很快，却仍然会在退费、补税、师资流失或口碑崩塌时迅速失速？最直接的解释不是“经营者一开始就坏”，而是商业模式在信息不对称、预收款和固定成本共同作用下的激励结构出了问题。只要一个机构把“招生优先”置于“教学交付优先”之上，把销售话术置于证据之上，把组织内部的小圈子置于专业标准之上，它就会在短期内获得账面...</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="giscus-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/images/site-avatar.png" data-btf-fallback="/img/friend_404.gif" alt="avatar" loading="eager" fetchpriority="high"/></div><div class="author-info-name">YuZhangWang</div><div class="author-info-description">PLUSULTRA!</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">359</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">411</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://yuzhang-wang.translate.goog/?_x_tr_sl=zh-CN&amp;_x_tr_tl=en&amp;_x_tr_hl=zh-CN&amp;_x_tr_pto=wapp"><i class="fa-solid fa-earth-americas"></i><span>English Version Blog</span></a><div class="card-info-social-icons"><a class="social-icon" href="mailto:YuZhangWang233@163.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a><a class="social-icon" href="https://github.com/YuZhangWang" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="https://space.bilibili.com/19474542" target="_blank" title="bilibili"><i class="fab fa-bilibili" style="color: #FB7299;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/mmqrcode1615295634051.png" target="_blank" title="WeChat"><i class="fab fa-weixin" style="color: #199D18;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/qrcode_1615295622746.jpg" target="_blank" title="QQ"><i class="fab fa-qq" style="color: #4AABE7;"></i></a><a class="social-icon" href="https://yuzhang.wang/rss2.xml" target="_blank" title="RSS"><i class="fa-solid fa-rss" style="color: #F99C36;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">1.视频发布于B站，文章发布于博客</br> 2.待修复bug:无</br> 3.待优化地方:无</br></div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%88%E6%8A%8A%E8%AF%81%E6%8D%AE%E6%91%86%E5%9C%A8%E6%A1%8C%E9%9D%A2%E4%B8%8A"><span class="toc-number">1.</span> <span class="toc-text">先把证据摆在桌面上</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%8D%E6%80%9D%E7%9A%84%E5%8A%A3%E5%8A%BF%EF%BC%9A%E5%8D%95%E4%BB%B7%E5%A4%A9%E8%8A%B1%E6%9D%BF%E5%8E%8B%E4%BD%8E%E4%BA%86%E5%8A%AA%E5%8A%9B%E7%9A%84%E7%8E%B0%E9%87%91%E5%9B%9E%E6%8A%A5"><span class="toc-number">2.</span> <span class="toc-text">名思的劣势：单价天花板压低了努力的现金回报</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%8D%E6%80%9D%E7%9A%84%E9%9A%90%E6%80%A7%E6%88%90%E6%9C%AC%EF%BC%9A%E7%BB%84%E7%BB%87%E4%BF%A1%E4%BB%BB%E4%B8%8E%E4%B8%AA%E4%BA%BA%E6%8E%A7%E5%88%B6%E6%84%9F"><span class="toc-number">3.</span> <span class="toc-text">名思的隐性成本：组织信任与个人控制感</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%AC%E7%9D%A3%E7%9A%84%E4%BC%98%E5%8A%BF%EF%BC%9A%E6%9B%B4%E9%AB%98%E5%8D%95%E4%BB%B7%E3%80%81%E6%9B%B4%E5%8E%9A%E4%BF%9D%E9%9A%9C%E4%B8%8E%E6%9B%B4%E6%B8%85%E6%99%B0%E7%9A%84%E8%83%BD%E5%8A%9B%E4%BF%A1%E5%8F%B7"><span class="toc-number">4.</span> <span class="toc-text">京督的优势：更高单价、更厚保障与更清晰的能力信号</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%AF%94%E9%92%B1%E6%9B%B4%E5%80%BC%E9%92%B1%E7%9A%84%E6%98%AF%E6%95%99%E5%AD%A6%E8%87%AA%E4%B8%BB%E4%B8%8E%E4%BD%8E%E8%A1%8C%E6%94%BF%E6%91%A9%E6%93%A6"><span class="toc-number">5.</span> <span class="toc-text">比钱更值钱的是教学自主与低行政摩擦</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BB%8D%E7%84%B6%E5%80%BC%E5%BE%97%E6%8A%BC%E6%B3%A8%EF%BC%8C%E4%BD%86%E5%8F%AA%E8%83%BD%E5%B8%A6%E6%9D%A1%E4%BB%B6%E6%8A%BC%E6%B3%A8"><span class="toc-number">6.</span> <span class="toc-text">为什么仍然值得押注，但只能带条件押注</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Reference"><span class="toc-number">7.</span> <span class="toc-text">Reference</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/359-asperger-support/" title="阿斯伯格综合征：退场的名字，仍在的人"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-asperger-support.png" data-btf-fallback="/img/404.jpg" alt="阿斯伯格综合征：退场的名字，仍在的人" loading='lazy'/></a><div class="content"><a class="title" href="/359-asperger-support/" title="阿斯伯格综合征：退场的名字，仍在的人">阿斯伯格综合征：退场的名字，仍在的人</a><time datetime="2026-12-19T12:39:00.000Z" title="更新于 2026-12-19 20:39:00">2026-12-19</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/358-ai-bubble-2008/" title="AI泡沫：这次像2008吗？"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-ai-bubble-2008.png" data-btf-fallback="/img/404.jpg" alt="AI泡沫：这次像2008吗？" loading='lazy'/></a><div class="content"><a class="title" href="/358-ai-bubble-2008/" title="AI泡沫：这次像2008吗？">AI泡沫：这次像2008吗？</a><time datetime="2026-12-19T12:38:00.000Z" title="更新于 2026-12-19 20:38:00">2026-12-19</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/357-doom-kang-comics/" title="斗界与康之王朝：两场漫画终局细读"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-doom-kang-comics.png" data-btf-fallback="/img/404.jpg" alt="斗界与康之王朝：两场漫画终局细读" loading='lazy'/></a><div class="content"><a class="title" href="/357-doom-kang-comics/" title="斗界与康之王朝：两场漫画终局细读">斗界与康之王朝：两场漫画终局细读</a><time datetime="2026-12-19T12:37:00.000Z" title="更新于 2026-12-19 20:37:00">2026-12-19</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/356-cinema-after-doomsday/" title="复联5之后：口碑雪崩与四部大片的赌桌"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-cinema-after-doomsday.png" data-btf-fallback="/img/404.jpg" alt="复联5之后：口碑雪崩与四部大片的赌桌" loading='lazy'/></a><div class="content"><a class="title" href="/356-cinema-after-doomsday/" title="复联5之后：口碑雪崩与四部大片的赌桌">复联5之后：口碑雪崩与四部大片的赌桌</a><time datetime="2026-12-19T12:36:00.000Z" title="更新于 2026-12-19 20:36:00">2026-12-19</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/355-zhanglin-fundraising/" title="一千亿的群聊：交大张林融资风波始末"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-zhanglin-funding.png" data-btf-fallback="/img/404.jpg" alt="一千亿的群聊：交大张林融资风波始末" loading='lazy'/></a><div class="content"><a class="title" href="/355-zhanglin-fundraising/" title="一千亿的群聊：交大张林融资风波始末">一千亿的群聊：交大张林融资风波始末</a><time datetime="2026-12-19T12:35:00.000Z" title="更新于 2026-12-19 20:35:00">2026-12-19</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/354-jepa-solved/" title="孙俊涵说“彻底解决JEPA”：先读懂JEPA，再判断这句话"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-jepa-solved.png" data-btf-fallback="/img/404.jpg" alt="孙俊涵说“彻底解决JEPA”：先读懂JEPA，再判断这句话" loading='lazy'/></a><div class="content"><a class="title" href="/354-jepa-solved/" title="孙俊涵说“彻底解决JEPA”：先读懂JEPA，再判断这句话">孙俊涵说“彻底解决JEPA”：先读懂JEPA，再判断这句话</a><time datetime="2026-12-19T12:34:00.000Z" title="更新于 2026-12-19 20:34:00">2026-12-19</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"></div><div class="footer_custom_text"><div class="coin-title"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" alt="Moe" style="height:1.3em" loading='lazy'/>&nbsp;萌ICP备<a href="https://icp.gov.moe/?keyword=20238869" target="_blank" rel="noopener noreferrer">20238869</a>号&nbsp;<i class="fa-fw fas fa-duotone fa-cat"></i>&nbsp;<a href="https://github.com/YuZhangWang" target="_blank" rel="noopener noreferrer">YuZhangWang</a>&nbsp;©2019-Present</div><div class="coin-title">Powered By&nbsp;<a href="https://hexo.io/zh-cn/index.html" target="_blank" rel="noopener noreferrer">Hexo</a>&nbsp;|&nbsp;Theme By&nbsp;<a href="https://github.com/jerryc127/hexo-theme-butterfly" target="_blank" rel="noopener noreferrer">Butterfly</a></div><div class="coin-title"><a href="https://www.cloudflare.com" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202509140110525.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures01@main/img/20210826081712.svg" alt="Cloudflare" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://www.jsdelivr.com" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" alt="Jsdelivr" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://blogwe.com/" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" alt="博客大全" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://vim-adventures.com/" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" alt="vim-adventures" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://qwerty.kaiyi.cool/" target="_blank" rel="nofollow noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" alt="qwerty-learner" style="height:1.3em" loading='lazy'/></a></div></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script data-cfasync="false" src="/js/utils.js?v=20261205-load-comment-guard-1"></script><script data-cfasync="false" src="/js/main.js?v=20261205-caption-controls-1"></script><script data-cfasync="false" src="https://gcore.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.umd.min.js"></script><script data-cfasync="false" src="/js/instantpage.js?v=5.2.0" type="module"></script><div class="js-pjax"><script data-cfasync="false">(() => {
+  const parseViewBox = viewBox => {
+    if (!viewBox) return null
+    const parts = viewBox.trim().split(/[\s,]+/).map(n => Number(n))
+    if (parts.length !== 4 || parts.some(n => Number.isNaN(n))) return null
+    return parts
+  }
+
+  const getSvgViewBox = svg => {
+    const attr = parseViewBox(svg.getAttribute('viewBox'))
+    if (attr) return attr
+
+    // Fallback: use bbox to build a viewBox
+    try {
+      const bbox = svg.getBBox()
+      if (bbox && bbox.width && bbox.height) return [bbox.x, bbox.y, bbox.width, bbox.height]
+    } catch (e) {
+      // getBBox may fail on some edge cases; ignore
+    }
+
+    const w = Number(svg.getAttribute('width')) || 0
+    const h = Number(svg.getAttribute('height')) || 0
+    if (w > 0 && h > 0) return [0, 0, w, h]
+    return [0, 0, 100, 100]
+  }
+
+  const setSvgViewBox = (svg, vb) => {
+    svg.setAttribute('viewBox', `${vb[0]} ${vb[1]} ${vb[2]} ${vb[3]}`)
+  }
+
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
+
+  const openSvgInNewTab = ({ source, initViewBox }) => {
+    const getClonedSvg = () => {
+      if (typeof source === 'string') {
+        const template = document.createElement('template')
+        template.innerHTML = source.trim()
+        const svg = template.content.querySelector('svg')
+        return svg ? svg.cloneNode(true) : null
+      }
+      if (source && typeof source.cloneNode === 'function') {
+        return source.cloneNode(true)
+      }
+      return null
+    }
+
+    const clone = getClonedSvg()
+    if (!clone) return
+    if (initViewBox && initViewBox.length === 4) {
+      clone.setAttribute('viewBox', initViewBox.join(' '))
+    }
+    if (!clone.getAttribute('xmlns')) clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+    if (!clone.getAttribute('xmlns:xlink') && clone.innerHTML.includes('xlink:')) {
+      clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink')
+    }
+    // inject background to match current theme
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
+    const bg = getComputedStyle(document.body).backgroundColor || (isDark ? '#1e1e1e' : '#ffffff')
+    if (!clone.style.background) clone.style.background = bg
+
+    const serializer = new XMLSerializer()
+    const svgSource = serializer.serializeToString(clone)
+    const htmlSource = `<!doctype html><html><head><meta charset="utf-8" />
+      <style>
+        html, body { width: 100%; height: 100%; margin: 0; display: flex; align-items: center; justify-content: center; background: ${bg}; }
+        svg { max-width: 100%; max-height: 100%; height: auto; width: auto; }
+      </style>
+      </head><body>${svgSource}<\/body><\/html>`
+    const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    window.open(url, '_blank', 'noopener')
+
+    setTimeout(() => URL.revokeObjectURL(url), 5000)
+  }
+
+  const attachMermaidViewerButton = wrap => {
+    let btn = wrap.querySelector('.mermaid-open-btn')
+    if (!btn) {
+      btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'mermaid-open-btn'
+      wrap.appendChild(btn)
+    }
+
+    btn.innerHTML = '<i class="fa fa-search fa-fw" aria-hidden="true"></i>'
+
+    if (!btn.__mermaidViewerBound) {
+      btn.addEventListener('click', e => {
+        e.preventDefault()
+        e.stopPropagation()
+        const svg = wrap.__mermaidOriginalSvg || wrap.querySelector('svg')
+        if (!svg) return
+        const initViewBox = wrap.__mermaidInitViewBox
+        openSvgInNewTab({ source: svg, initViewBox })
+      })
+      btn.__mermaidViewerBound = true
+    }
+  }
+
+  // Zoom around a point (px, py) in the SVG viewport (in viewBox coordinates)
+  const zoomAtPoint = (vb, factor, px, py) => {
+    const w = vb[2] * factor
+    const h = vb[3] * factor
+    const nx = px - (px - vb[0]) * factor
+    const ny = py - (py - vb[1]) * factor
+    return [nx, ny, w, h]
+  }
+
+  const initMermaidGestures = wrap => {
+    // Clean up previous event listeners and pending frames
+    if (wrap.__mermaidAbortController) {
+      wrap.__mermaidAbortController.abort()
+      if (wrap.__mermaidRafId) cancelAnimationFrame(wrap.__mermaidRafId)
+    }
+    const ac = new AbortController()
+    wrap.__mermaidAbortController = ac
+    const svg = wrap.querySelector('svg')
+    if (!svg) return
+
+    // Ensure viewBox exists so gestures always work
+    const initVb = getSvgViewBox(svg)
+    wrap.__mermaidInitViewBox = initVb
+    wrap.__mermaidCurViewBox = initVb.slice()
+    setSvgViewBox(svg, initVb)
+    // Disable default gestures to prevent scroll chaining and pinch-zoom penetration in Chrome
+    svg.style.touchAction = 'none'
+
+    // Cache BoundingClientRect, throttled on scroll to reduce reflow
+    let cachedRect = svg.getBoundingClientRect()
+    let rectDirty = false
+    const markRectDirty = () => { rectDirty = true }
+    window.addEventListener('resize', markRectDirty, { signal: ac.signal })
+    window.addEventListener('scroll', markRectDirty, { signal: ac.signal, capture: true })
+    const getRect = () => {
+      if (rectDirty) {
+        cachedRect = svg.getBoundingClientRect()
+        rectDirty = false
+      }
+      return cachedRect
+    }
+
+    // Precompute clamp bounds from initial viewBox
+    const minW = initVb[2] * 0.1
+    const maxW = initVb[2] * 10
+    const minH = initVb[3] * 0.1
+    const maxH = initVb[3] * 10
+    const clampVb = vb => {
+      const out = vb.slice()
+      out[2] = clamp(out[2], minW, maxW)
+      out[3] = clamp(out[3], minH, maxH)
+      return out
+    }
+
+    // Throttle DOM updates using requestAnimationFrame
+    let pendingVb = null
+    let rafId = null
+    const applyVb = () => {
+      if (pendingVb) {
+        wrap.__mermaidCurViewBox = pendingVb
+        setSvgViewBox(svg, pendingVb)
+        pendingVb = null
+      }
+      rafId = null
+      wrap.__mermaidRafId = null
+    }
+    const setCurVb = vb => {
+      pendingVb = clampVb(vb)
+      if (!rafId) {
+        rafId = requestAnimationFrame(applyVb)
+        wrap.__mermaidRafId = rafId
+      }
+    }
+
+    const state = {
+      pointers: new Map(),
+      startVb: null,
+      startDist: 0,
+      lastPointerX: 0,
+      lastPointerY: 0
+    }
+
+    const onPointerDown = e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return
+      svg.setPointerCapture(e.pointerId)
+      const curVb = wrap.__mermaidCurViewBox
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (state.pointers.size === 1) {
+        state.startVb = curVb.slice()
+        state.lastPointerX = e.clientX
+        state.lastPointerY = e.clientY
+      } else if (state.pointers.size === 2) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        state.startDist = Math.hypot(dx, dy)
+        state.startVb = curVb.slice()
+      }
+    }
+
+    const onPointerMove = e => {
+      if (!state.pointers.has(e.pointerId)) return
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      const curVb = wrap.__mermaidCurViewBox
+      const rect = getRect()
+      if (state.pointers.size === 1 && state.startVb) {
+        const p = state.pointers.values().next().value
+        const dxClient = p.x - state.lastPointerX
+        const dyClient = p.y - state.lastPointerY
+        state.lastPointerX = p.x
+        state.lastPointerY = p.y
+        const dx = dxClient * (curVb[2] / rect.width)
+        const dy = dyClient * (curVb[3] / rect.height)
+        setCurVb([curVb[0] - dx, curVb[1] - dy, curVb[2], curVb[3]])
+        return
+      }
+      if (state.pointers.size === 2 && state.startVb && state.startDist > 0) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        const dist = Math.hypot(dx, dy)
+        if (!dist) return
+        const factor = state.startDist / dist
+        const cx = (pts[0].x + pts[1].x) / 2
+        const cy = (pts[0].y + pts[1].y) / 2
+        const px = curVb[0] + (cx - rect.left) * (curVb[2] / rect.width)
+        const py = curVb[1] + (cy - rect.top) * (curVb[3] / rect.height)
+        setCurVb(zoomAtPoint(state.startVb, factor, px, py))
+      }
+    }
+
+    const onPointerUpOrCancel = e => {
+      // Release PointerCapture to avoid event capture anomalies
+      if (svg.hasPointerCapture && svg.hasPointerCapture(e.pointerId)) {
+        svg.releasePointerCapture(e.pointerId)
+      }
+      state.pointers.delete(e.pointerId)
+      if (state.pointers.size === 0) {
+        state.startVb = null
+        state.startDist = 0
+      } else if (state.pointers.size === 1) {
+        const p = state.pointers.values().next().value
+        state.lastPointerX = p.x
+        state.lastPointerY = p.y
+      }
+    }
+
+    const onWheel = e => {
+      // Prevent event bubbling from triggering external scroll
+      e.preventDefault()
+      e.stopPropagation()
+      // Normalize deltaY across deltaMode (Chrome uses pixels, Safari uses lines)
+      let delta = e.deltaY
+      if (e.deltaMode === 1) delta *= 16
+      else if (e.deltaMode === 2) delta *= 400
+
+      // Continuous zoom factor: smoother than fixed 1.1/0.9 steps
+      const zoomFactor = Math.pow(1.001, delta)
+
+      const curVb = wrap.__mermaidCurViewBox
+      const rect = getRect()
+      const px = curVb[0] + (e.clientX - rect.left) * (curVb[2] / rect.width)
+      const py = curVb[1] + (e.clientY - rect.top) * (curVb[3] / rect.height)
+      setCurVb(zoomAtPoint(curVb, zoomFactor, px, py))
+    }
+
+    const onDblClick = () => {
+      const init = wrap.__mermaidInitViewBox
+      if (init) setCurVb(init)
+    }
+
+    svg.addEventListener('pointerdown', onPointerDown, { signal: ac.signal })
+    svg.addEventListener('pointermove', onPointerMove, { signal: ac.signal })
+    svg.addEventListener('pointerup', onPointerUpOrCancel, { signal: ac.signal })
+    svg.addEventListener('pointercancel', onPointerUpOrCancel, { signal: ac.signal })
+    svg.addEventListener('wheel', onWheel, { passive: false, signal: ac.signal })
+    svg.addEventListener('dblclick', onDblClick, { signal: ac.signal })
+  }
+
+  const runMermaid = ele => {
+    window.loadMermaid = true
+    const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default'
+    ele.forEach((item, index) => {
+      const mermaidSrc = item.firstElementChild
+      // Clean up event listeners and stale content before re-rendering
+      if (item.__mermaidAbortController) {
+        item.__mermaidAbortController.abort()
+      }
+      const oldSvg = item.querySelector('svg')
+      if (oldSvg) oldSvg.remove()
+      const oldError = item.querySelector('.mermaid-error')
+      if (oldError) oldError.remove()
+      let config = {}
+      try {
+        config = mermaidSrc.dataset.config ? JSON.parse(mermaidSrc.dataset.config) : {}
+      } catch (e) {
+        console.warn('[mermaid] failed to parse dataset.config:', e)
+      }
+      if (!config.theme) {
+        config.theme = theme
+      }
+      const mermaidThemeConfig = `%%{init: ${JSON.stringify(config)}}%%\n`
+      const mermaidID = `mermaid-${index}`
+      const mermaidDefinition = mermaidThemeConfig + mermaidSrc.textContent
+
+      const renderMermaid = svg => {
+        mermaidSrc.insertAdjacentHTML('afterend', svg)
+        const renderedSvg = item.querySelector('svg')
+        const renderedViewBox = renderedSvg && getSvgViewBox(renderedSvg)
+        if (renderedViewBox && renderedViewBox[2] / renderedViewBox[3] > 12) {
+          item.classList.add('mermaid-panorama')
+        }
+        if (true) initMermaidGestures(item)
+        item.__mermaidOriginalSvg = svg
+        if (true) attachMermaidViewerButton(item)
+      }
+
+      const handleError = err => {
+        console.error(`[mermaid] render failed for block #${index}:`, err)
+        const errorEl = document.createElement('div')
+        errorEl.className = 'mermaid-error'
+        errorEl.textContent = `Mermaid render error: ${err.message || err}`
+        mermaidSrc.insertAdjacentElement('afterend', errorEl)
+      }
+
+      try {
+        const renderFn = mermaid.render(mermaidID, mermaidDefinition)
+        // mermaid v9 and v10 compatibility
+        if (typeof renderFn === 'string') {
+          renderMermaid(renderFn)
+        } else {
+          renderFn.then(({ svg }) => renderMermaid(svg)).catch(handleError)
+        }
+      } catch (err) {
+        handleError(err)
+      }
+    })
+  }
+
+  const codeToMermaid = $article => {
+    const codeMermaidEle = $article.querySelectorAll('pre > code.mermaid')
+    if (codeMermaidEle.length === 0) return
+
+    codeMermaidEle.forEach(ele => {
+      const preEle = document.createElement('pre')
+      preEle.className = 'mermaid-src'
+      preEle.hidden = true
+      preEle.textContent = ele.textContent
+      const newEle = document.createElement('div')
+      newEle.className = 'mermaid-wrap'
+      newEle.appendChild(preEle)
+      ele.parentNode.replaceWith(newEle)
+    })
+  }
+
+  const loadMermaid = () => {
+    const $article = document.getElementById('article-container')
+    if (!$article) return
+
+    if (true) codeToMermaid($article)
+    const $mermaid = $article.querySelectorAll('.mermaid-wrap')
+    if ($mermaid.length === 0) return
+
+    const runMermaidFn = () => runMermaid($mermaid)
+    btf.addGlobalFn('themeChange', runMermaidFn, 'mermaid')
+    window.loadMermaid ? runMermaidFn() : btf.getScript('/js/mermaid.min.js?v=12.4.0').then(runMermaidFn)
+  }
+
+  btf.addGlobalFn('encrypt', loadMermaid, 'mermaid')
+  window.pjax ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid)
+})()</script><script data-cfasync="false">(() => {
+  const hasShuoshuoData = false
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo' && hasShuoshuoData
+  const option = {"data-mapping":"title","data-strict":1,"data-reactions-enabled":1,"data-emit-metadata":0,"data-input-position":"top","data-lang":"zh-CN"}
+
+  const getGiscusTheme = theme => theme === 'dark' ? 'dark' : 'light'
+
+  const createScriptElement = config => {
+    const ele = document.createElement('script')
+    Object.entries(config).forEach(([key, value]) => {
+      ele.setAttribute(key, value)
+    })
+    return ele
+  }
+
+  const loadGiscus = (el = document, key) => {
+    const mappingConfig = isShuoshuo
+      ? { 'data-mapping': 'specific', 'data-term': key }
+      : { 'data-mapping': (option && option['data-mapping']) || 'pathname' }
+
+    const giscusConfig = {
+      src: 'https://giscus.app/client.js',
+      'data-repo': 'YuZhangWang/YuZhangWang.github.io',
+      'data-repo-id': 'MDEwOlJlcG9zaXRvcnkzNDY4MTQyNjE=',
+      'data-category-id': 'DIC_kwDOFKv3Nc4CQ6NC',
+      'data-theme': getGiscusTheme(document.documentElement.getAttribute('data-theme')),
+      'data-reactions-enabled': '1',
+      crossorigin: 'anonymous',
+      async: true,
+      ...option,
+      ...mappingConfig
+    }
+
+    const scriptElement = createScriptElement(giscusConfig)
+
+    el.querySelector('#giscus-wrap').appendChild(scriptElement)
+
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyGiscus = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+  }
+
+  const changeGiscusTheme = theme => {
+    const iframe = document.querySelector('#giscus-wrap iframe')
+    if (iframe) {
+      const message = {
+        giscus: {
+          setConfig: {
+            theme: getGiscusTheme(theme)
+          }
+        }
+      }
+      iframe.contentWindow.postMessage(message, 'https://giscus.app')
+    }
+  }
+
+  btf.addGlobalFn('themeChange', changeGiscusTheme, 'giscus')
+
+  if (isShuoshuo) {
+    'Giscus' === 'Giscus'
+      ? window.shuoshuoComment = { loadComment: loadGiscus }
+      : window.loadOtherComment = loadGiscus
+    return
+  }
+
+  if ('Giscus' === 'Giscus' || !true) {
+    if (true) btf.loadComment(document.getElementById('giscus-wrap'), loadGiscus)
+    else loadGiscus()
+  } else {
+    window.loadOtherComment = loadGiscus
+  }
+})()</script></div><script data-cfasync="false" defer src="/js/air-conditioner-cache-cleanup.js?v=20261201"></script><script data-cfasync="false">(() => {
+  const loadRibbon = () => {
+    if (document.getElementById('ribbon')) return
+    const script = document.createElement('script')
+    script.id = 'ribbon'
+    script.src = '/js/canvas-ribbon.min.js?v=20261204-1'
+    script.setAttribute('size', '150')
+    script.setAttribute('alpha', '0.6')
+    script.setAttribute('zIndex', '-1')
+    script.setAttribute('mobile', 'true')
+    script.dataset.click = 'false'
+    script.onload = () => {
+      requestAnimationFrame(() => {
+        const canvas = Array.from(document.body.children)
+          .find(element => element.tagName === 'CANVAS' && !element.id)
+        if (!canvas) return
+        canvas.id = 'ribbon-canvas'
+        document.documentElement.classList.add('ribbon-ready')
+      })
+    }
+    document.body.appendChild(script)
+  }
+  const schedule = () => {
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(loadRibbon, { timeout: 1200 })
+    } else {
+      setTimeout(loadRibbon, 200)
+    }
+  }
+  if (document.readyState === 'complete') schedule()
+  else window.addEventListener('load', schedule, { once: true })
+})()
+</script><script data-cfasync="false" src="/js/pjax.min.js?v=0.2.8" defer="defer"></script><script data-cfasync="false">document.addEventListener('DOMContentLoaded', () => {
+  const pjaxSelectors = ["meta[property=\"og:image\"]","meta[property=\"og:title\"]","meta[property=\"og:url\"]","meta[property=\"og:description\"]","link[rel=\"canonical\"]","head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
+  const root = document.documentElement
+  const transitionClassNames = [
+    'btf-pjax-ready',
+    'btf-pjax-leaving',
+    'btf-pjax-entering',
+    'btf-pjax-entered'
+  ]
+
+  const clearTransition = () => {
+    root.classList.remove(...transitionClassNames.slice(1))
+  }
+
+  const resetTransition = () => {
+    clearTransition()
+    requestAnimationFrame(() => root.classList.add('btf-pjax-ready'))
+  }
+
+  window.pjax = new Pjax({
+    elements: 'a:not([target="_blank"]):not([data-fancybox])',
+    selectors: pjaxSelectors,
+    cacheBust: false,
+    analytics: false,
+    scrollRestoration: false
+  })
+
+  const triggerPjaxFn = (val) => {
+    if (!val) return
+    Object.values(val).forEach(fn => {
+      try {
+        fn()
+      } catch (err) {
+        console.debug('Pjax callback failed:', err)
+      }
+    })
+  }
+
+  document.addEventListener('pjax:send', () => {
+    document.body?.setAttribute('aria-busy', 'true')
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.classList.remove('btf-pjax-entering', 'btf-pjax-entered')
+      root.classList.add('btf-pjax-ready', 'btf-pjax-leaving')
+    }
+
+    // removeEventListener
+    btf.removeGlobalFnEvent('pjaxSendOnce')
+    btf.removeGlobalFnEvent('themeChange')
+
+    // reset readmode
+    const $bodyClassList = document.body.classList
+    if ($bodyClassList.contains('read-mode')) $bodyClassList.remove('read-mode')
+
+    triggerPjaxFn(window.globalFn.pjaxSend)
+  })
+
+  document.addEventListener('pjax:complete', () => {
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.classList.remove('btf-pjax-leaving')
+      root.classList.add('btf-pjax-entering')
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          root.classList.add('btf-pjax-entered')
+          setTimeout(() => {
+            clearTransition()
+            document.body?.removeAttribute('aria-busy')
+          }, 180)
+        })
+      })
+    } else {
+      document.body?.removeAttribute('aria-busy')
+    }
+
+    btf.removeGlobalFnEvent('pjaxCompleteOnce')
+    document.querySelectorAll('script[data-pjax]').forEach(item => {
+      if (!item.parentNode) return
+      const newScript = document.createElement('script')
+      const content = item.text || item.textContent || ''
+      Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+      newScript.appendChild(document.createTextNode(content))
+      item.parentNode.replaceChild(newScript, item)
+    })
+
+    triggerPjaxFn(window.globalFn.pjaxComplete)
+  })
+
+  document.addEventListener('pjax:error', e => {
+    resetTransition()
+    document.body?.removeAttribute('aria-busy')
+    const responseURL = e.request && e.request.responseURL
+    if (e.request && e.request.status === 404) {
+      true
+        ? pjax.loadUrl('/404.html')
+        : responseURL && (window.location.href = responseURL)
+    } else if (responseURL) {
+      window.location.href = responseURL
+    }
+  })
+
+  requestAnimationFrame(() => root.classList.add('btf-pjax-ready'))
+})</script><script data-cfasync="false">(() => {
+  const loadCounter = () => {
+    if (document.getElementById('busuanzi-script')) return
+    const script = document.createElement('script')
+    script.id = 'busuanzi-script'
+    script.async = true
+    script.src = '//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js'
+    document.body.appendChild(script)
+  }
+  const schedule = () => {
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(loadCounter, { timeout: 1800 })
+    } else {
+      setTimeout(loadCounter, 300)
+    }
+  }
+  if (document.readyState === 'complete') schedule()
+  else window.addEventListener('load', schedule, { once: true })
+})()
+</script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script data-cfasync="false" src="/js/search/local-search.js?v=5.7.3"></script></div></div><!-- hexo injector body_end start --><script data-cfasync="false" data-pjax src="/js/history-calendar.js?v=20261204-3"></script><!-- hexo injector body_end end --><script data-cfasync="false" data-butterfly-live2d>
+  (() => {
+    const initLive2D = () => {
+      if (window.L2Dwidget && window.L2Dwidget.__codexInitialized) return
+      const start = () => {
+        if (!window.L2Dwidget) return
+        window.L2Dwidget.__codexInitialized = true
+        window.L2Dwidget.init({"model":{"jsonPath":"/live2dw/assets/wanko.model.json"},"display":{"position":"left","width":150,"height":300},"mobile":{"show":false},"log":false,"pluginJsPath":"lib/","pluginModelPath":"assets/","pluginRootPath":"live2dw/","tagMode":false})
+      }
+      if (window.L2Dwidget) {
+        start()
+        return
+      }
+      const script = document.createElement('script')
+      script.src = "/live2dw/lib/L2Dwidget.min.js"
+      script.onload = start
+      document.body.appendChild(script)
+    }
+    const schedule = () => {
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(initLive2D, { timeout: 1500 })
+      } else {
+        setTimeout(initLive2D, 300)
+      }
+    }
+    if (document.readyState === 'complete') schedule()
+    else window.addEventListener('load', schedule, { once: true })
+  })()
+  </script></body></html>
