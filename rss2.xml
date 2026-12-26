@@ -16,7 +16,7 @@
     <atom:link href="https://yuzhang.wang/rss2.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>执行变便宜之后：AI时代人的判断与责任</title>
-      <link>https://yuzhang.wang/360-ai-human-judgment/</link>
+      <link>https://yuzhang.wang/360-ai-judgment-responsibility/</link>
       <description>
         <![CDATA[<blockquote>
 <p>本文讨论的是 AI 普及后不同类型能力的相对稀缺性，不是对某个职业、学历或资产的确定性预测，也不构成投资建议。模型能力边界变化很快，文中不把今天做不到的事当成机器永远做不到的事；同样，也不把“AI 能生成”误写成“AI]]>
@@ -265,8 +265,8 @@
       </description>
       <author>YuZhangWang</author>
       <category domain="https://yuzhang.wang/categories/%E6%8A%80%E8%83%BD%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">技能学习记录</category>
-      <category domain="https://yuzhang.wang/tags/Butterfly/">Butterfly</category>
       <category domain="https://yuzhang.wang/tags/%E7%BD%91%E7%AB%99/">网站</category>
+      <category domain="https://yuzhang.wang/tags/Butterfly/">Butterfly</category>
       <pubDate>Fri, 04 Dec 2026 05:49:49 GMT</pubDate>
     </item>
     <item>
