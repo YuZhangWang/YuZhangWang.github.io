@@ -6,7 +6,7 @@
     <description>PLUSULTRA!</description>
     <language>zh-CN</language>
     <copyright>All rights reserved 2026, YuZhangWang</copyright>
-    <lastBuildDate>Sat, 19 Dec 2026 12:39:00 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 26 Dec 2026 21:38:00 GMT</lastBuildDate>
     <generator>Hexo</generator>
     <image>
       <url>https://yuzhang.wang/icon.png</url>
@@ -14,6 +14,19 @@
       <link>https://yuzhang.wang/</link>
     </image>
     <atom:link href="https://yuzhang.wang/rss2.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>执行变便宜之后：AI时代人的判断与责任</title>
+      <link>https://yuzhang.wang/360-ai-human-judgment/</link>
+      <description>
+        <![CDATA[<blockquote>
+<p>本文讨论的是 AI 普及后不同类型能力的相对稀缺性，不是对某个职业、学历或资产的确定性预测，也不构成投资建议。模型能力边界变化很快，文中不把今天做不到的事当成机器永远做不到的事；同样，也不把“AI 能生成”误写成“AI]]>
+      </description>
+      <author>YuZhangWang</author>
+      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
+      <category domain="https://yuzhang.wang/tags/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/">人工智能</category>
+      <category domain="https://yuzhang.wang/tags/%E8%81%8C%E4%B8%9A%E8%A7%84%E5%88%92/">职业规划</category>
+      <pubDate>Sat, 26 Dec 2026 21:38:00 GMT</pubDate>
+    </item>
     <item>
       <title>阿斯伯格综合征：退场的名字，仍在的人</title>
       <link>https://yuzhang.wang/359-asperger-support/</link>
@@ -255,21 +268,6 @@
       <category domain="https://yuzhang.wang/tags/%E7%BD%91%E7%AB%99/">网站</category>
       <category domain="https://yuzhang.wang/tags/Butterfly/">Butterfly</category>
       <pubDate>Fri, 04 Dec 2026 05:49:49 GMT</pubDate>
-    </item>
-    <item>
-      <title>高等数学 I：从极限到积分的统一结构</title>
-      <link>https://yuzhang.wang/331-college-calculus-1-course/</link>
-      <description>
-        <![CDATA[<blockquote>
-<p>微积分的主线不是一张公式表，而是两个相互逆运算的问题：怎样描述一点附近的变化，怎样把无数局部贡献累积成整体。本文从极限出发，把可导、积分、基本定理、误差和级数放在同一条逻辑链上。</p>
-</blockquote>
-<h2]]>
-      </description>
-      <author>YuZhangWang</author>
-      <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
-      <category domain="https://yuzhang.wang/tags/%E9%AB%98%E7%AD%89%E6%95%B0%E5%AD%A6/">高等数学</category>
-      <category domain="https://yuzhang.wang/tags/%E5%BE%AE%E7%A7%AF%E5%88%86/">微积分</category>
-      <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
     <item>
       <title>马克思主义基本原理：概念、机制与证据</title>

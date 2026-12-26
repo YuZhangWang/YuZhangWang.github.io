@@ -1,0 +1,1179 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><script data-cfasync="false">(() => {
+  try {
+    const stored = JSON.parse(localStorage.getItem('theme') || 'null')
+    const savedTheme = stored && stored.value
+    const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+    document.documentElement.dataset.theme =
+      savedTheme === 'dark' || savedTheme === 'light'
+        ? savedTheme
+        : systemDark ? 'dark' : 'light'
+  } catch {}
+})()
+</script><script data-cfasync="false">(() => {
+  window.addEventListener('error', event => {
+    const target = event.target
+    if (!target || !target.dataset) return
+
+    if (target.tagName === 'IMG' && target.dataset.btfFallback) {
+      if (target.dataset.btfFallbackApplied) return
+      target.dataset.btfFallbackApplied = 'true'
+      target.src = target.dataset.btfFallback
+      return
+    }
+
+    if (target.tagName === 'LINK' && target.dataset.btfRetry === 'true') {
+      if (target.dataset.btfRetryApplied) return
+      target.dataset.btfRetryApplied = 'true'
+      const retryUrl = new URL(target.href, location.href)
+      retryUrl.searchParams.set('retry', Date.now())
+      target.href = retryUrl.href
+    }
+  }, true)
+})()
+</script><style>html { background-color: #fff; }
+html[data-theme="dark"] { background-color: #121212; }
+#btf-first-paint-guard {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background: #fff;
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 90ms linear;
+}
+html[data-theme="dark"] #btf-first-paint-guard {
+  background: #121212;
+}
+</style><script data-cfasync="false">(() => {
+  const coreReady = new Promise(resolve => {
+    const check = () => {
+      const coreLink = document.querySelector('link[data-btf-core]')
+      if (coreLink && coreLink.sheet) {
+        resolve()
+        return
+      }
+      setTimeout(check, 16)
+    }
+    check()
+  })
+  const domReady = new Promise(resolve => {
+    const check = () => {
+      if (document.readyState === 'loading') {
+        setTimeout(check, 16)
+      } else {
+        resolve()
+      }
+    }
+    check()
+  })
+
+  const nextFrame = () => new Promise(resolve => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(resolve)
+    })
+  })
+
+  const waitForImages = async () => {
+    const images = Array.from(document.images).filter(image => {
+      const rect = image.getBoundingClientRect()
+      return rect.width > 0 &&
+        rect.height > 0 &&
+        rect.bottom > 0 &&
+        rect.right > 0 &&
+        rect.top < innerHeight &&
+        rect.left < innerWidth
+    })
+
+    await Promise.allSettled(images.map(image => {
+      if (image.complete) return Promise.resolve()
+      return typeof image.decode === 'function'
+        ? image.decode()
+        : new Promise(resolve => {
+          image.addEventListener('load', resolve, { once: true })
+          image.addEventListener('error', resolve, { once: true })
+        })
+    }))
+  }
+
+  const waitForAnimations = async () => {
+    if (!document.getAnimations) return
+
+    const pendingAnimations = () => document.getAnimations().filter(animation => {
+      const timing = animation.effect && animation.effect.getComputedTiming()
+      return timing &&
+        Number.isFinite(timing.endTime) &&
+        animation.playState !== 'idle' &&
+        animation.playState !== 'finished'
+    })
+
+    const delay = milliseconds => new Promise(resolve => {
+      setTimeout(resolve, milliseconds)
+    })
+
+    let quietFrames = 0
+    const deadline = performance.now() + 3000
+
+    while (performance.now() < deadline) {
+      const animations = pendingAnimations()
+      if (animations.length) {
+        quietFrames = 0
+        await Promise.allSettled(animations.map(animation => {
+          return Promise.race([animation.finished, delay(250)])
+        }))
+        continue
+      }
+
+      quietFrames += 1
+      if (quietFrames >= 3) return
+      await nextFrame()
+    }
+  }
+
+  Promise.allSettled([domReady, coreReady])
+    .then(() => new Promise(resolve => setTimeout(resolve, 0)))
+    .then(() => document.fonts ? document.fonts.ready : Promise.resolve())
+    .then(() => nextFrame())
+    .then(() => waitForImages())
+    .then(() => waitForAnimations())
+    .then(() => document.fonts ? document.fonts.ready : Promise.resolve())
+    .then(() => waitForAnimations())
+    .then(() => nextFrame())
+    .then(() => {
+      const guard = document.getElementById('btf-first-paint-guard')
+      const finishReveal = () => {
+        if (guard) guard.style.display = 'none'
+        if (document.body) document.body.style.removeProperty('pointer-events')
+        nextFrame().then(() => {
+          document.documentElement.dataset.btfReady = 'true'
+        })
+      }
+
+      if (!guard) {
+        finishReveal()
+        return
+      }
+
+      let revealed = false
+      const revealOnce = () => {
+        if (revealed) return
+        revealed = true
+        finishReveal()
+      }
+      guard.addEventListener('transitionend', revealOnce, { once: true })
+      setTimeout(revealOnce, 160)
+      guard.style.opacity = '0'
+    })
+
+  const hideBeforeNavigation = () => {
+    if (!document.body) return
+    document.body.style.setProperty('pointer-events', 'none', 'important')
+    const guard = document.getElementById('btf-first-paint-guard')
+    if (guard) {
+      guard.style.opacity = '1'
+      guard.style.display = 'block'
+    }
+  }
+
+  window.addEventListener('pagehide', hideBeforeNavigation)
+  window.addEventListener('beforeunload', hideBeforeNavigation)
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return
+    document.body?.style.removeProperty('pointer-events')
+    const guard = document.getElementById('btf-first-paint-guard')
+    if (guard) {
+      guard.style.opacity = '1'
+      guard.style.display = 'none'
+    }
+  })
+})()
+</script><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>执行变便宜之后：AI时代人的判断与责任 | YuZhangWang的领域</title><meta name="author" content="YuZhangWang"><meta name="copyright" content="YuZhangWang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="本文讨论的是 AI 普及后不同类型能力的相对稀缺性，不是对某个职业、学历或资产的确定性预测，也不构成投资建议。模型能力边界变化很快，文中不把今天做不到的事当成机器永远做不到的事；同样，也不把“AI 能生成”误写成“AI 已经可靠地解决”。  一个主播为什么开始“做游戏”近几个月，xQc 把用 AI 开发游戏变成了自己直播里的新栏目：从尝试做一个 Roblox 游戏，到不断加需求、改素材、测试新玩">
+<meta property="og:type" content="article">
+<meta property="og:title" content="执行变便宜之后：AI时代人的判断与责任">
+<meta property="og:url" content="https://yuzhang.wang/360-ai-human-judgment/index.html">
+<meta property="og:site_name" content="YuZhangWang的领域">
+<meta property="og:description" content="本文讨论的是 AI 普及后不同类型能力的相对稀缺性，不是对某个职业、学历或资产的确定性预测，也不构成投资建议。模型能力边界变化很快，文中不把今天做不到的事当成机器永远做不到的事；同样，也不把“AI 能生成”误写成“AI 已经可靠地解决”。  一个主播为什么开始“做游戏”近几个月，xQc 把用 AI 开发游戏变成了自己直播里的新栏目：从尝试做一个 Roblox 游戏，到不断加需求、改素材、测试新玩">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261227-human-judgment.png">
+<meta property="article:published_time" content="2026-12-26T21:38:00.000Z">
+<meta property="article:modified_time" content="2026-12-26T21:38:00.000Z">
+<meta property="article:author" content="YuZhangWang">
+<meta property="article:tag" content="人工智能">
+<meta property="article:tag" content="职业规划">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261227-human-judgment.png"><script data-cfasync="false" type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "执行变便宜之后：AI时代人的判断与责任",
+  "url": "https://yuzhang.wang/360-ai-human-judgment/",
+  "image": "https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261227-human-judgment.png",
+  "datePublished": "2026-12-26T21:38:00.000Z",
+  "dateModified": "2026-12-26T21:38:00.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "YuZhangWang",
+      "url": "https://yuzhang.wang"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/images/site-avatar.png"><link rel="canonical" href="https://yuzhang.wang/360-ai-human-judgment/index.html"><link rel="preconnect" href="https://gcore.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="preload" href="/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/webfonts/fa-brands-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/webfonts/fa-regular-400.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/site-core.css?v=20261204-navigation-19" data-btf-core data-btf-retry="true" fetchpriority="high"><link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.min.css" media="print" onload="this.media='all'"><script data-cfasync="false">
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!true && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const mediaQueryDark = window.matchMedia('(prefers-color-scheme: dark)')
+          const mediaQueryLight = window.matchMedia('(prefers-color-scheme: light)')
+
+          if (theme === undefined) {
+            if (mediaQueryLight.matches) activateLightMode()
+            else if (mediaQueryDark.matches) activateDarkMode()
+            else {
+              const hour = new Date().getHours()
+              const start = 6
+              const end = 18
+              const isNight =
+                start < end
+                    ? hour < start || hour >= end
+                    : hour >= start || hour < end
+              isNight ? activateDarkMode() : activateLightMode()
+            }
+            mediaQueryDark.addEventListener('change', e => {
+              if (saveToLocal.get('theme') === undefined) {
+                e.matches ? activateDarkMode() : activateLightMode()
+              }
+            })
+          } else {
+            theme === 'light' ? activateLightMode() : activateDarkMode()
+          }
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script data-cfasync="false">const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":400,"highlightFullpage":true,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: {"limitCount":500,"languages":{"author":"作者: YuZhangWang","link":"链接: ","source":"来源: YuZhangWang的领域","info":"著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。"}},
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://gcore.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: true,
+  islazyloadPlugin: false,
+  isAnchor: true,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: true
+}</script><script data-cfasync="false" id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '执行变便宜之后：AI时代人的判断与责任',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="preload" as="image" href="/images/site-avatar.png" fetchpriority="high"><!-- hexo injector head_end start --><link rel="stylesheet" href="/css/history-calendar.css?v=20261204-2"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/rss2.xml" title="YuZhangWang的领域" type="application/rss+xml">
+</head><body style="pointer-events:none"><div id="btf-first-paint-guard" aria-hidden="true"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/images/site-avatar.png" data-btf-fallback="/img/friend_404.gif" alt="avatar" loading='lazy'/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">360</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">411</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="/images/site-avatar.png" alt="Logo" loading="eager" fetchpriority="high"><span class="site-name">YuZhangWang的领域</span></a><a class="nav-page-title" href="/"><span class="site-name">执行变便宜之后：AI时代人的判断与责任</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/cinemas/"><i class="fa-fw fa fa-film"></i><span> 影视</span></a></div><div class="menus_item"><a class="site-page" href="/bangumis/"><i class="fa-fw fab fa-youtube"></i><span> 番剧</span></a></div><div class="menus_item"><a class="site-page" href="/natter/"><i class="fa-fw fa-sharp fa-solid fa-comments"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/albums/"><i class="fa-fw fa fa-camera"></i><span> 相册</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/air-conditioner/"><i class="fa-fw fa-solid fa-snowflake"></i><span> 空调</span></a></div><div class="menus_item"><a class="site-page" href="/project/"><i class="fa-fw fa fa-coins"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/cv/"><i class="fa-fw fa-solid fa-file"></i><span> 简历</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa-solid fa-thumbs-up"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">执行变便宜之后：AI时代人的判断与责任</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="fa-fw post-meta-icon fas fa-history"></i><span class="post-meta-label">更新于</span><time datetime="2026-12-26T21:38:00.000Z" title="更新于 2026-12-27 05:38:00">2026-12-27</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">0.8w</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>27 分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:365,&quot;messagePrev&quot;:&quot;距离上次更新已经过去&quot;,&quot;messageNext&quot;:&quot;天,文章内容可能与实际操作有一定出入&quot;,&quot;postUpdate&quot;:&quot;2026-12-27 05:38:00&quot;}" hidden></div><blockquote>
+<p>本文讨论的是 AI 普及后不同类型能力的相对稀缺性，不是对某个职业、学历或资产的确定性预测，也不构成投资建议。模型能力边界变化很快，文中不把今天做不到的事当成机器永远做不到的事；同样，也不把“AI 能生成”误写成“AI 已经可靠地解决”。</p>
+</blockquote>
+<h2 id="一个主播为什么开始“做游戏”"><a href="#一个主播为什么开始“做游戏”" class="headerlink" title="一个主播为什么开始“做游戏”"></a>一个主播为什么开始“做游戏”</h2><p>近几个月，xQc 把用 AI 开发游戏变成了自己直播里的新栏目：从尝试做一个 Roblox 游戏，到不断加需求、改素材、测试新玩法，制作过程本身成了内容。[^xqc] 如果只把这理解为“连主播都会写代码了”，反而错过了更有意思的部分。AI 当然降低了他做出原型的门槛，但一个已经拥有庞大受众与成熟分发渠道的创作者，并不缺购买游戏的人，也不缺让游戏被看见的渠道。他真正获得的是从“玩别人的作品”跨到“决定我要做一个什么世界”的行动能力。</p>
+<p>这件事真正显示的是：当制作的成本下降，人的欲望会从消费结果，转向拥有过程、表达想法、取得作者身份。与此同时，稀缺并没有消失，只是换了位置。一个想法能不能被做出来不再像过去那么难，难的是它是否值得做、与别人的作品相比有没有新东西、出了故障谁维护、侵犯了谁的权益、出了后果谁负责。对 xQc 而言，过去积累的注意力还意味着：他做出任何东西都更可能被看见。<strong>AI 给了他生产能力，但真正把能力变成影响的，是他原本拥有的品味、受众与分发渠道。</strong></p>
+<p>这也是讨论 AI 时代“人还值钱在哪里”的合适入口。问题不能问成“哪些能力 AI 永远不会”，因为这条边界每个月都在移动；更稳妥的问法是：在一整条价值创造链上，AI 首先让哪一段变便宜了？当这一段不再稀缺，其他哪些瓶颈会变得相对更重要？</p>
+<h2 id="“AI-解决了编程和数学”只说对了一半"><a href="#“AI-解决了编程和数学”只说对了一半" class="headerlink" title="“AI 解决了编程和数学”只说对了一半"></a>“AI 解决了编程和数学”只说对了一半</h2><p>编程和数学常被拿来展示大模型的能力，因为它们确实有两个特殊优势：第一，训练语料与符号系统相对形式化；第二，许多结果可以检查。程序能够运行、测试和形式化验证，数学证明能够逐行检验，至少在一部分任务里，生成之后存在成本较低的验证器。</p>
+<p>即便如此，“AI 解决了编程和数学”仍然过于粗糙。更准确的说法是：<strong>AI 大幅降低了提出候选解、写样板、检索已知模式和把意图翻译成形式草稿的边际成本。</strong> 它没有自动消除以下问题：需求是否写错，模型假设是否适用，证明的定理是不是现实中真正需要的命题，代码在并发、异常和数据不完整时是否可靠，以及谁有权接受剩余风险。一个程序可以完美执行错误规格；一份形式证明也可以严格证明一个没有抓住现实问题的结论。</p>
+<p>经验研究也支持这种“能力很强，但边界参差”的判断。GitHub Copilot 的一项随机对照实验发现，开发者在完成一个定义清楚的 JavaScript HTTP 服务器任务时，使用 Copilot 的处理组比对照组快 55.8%。[^copilot] 但这是清晰的工程任务，不等于开放式软件项目整体只需原时间的四成。另一项与波士顿咨询公司合作的现场实验把任务分成“落入 AI 当前能力范围”和“超出范围”两类：在前者，生成式 AI 显著提高了速度和质量；在后者，使用 AI 的顾问反而更容易给出错误答案。[^jagged] 这被称为“锯齿状技术边界”：同一模型可以在一种任务上表现惊人，在相邻任务上却自信地失败。</p>
+<p>因此，人不是站在 AI 外面问“它会不会取代我”，而是站进工作流程里问“它让哪一段便宜了，又在哪里制造了新的检查成本”。把一项工作拆开，会看到这样一条链：</p>
+<div class="mermaid-wrap"><pre class="mermaid-src" hidden>
+flowchart LR
+    A[&quot;目标与价值冲突&quot;] --&gt; B[&quot;问题定义与规格&quot;]
+    B --&gt; C[&quot;候选生成&quot;]
+    C --&gt; D[&quot;验证与实验&quot;]
+    D --&gt; E[&quot;集成、分发与协作&quot;]
+    E --&gt; F[&quot;结果与责任&quot;]
+    D --&gt;|&quot;发现规格有误&quot;| B
+</pre></div>
+
+<p>AI 今天改变最大的位置是候选生成：代码、教案、文案、数学推导、分析提纲、营销方案都能以近乎零的边际成本大量出现。它也会帮助定义问题、验证和集成，但这些环节没有被同样程度地商品化。更重要的是，图中的成本不是相加关系。候选生成越便宜，错误候选越多，选择、验证和整合的负担反而可能上升。</p>
+<p>把工作看成任务组合并非 AI 时代才出现。Autor、Levy 与 Murnane 在计算机普及时期就发现，技术更容易替代可编码的常规任务，却会提高非例行问题解决、复杂沟通与情境判断的互补价值。[^tasks] 今天的区别是，可被形式化的“非例行”任务也在快速增加，所以这条边界不是固定职业清单，而是一条持续向认知工作的深处移动的分界线。</p>
+<h2 id="从答案的生产者变成结果的负责人"><a href="#从答案的生产者变成结果的负责人" class="headerlink" title="从答案的生产者变成结果的负责人"></a>从答案的生产者变成结果的负责人</h2><p>理解这场变化，可以借助 Agrawal、Gans 与 Goldfarb 对“预测”和“判断”的区分：预测是根据已有信息填补未知项，判断则是在结果不确定、不同选择有不同价值后果时决定如何行动。[^prediction] 便宜的预测会提高哪些互补能力的价格？通常不是另一个更便宜的预测器，而是知道该预测什么、怎样解释预测、在什么条件下不能信，以及最后敢不敢按下按钮的人。</p>
+<p>Brynjolfsson、Rock 与 Syverson 研究通用技术时提出过“生产率 J 曲线”。一项通用技术从扩散到真正提高生产率，往往需要大量无形资产作补充：新的流程、技能、组织结构和数据治理。这些投资先发生、收益后发生，所以统计上会先看到成本拖累、很久以后才看到收益。[^jcurve] 这对个人同样成立。把 AI 当作更快的打字机，只会在旧流程里多产出一堆需要检查的文档；真正提高产出的前提，是同时重写问题定义、验收标准和责任结构。</p>
+<p>于是，人的价值不像“从执行者升级为指挥者”那样简单，它发生了双向迁移：<strong>向前一步，更靠近问题的起点；向后一步，更靠近后果的终点。</strong> 中间那些原本需要多年训练、但目标清晰、答案可检查的执行环节，会越来越多地交给工具。前面要有能力决定什么值得做，后面要有能力判断做得对不对并承担选择。</p>
+<h2 id="提问之前，先决定什么值得被量化"><a href="#提问之前，先决定什么值得被量化" class="headerlink" title="提问之前，先决定什么值得被量化"></a>提问之前，先决定什么值得被量化</h2><p>很多人把未来人才描述成“会提问题”。这仍然太轻。谁都会问“怎样提高效率”“AI 还能做什么”；真正有用的能力是把模糊愿望变成一个值得求解的问题。</p>
+<p>“提高企业效率”可能意味着降低单位成本、缩短交付周期、减少错误、提升员工自主性或改善客户体验。这些目标并不总是同向。若把客服等待时间压到最短，企业可能牺牲解决问题的彻底程度；若把教师产出按生成教案的数量计量，最后得到的可能只是更多无人使用的文本。任何指标都是对现实的简化，而选择哪个指标，本质上已经包含了价值判断。</p>
+<p>哲学的思辨在这里不是背几个人名，也不是逢事先说“要辩证看”。它至少提供三种具体动作：</p>
+<ul>
+<li>澄清概念。“效率”“公平”“智能”“创造性”究竟指什么？换一种定义，结论会不会反转？</li>
+<li>暴露前提。一个方案默认谁会配合、什么不变、哪些成本可以外部化？这些假设如果错误，方案还剩多少？</li>
+<li>区分事实与价值。某个模型能预测什么，是经验问题；预测结果应该用来做什么，是价值选择。二者不能互相冒充。</li>
+</ul>
+<p>理性化与流程化也不是把每件事做成复杂表格。真正高价值的流程化，是把隐性判断写成可检查的条件：输入是什么，输出达到什么标准，哪些边界情况必须停下来，谁有权在例外时决策。好的规格说明书会让能力强的人与 AI 都更自由，因为它把“做得差不多”变成了可讨论、可验收的对象；坏流程只会用形式正确掩盖目标错误。</p>
+<p>这也是为什么 AI 越能生成，人越需要某种“反效率”的克制：不是所有问题都应该被更快解决。决定不做什么、拒绝一个可以量化但错误的目标，本身是创造力的组成部分。</p>
+<h2 id="原理的价值从“亲手算”变成“看见异常”"><a href="#原理的价值从“亲手算”变成“看见异常”" class="headerlink" title="原理的价值从“亲手算”变成“看见异常”"></a>原理的价值从“亲手算”变成“看见异常”</h2><p>有人会问：既然 AI 会写程序、会推导，掌握原理还有什么用？如果学习只是为了在限时考试里复现步骤，那么这部分价值确实下降了。但原理还有另一层用途：它帮助人建立内部模型，从而在答案出现时判断它像不像真的。</p>
+<p>不懂系统原理的人，看到代码能跑、页面能打开，可能就把演示当成完成；懂得状态、并发、内存与权限的人，会立刻追问异常路径、重复请求、数据一致性、最坏复杂度和安全边界。不懂数学结构的人，可能被一长串严密变形折服；理解定义域、量词、收敛条件和证明依赖的人，会先检查“这个符号能否交换”“这一步是否用了未证明的结论”。这不是人类比 AI 更会计算，而是人必须拥有足够的地图，才能发现模型给的地图在哪里缺了一块。</p>
+<p>更微妙的是，原理决定我们能否提出好问题。只会让 AI“优化一下”，通常只能得到局部修辞；能指出瓶颈在状态表示、激励错配还是数据生成机制，才能把工具用在关键处。专家不是记住更多答案的人，而是脑中有一个能生成问题、识别反常、迁移类比和估算数量级的模型。AI 可以外接这个模型，却不能替人从零建立“什么算正常”的直觉。</p>
+<p>这也解释了为什么 AI 虽能抬高新手的第一版质量，却不能自动缩短全部专业成长。一次把答案做得很好，不等于知道它在哪些条件下会坏；十次得到顺畅解释，也不等于形成了可在新情境中调用的因果结构。个人如果把学习全部外包给 AI，短期产出会上升，长期却可能失去发现错误所需的“原始感”。让 AI 做陪练、反方和解释者，与让它代替自己把题做完，是两种完全不同的能力积累路径。</p>
+<h2 id="当候选答案过剩，验证和品味成为瓶颈"><a href="#当候选答案过剩，验证和品味成为瓶颈" class="headerlink" title="当候选答案过剩，验证和品味成为瓶颈"></a>当候选答案过剩，验证和品味成为瓶颈</h2><p>工业时代最贵的是把东西造出来；生成式 AI 普及后，很多领域最不缺的将是“看起来像样”的候选答案。此时决定价值的，是从一百个都能自圆其说的方案里识别哪一个真的可行。</p>
+<p>验证并不等于再问另一个模型“你觉得对吗”。生成者和检查者如果共享相似训练分布，可能犯相关错误；人工阅读流畅文本时的偏好，也会把自信误当正确。不同任务需要不同等级的验证：</p>
+<table>
+<thead>
+<tr>
+<th>任务类型</th>
+<th>便宜的验证方式</th>
+<th>仍然昂贵的部分</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>数学、算法、形式化证明</td>
+<td>证明检查器、测试、反例搜索</td>
+<td>把现实问题正确形式化，判断公理与目标是否恰当</td>
+</tr>
+<tr>
+<td>软件与自动化</td>
+<td>编译、单元测试、静态分析、灰度发布</td>
+<td>隐藏需求、系统交互、安全、长期维护成本</td>
+</tr>
+<tr>
+<td>自然科学与工程</td>
+<td>重复实验、测量、同行质疑</td>
+<td>实验设计、外推边界、不可测变量、昂贵失败</td>
+</tr>
+<tr>
+<td>战略、管理与投资</td>
+<td>对照、压力测试、长期结果追踪</td>
+<td>反事实不可见、周期漫长、运气与能力难分</td>
+</tr>
+<tr>
+<td>教育与公共政策</td>
+<td>过程证据、多源观察、长期随访</td>
+<td>价值多元、对象异质、伦理后果与责任</td>
+</tr>
+</tbody></table>
+<p>在验证便宜的地方，AI 会迅速形成生产闭环；在验证昂贵的地方，“生成得快”可能只是更快地制造待核实材料。因此，真正可迁移的能力不是记住更多评价标准，而是根据后果的严重性、可逆性和可检查程度来分配验证资源。一次网页排版的错误可以一键回滚，一项医疗或信贷决策却不能只靠“用户看起来满意”。</p>
+<p>与验证相邻的是品味。品味常被误写成玄学或纯粹个人偏好，但在专业工作中，它更像一种经过大量比较与反馈训练出来的高分辨率判别力：能在一百份方案里看出哪一份省掉了关键矛盾，能在熟悉的套路里察觉一丝不对，能在还不能证明为什么时先知道“不够好”。AI 可以让每个人快速得到七十分的模板，于是七十分不再值钱；知道为什么只有四十分、如何逼近九十分，才是新的差距。</p>
+<p>有意思的是，品味看似最主观，却不是靠任性产生。它需要大量样例、真实后果和诚实反馈。只有不断看到自己的选择后来发生了什么，人的判断才会校准。AI 可以压缩比较次数，却不能替人承担反馈的时间。</p>
+<h2 id="责任无法外包给一个不承担后果的模型"><a href="#责任无法外包给一个不承担后果的模型" class="headerlink" title="责任无法外包给一个不承担后果的模型"></a>责任无法外包给一个不承担后果的模型</h2><p>即便 AI 在认知任务上全面超过个人，仍有一个社会事实不会随模型分数自动改变：模型不能被罚款、不能被解雇、不能出庭作证，也没有需要保护的名誉。责任必须由某个有权利、有资源、也要承担代价的人或机构承接。</p>
+<p>这听起来抽象，落到组织里很具体。签字的人需要能够说“不”；批准上线的人需要有暂停项目的权限；医生采纳辅助诊断建议时，需要知道模型没看见哪些信息；教师使用 AI 制定教学方案时，需要为学生实际学到什么负责。若一个人只有形式上的“最终确认”，没有时间检查、没有权拒绝、没有资源补错，那不叫人类把关，只是把责任做成免责仪式。</p>
+<p>所以 AI 时代企业真正愿意为哪一种“判断力”付费？不是一个人在没有任何依据时凭感觉拍板，而是他能够：</p>
+<ol>
+<li>把不确定性说清楚，而不是把自信当精度；</li>
+<li>要求一套与后果相称的证据和验证；</li>
+<li>在信息不完整时给出可解释的取舍；</li>
+<li>事后根据结果更新模型，而不是只挑有利证据；</li>
+<li>对选择造成的损失负责，并为下一次决策留下可审计记录。</li>
+</ol>
+<p>这也是为什么“会用工具”很重要，却通常不是最高层的稀缺能力。工具操作门槛会随着模型进步下降；能设计人机分工、知道什么绝不能交出去、检查工具在边界外怎样失败，才会更持久。提示词当然值得学，但它的许多技巧只是接口层的暂时摩擦。真正难替代的是任务分解、上下文选择和验收意识。</p>
+<h2 id="企业招聘会从“证明你会做”转向“证明你怎样做成”"><a href="#企业招聘会从“证明你会做”转向“证明你怎样做成”" class="headerlink" title="企业招聘会从“证明你会做”转向“证明你怎样做成”"></a>企业招聘会从“证明你会做”转向“证明你怎样做成”</h2><p>招聘本质上是一个信号问题。雇主无法直接看到一个人的全部能力，于是使用学历、证书、笔试、算法题、作品集作为代理信号。AI 不会让这些信号瞬间消失，但会侵蚀其中一部分的区分度：代码、文章、设计和标准答案都越容易生成，单看最终成品就越难判断是谁的能力、经过了什么检查、能否在无人监督时稳定交付。</p>
+<p>可以预期，更有信息量的招聘环节会向三类转移。</p>
+<p>一类是<strong>允许使用 AI 的真实工作样本</strong>。重点不再是把人关进没有工具的考场，而是给一个含混、数据不完整的任务，观察他如何澄清目标、调用工具、发现问题、验证结果和解释取舍。会用 AI 是加分项；只会把 AI 输出原样转发，是明显减分项。</p>
+<p>二类是<strong>为判断过程做辩护</strong>。不是问“你的答案对不对”，而是追问“你为什么相信它”“还有哪种解释”“哪条证据会推翻你”“如果重来一次会改哪里”。当然，结构化面试未必能完全防表演，但它至少比继续考可背诵的孤题更接近真实工作。</p>
+<p>三类是<strong>可核验的长期结果与声誉</strong>。一个人过去做成过什么、承诺能否兑现、出错时如何处理、同事愿不愿意再次合作，会比一次性展示更难伪造。对个人而言，职业资产也应从“我学过多少技能”转向“我解决过什么问题、做出了什么可验证结果、积累了哪些可迁移的决策经验”。</p>
+<p>这里有两个反例必须保留。首先，学历与执照不会全部贬值。医疗、法律、工程等领域承担公共责任，准入资格、责任保险和机构信任仍是硬约束。其次，AI 时代招聘未必更公平。当成品难判断时，雇主可能更依赖名校、名企、熟人推荐等保守标签，也可能用不透明的 AI 筛选器放大偏见。我们只能说，<strong>理论上更有信息量的应当是判断与结果的证据；现实中会不会发生，取决于企业是否有能力、是否愿意改进选人制度。</strong></p>
+<h2 id="个人创业：制作不难以后，难的是被需要"><a href="#个人创业：制作不难以后，难的是被需要" class="headerlink" title="个人创业：制作不难以后，难的是被需要"></a>个人创业：制作不难以后，难的是被需要</h2><p>AI 对创业最直接的冲击，是“从想法到第一个可用原型”的成本历史性下降。过去一个有商业洞察但不会编程的人，必须先找技术合伙人、外包团队或获得融资；现在，他可以在一天内做出粗糙却可演示的版本，先拿给用户看。这使试错次数增加，是真实的生产力收益。</p>
+<p>但只要工具是公开可得的，原型本身就会迅速失去护城河。当所有人都能一周做出一个应用，稀缺的回到更古老的问题：谁真的需要它？为什么现在就用？为什么买你的而不是别人？出了问题找谁？产品能否维护三年、保护数据、通过合规、收得到钱？这些问题不会因为生成代码很快而自动消失。</p>
+<p>xQc 的例子在这里尤其清楚。他有想法可以做游戏，有 AI 可以写代码，更关键的是他还有观众、反馈速度、个人品牌和发行渠道。普通创业者若只看见“20 分钟做出开头”，没看见注意力成本与后续工程，就会把最难的一段当成不存在。想拿 AI 做产品记录，不如记录多少用户愿意重复使用、多少付费、多少留存、多少问题由你亲自修复。<strong>代码变便宜之后，信任、分发、可靠交付和对真实需求的理解会相对变贵。</strong></p>
+<p>这不意味着人人都必须成为销售或流量专家。技术型创业者仍然可以凭独特洞察、专业品味和极高质量取胜；只是“会生成功能”越来越不足以单独构成优势。创业能力的核心，从“我能造出来”转向“我能选择正确的价值，并建立别人愿意反复使用的系统”。</p>
+<h2 id="投资：不要幻想掌控未来，要训练校准不确定性"><a href="#投资：不要幻想掌控未来，要训练校准不确定性" class="headerlink" title="投资：不要幻想掌控未来，要训练校准不确定性"></a>投资：不要幻想掌控未来，要训练校准不确定性</h2><p>“对未来趋势的掌控”是一个很诱人、也很危险的提法。没有人真正掌控未来，投资意义上的优势也不是把未来写得更确定。AI 可以迅速生成看多或看空的宏大叙事，可以为任何结论找到十条论据；当叙事生产成本趋近于零，能写出一篇漂亮的趋势报告反而不再稀缺。</p>
+<p>投资研究里，AI 首先压低的是资料搜集、摘要、财务表格初稿和情景描述的成本。但真正影响长期回报的，至少还包括：</p>
+<ul>
+<li>区分事实、预测与愿望，能找到一手来源而不只吃二手摘要；</li>
+<li>理解会计口径、激励结构与市场已经定价了什么；</li>
+<li>知道自己的认知边界，不用复杂模型伪造精度；</li>
+<li>把观点转化为仓位、期限和可承受损失，而不是“看好”就全押；</li>
+<li>事先写下反证条件，在价格波动时仍按规则更新。</li>
+</ul>
+<p>这与我在<a href="/358-ai-bubble-2008/">《AI泡沫：这次像2008吗？》</a>中强调的区分一致：技术扩散、企业盈利和资本提供者回报不是同一件事。AI 可以提高生产率，社会最终留下廉价算力、软件与工程师经验；同一时期，估值过高的股权、依赖再融资的公司或错误期限安排的债权人仍可能亏钱。看对“技术会赢”而破产的人，在铁路与互联网时代都出现过。</p>
+<p>AI 还可能制造一种新的同质化风险：当大量投资者使用相似模型、相似数据和相似提示时，它们会犯相关错误，波动时也可能同时朝一个方向交易。工具缩小了信息差，却未必缩小判断差。对普通个人而言，更现实的收益不是幻想获得机构级信息优势，而是减少低级错误：不拿 AI 编造的数字当引用，不把回测当未来，不用“这次不一样”关闭反证，更不要因为回答流畅就加大仓位。</p>
+<h2 id="日常生活：把效率省下来，而不是被效率吞掉"><a href="#日常生活：把效率省下来，而不是被效率吞掉" class="headerlink" title="日常生活：把效率省下来，而不是被效率吞掉"></a>日常生活：把效率省下来，而不是被效率吞掉</h2><p>AI 也会成为日常生活的低成本助手：规划行程、理解合同、学习新知识、整理账单、比较产品、起草邮件、陪练语言。它让过去需要专门服务或大量搜索的小型认知任务变得人人可用，这是巨大的消费剩余。</p>
+<p>但日常生活不是企业经营，最终目标不是把一切局部效率最大化。AI 能替你列出十种选择，却不能替你回答“我想把时间和注意力给谁”。如果把省下来的半小时立刻塞满新任务，效率只是更精致的自我压榨；如果因为模型给出详细计划，就放弃检验自己的价值排序，外包的不是劳动，而是自主性。</p>
+<p>日常层面真正需要提升的是三件事。其一是<strong>目的澄清</strong>：我究竟想省时间做什么，哪些便利值得交换隐私与依赖？其二是<strong>重要信息的核验习惯</strong>：健康、法律、金融和人身安全上的高风险建议，要看权威来源、问合格专业人士，知道模型不是责任主体。其三是<strong>边界设计</strong>：哪些数据不交给第三方，哪些关系不交给自动回复，哪些无目的的发呆、散步和闲聊不需要 KPI。</p>
+<p>AI 越便宜，人的注意力越容易被诱导去生产更多可计算的东西。决定不用它替代哪一部分生活，也是一种清醒的能力。</p>
+<h2 id="专业行业：诊断、例外与带人能力会更可见"><a href="#专业行业：诊断、例外与带人能力会更可见" class="headerlink" title="专业行业：诊断、例外与带人能力会更可见"></a>专业行业：诊断、例外与带人能力会更可见</h2><p>对成熟专业人士，AI 首先替代的不是整个职业，而是职业中那些可以被写清楚、重复进行、允许事后检查的子任务。写初稿、查资料、生成草稿、做常规变换都会越来越便宜。相对更贵的，是在具体情境里诊断问题、发现例外、与当事人建立信任和承担结果。</p>
+<p>以教师为例，生成一份结构完整的教案会越来越容易，但同一个知识点，班里学生究竟卡在概念表征、前置知识、阅读障碍还是动机，并不会因为教案更长就自动显现。教师需要从作业、课堂反应和谈话中构造证据，选择适合这个人的解释，调整节奏，保护学生的尊严，并为学习结果负责。AI 可以给十种方案，教师仍要决定眼前这个人此刻需要哪一种。医生、律师、工程师、咨询顾问也类似：模板和候选意见更便宜，对具体对象的诊断、沟通与担责更贵。</p>
+<p>这里还有一个容易忽略的结构性矛盾：<strong>如果 AI 吃掉所有初级任务，未来的专家从哪里成长？</strong> 过去，新人通过反复写基础代码、改稿、查案例、做推导来形成模式识别；这些任务今天最容易被自动化。若企业只保留少量资深者加 AI，短期效率可能提高，长期却可能断掉人才梯队。因此，真正有远见的组织不能一边要求新人一进来就有卓越判断，一边又不给他们练习判断的机会。让新人使用 AI，但要求其解释每一步、预测 AI 何时会错、对真实结果复盘，可能比简单禁止或放任都更有价值。</p>
+<h2 id="人的溢价不是自动发放的"><a href="#人的溢价不是自动发放的" class="headerlink" title="人的溢价不是自动发放的"></a>人的溢价不是自动发放的</h2><p>说到这里，很容易滑向一份新时代美德清单：会提问、懂原理、有品味、能负责、善于用工具。它听起来都对，却可能解决不了真正的问题，因为这些词仍然太抽象，而且“重要”不等于“能得到回报”。</p>
+<p>一种能力变成工资溢价，至少需要三个条件同时成立：它确实成为价值创造的瓶颈；它相对稀缺；雇主或市场能够观察到它，并愿意为它付费。AI 可能让优秀的判断力变得更重要，也可能同时让组织重新定义工作、压缩中级岗位、把更多产出归功于资本与软件。责任心很强但毫无议价权的人，未必自动得到更高工资。因此，个人不能只培养“看起来很高级”的品质，还要把它们落到可展示的成果与不可替代的责任上。</p>
+<p>同样，“AI 不会做哲学、不会创新、不会共情”之类的断言，很可能只是把今天的技术边界永恒化。大模型已经能进行不错的论证批评、情景生成和风格模仿；未来它也可能在形式上做出许多被称为“反思”和“创意”的东西。人值得坚持的，不是抢先宣布哪些能力只属于人类，而是理解人在具体制度中的位置：谁定义目标，谁拥有判断权，谁与真实对象发生关系，谁承担不能转移的后果。</p>
+<p>最后仍要回到基本功。原理、推导和工具使用不是两条路线：不会基础的人只能用 AI 的结论，容易被流畅感说服；只练基础而拒绝工具的人，则会把大量时间耗在已被商品化的环节。更好的组合是：用工具加速探索和比较，用无工具练习保留自己的生成与检查能力，再让两者互相质疑。把 AI 当陪练、对手和放大器，而不是权威或代笔，才不会在长期使用中失去它最需要的那个使用者。</p>
+<h2 id="把问题问到人真正负责的地方"><a href="#把问题问到人真正负责的地方" class="headerlink" title="把问题问到人真正负责的地方"></a>把问题问到人真正负责的地方</h2><p>AI 降低了许多内容生产的成本，所以人当然应当充分利用它。但“充分利用”不是把会做的都交出去，而是把时间从不必要的机械环节撤出来，投入到更值得的瓶颈。这个迁移可以概括成一句话：</p>
+<p><strong>AI 越会生成答案，人的价值越在于选择值得回答的问题、建立可靠的验证、把局部答案变成可运行的系统，并对无法外包的后果负责。</strong></p>
+<p>未来评价一个人，可能不再主要看他记住了多少、手工做得多快，而会看他在 AI 已经给出十个合理答案之后还能增加什么：他能否看出目标本身错了，能否识别最漂亮的方案隐藏了什么代价，能否在证据不足时保持校准，能否让别人愿意相信并与他合作，能否在事情失败时不躲在工具后面。</p>
+<p>工具越强，人不是越轻松地退出责任，而是责任越向前移。因为当“做出来”越来越容易，决定“什么该做、怎样才算做好、由谁承担”就会成为一个人最昂贵、也最像人的部分。</p>
+<p>[^xqc]: <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=uaCyO5FRyyo">xQc Tries Vibe Coding a Roblox Game #1</a>，xQc 官方 YouTube 频道，2026 年 12 月 9 日。<br>[^copilot]: Peng 等人在受控任务中找到 55.8% 的完成时间差异；样本、任务与工具版本均有边界，不能直接外推到所有软件开发。<br>[^jagged]: 该研究先按任务是否落入模型能力范围分组，再比较使用生成式 AI 前后的表现；它支持的是“边界参差”，不是“AI 普遍降低质量”。<br>[^tasks]: 该研究用美国岗位任务数据区分常规手工、常规认知、非常规分析、非常规互动等任务，并估计计算机资本与不同任务需求变化的关系。<br>[^prediction]: 该文进一步讨论预测成本下降后，判断、互补资产与企业边界会发生什么变化。这里的“预测”比日常语言中的“预言未来”更宽，包括分类、识别和填补缺失信息。<br>[^jcurve]: J 曲线指通用技术需要互补性无形投资，生产率收益可能先低于、后期高于按传统方法度量的预期。</p>
+<h2 id="Reference"><a href="#Reference" class="headerlink" title="Reference"></a>Reference</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://www.nber.org/papers/w8337">Autor, Levy, and Murnane, <em>The Skill Content of Recent Technological Change: An Empirical Exploration</em></a></li>
+<li><a target="_blank" rel="noopener" href="https://www.nber.org/papers/w24626">Agrawal, Gans, and Goldfarb, <em>Exploring the Impact of Artificial Intelligence: Prediction versus Judgment</em></a></li>
+<li><a target="_blank" rel="noopener" href="https://www.nber.org/papers/w25148">Brynjolfsson, Rock, and Syverson, <em>The Productivity J-Curve: How Intangibles Complement General Purpose Technologies</em></a></li>
+<li><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2302.06590">Peng et al., <em>The Impact of AI on Developer Productivity: Evidence from GitHub Copilot</em></a></li>
+<li><a target="_blank" rel="noopener" href="https://www.hbs.edu/faculty/Pages/item.aspx?num=64700">Dell’Acqua et al., <em>Navigating the Jagged Technological Frontier: Field Experimental Evidence of the Effects of AI on Knowledge Worker Productivity and Quality</em></a></li>
+</ul>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://yuzhang.wang">YuZhangWang</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://yuzhang.wang/360-ai-human-judgment/">https://yuzhang.wang/360-ai-human-judgment/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://yuzhang.wang" target="_blank">YuZhangWang的领域</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/">人工智能</a><a class="post-meta__tags" href="/tags/%E8%81%8C%E4%B8%9A%E8%A7%84%E5%88%92/">职业规划</a></div><div class="post-share"><div class="social-share" data-image="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261227-human-judgment.png" data-sites="wechat,qq,weibo"></div><link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script data-cfasync="false" src="https://gcore.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195242695.jpg" target="_blank"><img class="post-qr-code-img" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195242695.jpg" alt="支付宝" loading='lazy'/></a><div class="post-qr-code-desc">支付宝</div></li><li class="reward-item"><a href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195556282.png" target="_blank"><img class="post-qr-code-img" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195556282.png" alt="微信" loading='lazy'/></a><div class="post-qr-code-desc">微信</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/359-asperger-support/" title="阿斯伯格综合征：退场的名字，仍在的人"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-asperger-support.png" data-btf-fallback="/img/404.jpg" alt="cover of next post" loading='lazy'><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">阿斯伯格综合征：退场的名字，仍在的人</div></div><div class="info-2"><div class="info-item-1"> 这是一篇面向公众的科普，不提供远程诊断，也不替代发育史访谈、专业评估与个体支持。文中同时使用“自闭症谱系障碍”“阿斯伯格综合征”“谱系人士”等称呼：诊断手册语言、历史名称与个人身份选择不是同一件事，具体怎么称呼一个人，应由本人偏好优先。  一个从诊断手册退场的名字1944年，奥地利儿科医生Hans Asperger发表了对一组儿童行为的观察，后来被概括为“阿斯伯格综合征”。1981年，英国精神病学家Lorna Wing用“阿斯伯格综合征”向英语世界介绍了一类智力与语言看起来相对典型、却在社交理解与兴趣模式上明显不同的自闭症者。1990年代，它进入WHO的ICD-10；DSM-IV也在1994年把它列为广泛性发育障碍的一个独立亚型。 但临床研究者逐渐发现，“典型自闭症”和“阿斯伯格”之间的界线并不稳定：同一个人在幼年可能符合更广泛孤独症描述，长大后语言流畅、智力测验正常，又被改称阿斯伯格；不同医生对“语言是否正常”“智力是否够高”的划线也不一致。2013年，美国精神医学学会在DSM-5中把自闭症障碍、阿斯伯格障碍、童年瓦解性障碍与未特定的广泛性发育障碍合并为“自闭症谱系障碍”。W...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/358-ai-bubble-2008/" title="AI泡沫：这次像2008吗？"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-ai-bubble-2008.png" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2026-12-19</div><div class="info-item-2">AI泡沫：这次像2008吗？</div></div><div class="info-2"><div class="info-item-1"> 本文讨论的是金融结构与情景推演，不构成任何证券、债券、私募信贷或房地产投资建议。文中“基准、压力、系统性”三种情景及主观概率，是作者用于组织不确定性的判断，不是精算预测。所有监管数据均为2026年11月至12月公开材料快照。  “玩法差不多”说对了一半“现在AI玩法和2008年次贷危机差不多”这个直觉有穿透力，因为它抓住了一个共同点：金融体系擅长把遥远、不确定、甚至可能不存在的未来现金流，通过债务、担保、证券化和嵌套结构，包装成今天看起来安全的资产。 2008年的核心不是“房价跌了”这么简单，而是房价下跌通过一个高度杠杆、期限错配、激励扭曲的链条被放大：发起房贷的人把贷款卖走，不必承担最终违约；投行把成千上万笔按揭汇成MBS，再切分层级做成CDO；评级机构给高优先级贴上AAA；银行、投行与影子银行用短期回购和批发融资加杠杆持有长期资产；投资者以为相关性很低，其实全都押在美国房价不跌的同一件事上。房价一拐头，抵押品价格下跌、追加保证金、被动抛售、融资收缩、信贷冻结层层反身增强。 今天AI基础设施的融资也出现了类似味道：资本开支不再只靠经营现金流；供应商与客户互相投资、互相采购；私...</div></div></div></a><a class="pagination-related" href="/350-bigtech-title-career-capital/" title="大厂 Title 不是现金流：一份职业收益的风险核算"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261205-bigtech-career-cash-cover.svg" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2026-12-05</div><div class="info-item-2">大厂 Title 不是现金流：一份职业收益的风险核算</div></div><div class="info-2"><div class="info-item-1"> 本文讨论大厂履历、薪酬结构、内部口碑与职业收益之间的一般关系，不评价任何具体个人，也不使用匿名转述作为某个人表现的证据。大厂当然可能带来高现金、强平台和优秀同事；问题只是：这些收益不能被“进了大厂”四个字自动证明。  为什么 Title 看起来像收益大厂 Title 是一种劳动力市场信号。招聘方无法在几分钟内完整判断一个人的能力，于是会借助可观察标签降低筛选成本。信号经济学早已指出，证书、品牌和履历之所以有价值，是因为它们能影响别人对能力的先验判断。 信号有三条限制：  它依赖招聘方是否相信这个品牌； 它会随岗位、团队和年份变化； 它会随时间折旧。  所以“进入大厂”确实可能提升简历通过率，却不等于已经拿到同等现金，更不等于组织内部已经认可其能力。Title 是可能性，现金流是结果。 四张不同的账同一个年包，至少有四种计价方式。    账本 记录什么 常见混淆    名义总包 基础工资、目标奖金、权益授予价值的宣传口径 把未来授予当成今年到账   已实现现金 税后工资、已发奖金、已归属并能出售的权益 把未归属、未出售资产当成现金   可支配储蓄 现金减去房租、生活、家庭与风险支...</div></div></div></a><a class="pagination-related" href="/354-jepa-solved/" title="孙俊涵说“彻底解决JEPA”：先读懂JEPA，再判断这句话"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-jepa-solved.png" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2026-12-19</div><div class="info-item-2">孙俊涵说“彻底解决JEPA”：先读懂JEPA，再判断这句话</div></div><div class="info-2"><div class="info-item-1"> 截稿时间为2026年12月19日晚，公开状态变化很快。本文把“孙俊涵在社交平台上的宣称”“孙俊涵团队已经公开的INTACT与SADL论文代码”“JEPA整个研究方向是否被解决”严格分开。前者尚待公开成果检验，后两者是真实存在但范围有限的学术进展。  一条帖子为什么点燃了争论2026年12月13日，浙江大学博士生孙俊涵（Junhan Sun）在X上发帖，大意是：“我已经彻底解决了JEPA。一个多模态的新时代即将到来。我会把它开源。”这条帖子没有同时给出论文、仓库、权重或演示。LeCun在回复中只放了“👀”，随后又有“我们会看看结果”一类的回应。 “JEPA被彻底解决”之所以传播得快，一半因为措辞足够狂，一半因为JEPA确实不是普通热点：它由图灵奖得主Yann LeCun持续倡导，被视为通向世界模型、自主机器人与非生成式表征学习的重要路线。一个博士生声称终结一个学派的核心难题，天然会成为社交媒体的引信。 独立追踪站jepasolved.com记录称，截至其页面最后一次检查，尚未找到与12月13日这条帖子直接对应的新论文、新代码、新权重或独立复现。作者又检查了DavidSunok与...</div></div></div></a><a class="pagination-related" href="/353-gpt63-astra/" title="GPT-6.3 Astra评测：强，但不全知"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-gpt63-astra.png" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2026-12-19</div><div class="info-item-2">GPT-6.3 Astra评测：强，但不全知</div></div><div class="info-2"><div class="info-item-1"> 本文是一份基于公开资料与独立基准快照的模型评测，不是受控的实验室复现。官方自报、第三方评测与作者推断分别标注；所有分数都会随评测版本、推理档位、工具权限和日期变化，不应被当作模型的永恒身份证。  Astra到底是什么GPT-6.3 Astra是OpenAI在2026年12月推出的前沿推理模型。Artificial Analysis记录的发布日期为12月11日，默认推理档位是medium，另有low、high、xhigh、max与persistent。它的输入模态包括文字、图像、声音与视频，输出仍是文字；所谓“会做视频”主要指它能理解动态画面、写代码并调用工具完成视频或动画产物，不应误解为原生直接输出视频文件。 Artificial Analysis给出的上下文窗口约为100万token，API价格是每百万输入token 8美元、缓存输入0.4美元、输出40美元。页面同时记录约54 token每秒的输出速度与150秒以上的Max首答等待；后文会说明，这两个“慢”与“强”之间的关系，比单个跑分更值得普通用户关心。 官方说它强在哪里OpenAI这次不再只强调聊天，而是把Astra定位...</div></div></div></a><a class="pagination-related" href="/352-jingdu-career/" title="离开名思，押注京督：一份只看两边的入职分析"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-jingdu-career.png" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2026-12-19</div><div class="info-item-2">离开名思，押注京督：一份只看两边的入职分析</div></div><div class="info-2"><div class="info-item-1"> 这是一份站在特定立场的决策简报：按委托要求，只展开湖州名思的劣势与上海京督学府联洋校区的优势，不写反向证据。它因此不是完整尽调，更不能单独证明“去京督一定更好”。公开资料、本人面试口径、未公开薪资表上的推算，以下会分开标注；凡没有写进合同的数字，都只是可能性，不是已兑现事实。  先把证据摆在桌面上谈机构最怕把三种东西混成一种：官网想让你看到的、面试时对方愿意展示的、以及工资到账后真正成立的。    证据层级 本文对应的材料 能证明什么    公开信息 京督学府官网、校区查询页、智联招聘页面 品牌、校区位置、岗位存在，以及公开招聘如何描述薪酬和责任   本人第一手经历 2023年10月至2026年6月在名思任教；2026年12月17日到京督联洋校区笔试、面谈 作者亲历的待遇、组织摩擦与面试信号；不能自动外推到所有校区   内部材料推算 京督工作人员展示的学生级别—月度累计课时工资表；后续沟通中的底薪、义务课时与到手口径 只能做情景测算。截图没有完整高中列，也没有盖章、生效日期和新教师定级规则   单边论证的方法有一个天然风险：它容易把“对方有优点”偷换成“对方没有缺点”。所以下面...</div></div></div></a><a class="pagination-related" href="/166-riemann-ai-proof-crisis/" title="黎曼猜想“被证明”之后：AI、人工手稿与数学验证危机"><img class="cover" src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202611230410-riemann-ai-proof-crisis.png" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> 2026-11-23</div><div class="info-item-2">黎曼猜想“被证明”之后：AI、人工手稿与数学验证危机</div></div><div class="info-2"><div class="info-item-1"> 本文写于 2026 年 11 月 23 日凌晨，讨论的是仍在快速变化的事件。截至目前，Levent Alpöge 与 Claude 合作产生的形式证明，已经由 Lean 与 Mathlib 社区宣布通过“语句正确、代码可编译、证明对应正确命题、证明内核有效”四项认证；另有多个独立检查器和复核者给出了正面结果。与此同时，Clay 数学研究所的官方页面仍将黎曼猜想标为未解，人工撰写路线的关键推导则被具体反例击穿。本文严格区分数学命题是否为真、某个证明是否有效、数学共同体是否已经理解，以及机构层面的奖项与正式认定。这不是一篇宣布“数学界已经统一盖章”的新闻稿，而是一份关于证明如何被生产、检查和相信的阶段性记录。  摘要2026 年 11 月 20 日，数学世界同时遭遇了两种完全不同的冲击。第一种来自机器：Anthropic 的 Levent Alpöge 公布了一套由 Claude 协助找到、以 Lean 形式化语言写成的黎曼猜想证明。它不是几千行“看起来很有道理”的代码，而是包含 175,187 个模块、约 1737 万行的巨大证明工程。第二天，Lean 与 Mathlib 社区发...</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="giscus-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/images/site-avatar.png" data-btf-fallback="/img/friend_404.gif" alt="avatar" loading="eager" fetchpriority="high"/></div><div class="author-info-name">YuZhangWang</div><div class="author-info-description">PLUSULTRA!</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">360</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">411</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">22</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://yuzhang-wang.translate.goog/?_x_tr_sl=zh-CN&amp;_x_tr_tl=en&amp;_x_tr_hl=zh-CN&amp;_x_tr_pto=wapp"><i class="fa-solid fa-earth-americas"></i><span>English Version Blog</span></a><div class="card-info-social-icons"><a class="social-icon" href="mailto:YuZhangWang233@163.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a><a class="social-icon" href="https://github.com/YuZhangWang" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="https://space.bilibili.com/19474542" target="_blank" title="bilibili"><i class="fab fa-bilibili" style="color: #FB7299;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/mmqrcode1615295634051.png" target="_blank" title="WeChat"><i class="fab fa-weixin" style="color: #199D18;"></i></a><a class="social-icon" href="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative_pictures01@main/2021/03/09/qrcode_1615295622746.jpg" target="_blank" title="QQ"><i class="fab fa-qq" style="color: #4AABE7;"></i></a><a class="social-icon" href="https://yuzhang.wang/rss2.xml" target="_blank" title="RSS"><i class="fa-solid fa-rss" style="color: #F99C36;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">1.视频发布于B站，文章发布于博客</br> 2.待修复bug:无</br> 3.待优化地方:无</br></div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E4%B8%AA%E4%B8%BB%E6%92%AD%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BC%80%E5%A7%8B%E2%80%9C%E5%81%9A%E6%B8%B8%E6%88%8F%E2%80%9D"><span class="toc-number">1.</span> <span class="toc-text">一个主播为什么开始“做游戏”</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E2%80%9CAI-%E8%A7%A3%E5%86%B3%E4%BA%86%E7%BC%96%E7%A8%8B%E5%92%8C%E6%95%B0%E5%AD%A6%E2%80%9D%E5%8F%AA%E8%AF%B4%E5%AF%B9%E4%BA%86%E4%B8%80%E5%8D%8A"><span class="toc-number">2.</span> <span class="toc-text">“AI 解决了编程和数学”只说对了一半</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%8E%E7%AD%94%E6%A1%88%E7%9A%84%E7%94%9F%E4%BA%A7%E8%80%85%E5%8F%98%E6%88%90%E7%BB%93%E6%9E%9C%E7%9A%84%E8%B4%9F%E8%B4%A3%E4%BA%BA"><span class="toc-number">3.</span> <span class="toc-text">从答案的生产者变成结果的负责人</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8F%90%E9%97%AE%E4%B9%8B%E5%89%8D%EF%BC%8C%E5%85%88%E5%86%B3%E5%AE%9A%E4%BB%80%E4%B9%88%E5%80%BC%E5%BE%97%E8%A2%AB%E9%87%8F%E5%8C%96"><span class="toc-number">4.</span> <span class="toc-text">提问之前，先决定什么值得被量化</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8E%9F%E7%90%86%E7%9A%84%E4%BB%B7%E5%80%BC%E4%BB%8E%E2%80%9C%E4%BA%B2%E6%89%8B%E7%AE%97%E2%80%9D%E5%8F%98%E6%88%90%E2%80%9C%E7%9C%8B%E8%A7%81%E5%BC%82%E5%B8%B8%E2%80%9D"><span class="toc-number">5.</span> <span class="toc-text">原理的价值从“亲手算”变成“看见异常”</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BD%93%E5%80%99%E9%80%89%E7%AD%94%E6%A1%88%E8%BF%87%E5%89%A9%EF%BC%8C%E9%AA%8C%E8%AF%81%E5%92%8C%E5%93%81%E5%91%B3%E6%88%90%E4%B8%BA%E7%93%B6%E9%A2%88"><span class="toc-number">6.</span> <span class="toc-text">当候选答案过剩，验证和品味成为瓶颈</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B4%A3%E4%BB%BB%E6%97%A0%E6%B3%95%E5%A4%96%E5%8C%85%E7%BB%99%E4%B8%80%E4%B8%AA%E4%B8%8D%E6%89%BF%E6%8B%85%E5%90%8E%E6%9E%9C%E7%9A%84%E6%A8%A1%E5%9E%8B"><span class="toc-number">7.</span> <span class="toc-text">责任无法外包给一个不承担后果的模型</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BC%81%E4%B8%9A%E6%8B%9B%E8%81%98%E4%BC%9A%E4%BB%8E%E2%80%9C%E8%AF%81%E6%98%8E%E4%BD%A0%E4%BC%9A%E5%81%9A%E2%80%9D%E8%BD%AC%E5%90%91%E2%80%9C%E8%AF%81%E6%98%8E%E4%BD%A0%E6%80%8E%E6%A0%B7%E5%81%9A%E6%88%90%E2%80%9D"><span class="toc-number">8.</span> <span class="toc-text">企业招聘会从“证明你会做”转向“证明你怎样做成”</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%AA%E4%BA%BA%E5%88%9B%E4%B8%9A%EF%BC%9A%E5%88%B6%E4%BD%9C%E4%B8%8D%E9%9A%BE%E4%BB%A5%E5%90%8E%EF%BC%8C%E9%9A%BE%E7%9A%84%E6%98%AF%E8%A2%AB%E9%9C%80%E8%A6%81"><span class="toc-number">9.</span> <span class="toc-text">个人创业：制作不难以后，难的是被需要</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8A%95%E8%B5%84%EF%BC%9A%E4%B8%8D%E8%A6%81%E5%B9%BB%E6%83%B3%E6%8E%8C%E6%8E%A7%E6%9C%AA%E6%9D%A5%EF%BC%8C%E8%A6%81%E8%AE%AD%E7%BB%83%E6%A0%A1%E5%87%86%E4%B8%8D%E7%A1%AE%E5%AE%9A%E6%80%A7"><span class="toc-number">10.</span> <span class="toc-text">投资：不要幻想掌控未来，要训练校准不确定性</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%97%A5%E5%B8%B8%E7%94%9F%E6%B4%BB%EF%BC%9A%E6%8A%8A%E6%95%88%E7%8E%87%E7%9C%81%E4%B8%8B%E6%9D%A5%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E8%A2%AB%E6%95%88%E7%8E%87%E5%90%9E%E6%8E%89"><span class="toc-number">11.</span> <span class="toc-text">日常生活：把效率省下来，而不是被效率吞掉</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%93%E4%B8%9A%E8%A1%8C%E4%B8%9A%EF%BC%9A%E8%AF%8A%E6%96%AD%E3%80%81%E4%BE%8B%E5%A4%96%E4%B8%8E%E5%B8%A6%E4%BA%BA%E8%83%BD%E5%8A%9B%E4%BC%9A%E6%9B%B4%E5%8F%AF%E8%A7%81"><span class="toc-number">12.</span> <span class="toc-text">专业行业：诊断、例外与带人能力会更可见</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%BA%E7%9A%84%E6%BA%A2%E4%BB%B7%E4%B8%8D%E6%98%AF%E8%87%AA%E5%8A%A8%E5%8F%91%E6%94%BE%E7%9A%84"><span class="toc-number">13.</span> <span class="toc-text">人的溢价不是自动发放的</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8A%8A%E9%97%AE%E9%A2%98%E9%97%AE%E5%88%B0%E4%BA%BA%E7%9C%9F%E6%AD%A3%E8%B4%9F%E8%B4%A3%E7%9A%84%E5%9C%B0%E6%96%B9"><span class="toc-number">14.</span> <span class="toc-text">把问题问到人真正负责的地方</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Reference"><span class="toc-number">15.</span> <span class="toc-text">Reference</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/360-ai-human-judgment/" title="执行变便宜之后：AI时代人的判断与责任"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261227-human-judgment.png" data-btf-fallback="/img/404.jpg" alt="执行变便宜之后：AI时代人的判断与责任" loading='lazy'/></a><div class="content"><a class="title" href="/360-ai-human-judgment/" title="执行变便宜之后：AI时代人的判断与责任">执行变便宜之后：AI时代人的判断与责任</a><time datetime="2026-12-26T21:38:00.000Z" title="更新于 2026-12-27 05:38:00">2026-12-27</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/359-asperger-support/" title="阿斯伯格综合征：退场的名字，仍在的人"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-asperger-support.png" data-btf-fallback="/img/404.jpg" alt="阿斯伯格综合征：退场的名字，仍在的人" loading='lazy'/></a><div class="content"><a class="title" href="/359-asperger-support/" title="阿斯伯格综合征：退场的名字，仍在的人">阿斯伯格综合征：退场的名字，仍在的人</a><time datetime="2026-12-19T12:39:00.000Z" title="更新于 2026-12-19 20:39:00">2026-12-19</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/358-ai-bubble-2008/" title="AI泡沫：这次像2008吗？"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-ai-bubble-2008.png" data-btf-fallback="/img/404.jpg" alt="AI泡沫：这次像2008吗？" loading='lazy'/></a><div class="content"><a class="title" href="/358-ai-bubble-2008/" title="AI泡沫：这次像2008吗？">AI泡沫：这次像2008吗？</a><time datetime="2026-12-19T12:38:00.000Z" title="更新于 2026-12-19 20:38:00">2026-12-19</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/357-doom-kang-comics/" title="斗界与康之王朝：两场漫画终局细读"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-doom-kang-comics.png" data-btf-fallback="/img/404.jpg" alt="斗界与康之王朝：两场漫画终局细读" loading='lazy'/></a><div class="content"><a class="title" href="/357-doom-kang-comics/" title="斗界与康之王朝：两场漫画终局细读">斗界与康之王朝：两场漫画终局细读</a><time datetime="2026-12-19T12:37:00.000Z" title="更新于 2026-12-19 20:37:00">2026-12-19</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/356-cinema-after-doomsday/" title="复联5之后：口碑雪崩与四部大片的赌桌"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-cinema-after-doomsday.png" data-btf-fallback="/img/404.jpg" alt="复联5之后：口碑雪崩与四部大片的赌桌" loading='lazy'/></a><div class="content"><a class="title" href="/356-cinema-after-doomsday/" title="复联5之后：口碑雪崩与四部大片的赌桌">复联5之后：口碑雪崩与四部大片的赌桌</a><time datetime="2026-12-19T12:36:00.000Z" title="更新于 2026-12-19 20:36:00">2026-12-19</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/355-zhanglin-fundraising/" title="一千亿的群聊：交大张林融资风波始末"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/20261219-zhanglin-funding.png" data-btf-fallback="/img/404.jpg" alt="一千亿的群聊：交大张林融资风波始末" loading='lazy'/></a><div class="content"><a class="title" href="/355-zhanglin-fundraising/" title="一千亿的群聊：交大张林融资风波始末">一千亿的群聊：交大张林融资风波始末</a><time datetime="2026-12-19T12:35:00.000Z" title="更新于 2026-12-19 20:35:00">2026-12-19</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"></div><div class="footer_custom_text"><div class="coin-title"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202309032153357.png" alt="Moe" style="height:1.3em" loading='lazy'/>&nbsp;萌ICP备<a href="https://icp.gov.moe/?keyword=20238869" target="_blank" rel="noopener noreferrer">20238869</a>号&nbsp;<i class="fa-fw fas fa-duotone fa-cat"></i>&nbsp;<a href="https://github.com/YuZhangWang" target="_blank" rel="noopener noreferrer">YuZhangWang</a>&nbsp;©2019-Present</div><div class="coin-title">Powered By&nbsp;<a href="https://hexo.io/zh-cn/index.html" target="_blank" rel="noopener noreferrer">Hexo</a>&nbsp;|&nbsp;Theme By&nbsp;<a href="https://github.com/jerryc127/hexo-theme-butterfly" target="_blank" rel="noopener noreferrer">Butterfly</a></div><div class="coin-title"><a href="https://www.cloudflare.com" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202509140110525.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures01@main/img/20210826081712.svg" alt="Cloudflare" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://www.jsdelivr.com" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131843411.png" alt="Jsdelivr" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://blogwe.com/" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195801782.jpg" alt="博客大全" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://vim-adventures.com/" target="_blank" rel="noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02/2022/04/18/20220418195910376.jpg" alt="vim-adventures" style="height:1.3em" loading='lazy'/></a>&nbsp;<a href="https://qwerty.kaiyi.cool/" target="_blank" rel="nofollow noopener noreferrer"><img src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" data-lazy-src="https://gcore.jsdelivr.net/gh/YuZhangWang/Creative-pictures02@master/img/202305131945636.png" alt="qwerty-learner" style="height:1.3em" loading='lazy'/></a></div></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script data-cfasync="false" src="/js/utils.js?v=20261205-load-comment-guard-1"></script><script data-cfasync="false" src="/js/main.js?v=20261205-caption-controls-1"></script><script data-cfasync="false" src="https://gcore.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.umd.min.js"></script><script data-cfasync="false" src="/js/instantpage.js?v=5.2.0" type="module"></script><div class="js-pjax"><script data-cfasync="false">(() => {
+  const parseViewBox = viewBox => {
+    if (!viewBox) return null
+    const parts = viewBox.trim().split(/[\s,]+/).map(n => Number(n))
+    if (parts.length !== 4 || parts.some(n => Number.isNaN(n))) return null
+    return parts
+  }
+
+  const getSvgViewBox = svg => {
+    const attr = parseViewBox(svg.getAttribute('viewBox'))
+    if (attr) return attr
+
+    // Fallback: use bbox to build a viewBox
+    try {
+      const bbox = svg.getBBox()
+      if (bbox && bbox.width && bbox.height) return [bbox.x, bbox.y, bbox.width, bbox.height]
+    } catch (e) {
+      // getBBox may fail on some edge cases; ignore
+    }
+
+    const w = Number(svg.getAttribute('width')) || 0
+    const h = Number(svg.getAttribute('height')) || 0
+    if (w > 0 && h > 0) return [0, 0, w, h]
+    return [0, 0, 100, 100]
+  }
+
+  const setSvgViewBox = (svg, vb) => {
+    svg.setAttribute('viewBox', `${vb[0]} ${vb[1]} ${vb[2]} ${vb[3]}`)
+  }
+
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
+
+  const openSvgInNewTab = ({ source, initViewBox }) => {
+    const getClonedSvg = () => {
+      if (typeof source === 'string') {
+        const template = document.createElement('template')
+        template.innerHTML = source.trim()
+        const svg = template.content.querySelector('svg')
+        return svg ? svg.cloneNode(true) : null
+      }
+      if (source && typeof source.cloneNode === 'function') {
+        return source.cloneNode(true)
+      }
+      return null
+    }
+
+    const clone = getClonedSvg()
+    if (!clone) return
+    if (initViewBox && initViewBox.length === 4) {
+      clone.setAttribute('viewBox', initViewBox.join(' '))
+    }
+    if (!clone.getAttribute('xmlns')) clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+    if (!clone.getAttribute('xmlns:xlink') && clone.innerHTML.includes('xlink:')) {
+      clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink')
+    }
+    // inject background to match current theme
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
+    const bg = getComputedStyle(document.body).backgroundColor || (isDark ? '#1e1e1e' : '#ffffff')
+    if (!clone.style.background) clone.style.background = bg
+
+    const serializer = new XMLSerializer()
+    const svgSource = serializer.serializeToString(clone)
+    const htmlSource = `<!doctype html><html><head><meta charset="utf-8" />
+      <style>
+        html, body { width: 100%; height: 100%; margin: 0; display: flex; align-items: center; justify-content: center; background: ${bg}; }
+        svg { max-width: 100%; max-height: 100%; height: auto; width: auto; }
+      </style>
+      </head><body>${svgSource}<\/body><\/html>`
+    const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    window.open(url, '_blank', 'noopener')
+
+    setTimeout(() => URL.revokeObjectURL(url), 5000)
+  }
+
+  const attachMermaidViewerButton = wrap => {
+    let btn = wrap.querySelector('.mermaid-open-btn')
+    if (!btn) {
+      btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'mermaid-open-btn'
+      wrap.appendChild(btn)
+    }
+
+    btn.innerHTML = '<i class="fa fa-search fa-fw" aria-hidden="true"></i>'
+
+    if (!btn.__mermaidViewerBound) {
+      btn.addEventListener('click', e => {
+        e.preventDefault()
+        e.stopPropagation()
+        const svg = wrap.__mermaidOriginalSvg || wrap.querySelector('svg')
+        if (!svg) return
+        const initViewBox = wrap.__mermaidInitViewBox
+        openSvgInNewTab({ source: svg, initViewBox })
+      })
+      btn.__mermaidViewerBound = true
+    }
+  }
+
+  // Zoom around a point (px, py) in the SVG viewport (in viewBox coordinates)
+  const zoomAtPoint = (vb, factor, px, py) => {
+    const w = vb[2] * factor
+    const h = vb[3] * factor
+    const nx = px - (px - vb[0]) * factor
+    const ny = py - (py - vb[1]) * factor
+    return [nx, ny, w, h]
+  }
+
+  const initMermaidGestures = wrap => {
+    // Clean up previous event listeners and pending frames
+    if (wrap.__mermaidAbortController) {
+      wrap.__mermaidAbortController.abort()
+      if (wrap.__mermaidRafId) cancelAnimationFrame(wrap.__mermaidRafId)
+    }
+    const ac = new AbortController()
+    wrap.__mermaidAbortController = ac
+    const svg = wrap.querySelector('svg')
+    if (!svg) return
+
+    // Ensure viewBox exists so gestures always work
+    const initVb = getSvgViewBox(svg)
+    wrap.__mermaidInitViewBox = initVb
+    wrap.__mermaidCurViewBox = initVb.slice()
+    setSvgViewBox(svg, initVb)
+    // Disable default gestures to prevent scroll chaining and pinch-zoom penetration in Chrome
+    svg.style.touchAction = 'none'
+
+    // Cache BoundingClientRect, throttled on scroll to reduce reflow
+    let cachedRect = svg.getBoundingClientRect()
+    let rectDirty = false
+    const markRectDirty = () => { rectDirty = true }
+    window.addEventListener('resize', markRectDirty, { signal: ac.signal })
+    window.addEventListener('scroll', markRectDirty, { signal: ac.signal, capture: true })
+    const getRect = () => {
+      if (rectDirty) {
+        cachedRect = svg.getBoundingClientRect()
+        rectDirty = false
+      }
+      return cachedRect
+    }
+
+    // Precompute clamp bounds from initial viewBox
+    const minW = initVb[2] * 0.1
+    const maxW = initVb[2] * 10
+    const minH = initVb[3] * 0.1
+    const maxH = initVb[3] * 10
+    const clampVb = vb => {
+      const out = vb.slice()
+      out[2] = clamp(out[2], minW, maxW)
+      out[3] = clamp(out[3], minH, maxH)
+      return out
+    }
+
+    // Throttle DOM updates using requestAnimationFrame
+    let pendingVb = null
+    let rafId = null
+    const applyVb = () => {
+      if (pendingVb) {
+        wrap.__mermaidCurViewBox = pendingVb
+        setSvgViewBox(svg, pendingVb)
+        pendingVb = null
+      }
+      rafId = null
+      wrap.__mermaidRafId = null
+    }
+    const setCurVb = vb => {
+      pendingVb = clampVb(vb)
+      if (!rafId) {
+        rafId = requestAnimationFrame(applyVb)
+        wrap.__mermaidRafId = rafId
+      }
+    }
+
+    const state = {
+      pointers: new Map(),
+      startVb: null,
+      startDist: 0,
+      lastPointerX: 0,
+      lastPointerY: 0
+    }
+
+    const onPointerDown = e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return
+      svg.setPointerCapture(e.pointerId)
+      const curVb = wrap.__mermaidCurViewBox
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (state.pointers.size === 1) {
+        state.startVb = curVb.slice()
+        state.lastPointerX = e.clientX
+        state.lastPointerY = e.clientY
+      } else if (state.pointers.size === 2) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        state.startDist = Math.hypot(dx, dy)
+        state.startVb = curVb.slice()
+      }
+    }
+
+    const onPointerMove = e => {
+      if (!state.pointers.has(e.pointerId)) return
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      const curVb = wrap.__mermaidCurViewBox
+      const rect = getRect()
+      if (state.pointers.size === 1 && state.startVb) {
+        const p = state.pointers.values().next().value
+        const dxClient = p.x - state.lastPointerX
+        const dyClient = p.y - state.lastPointerY
+        state.lastPointerX = p.x
+        state.lastPointerY = p.y
+        const dx = dxClient * (curVb[2] / rect.width)
+        const dy = dyClient * (curVb[3] / rect.height)
+        setCurVb([curVb[0] - dx, curVb[1] - dy, curVb[2], curVb[3]])
+        return
+      }
+      if (state.pointers.size === 2 && state.startVb && state.startDist > 0) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        const dist = Math.hypot(dx, dy)
+        if (!dist) return
+        const factor = state.startDist / dist
+        const cx = (pts[0].x + pts[1].x) / 2
+        const cy = (pts[0].y + pts[1].y) / 2
+        const px = curVb[0] + (cx - rect.left) * (curVb[2] / rect.width)
+        const py = curVb[1] + (cy - rect.top) * (curVb[3] / rect.height)
+        setCurVb(zoomAtPoint(state.startVb, factor, px, py))
+      }
+    }
+
+    const onPointerUpOrCancel = e => {
+      // Release PointerCapture to avoid event capture anomalies
+      if (svg.hasPointerCapture && svg.hasPointerCapture(e.pointerId)) {
+        svg.releasePointerCapture(e.pointerId)
+      }
+      state.pointers.delete(e.pointerId)
+      if (state.pointers.size === 0) {
+        state.startVb = null
+        state.startDist = 0
+      } else if (state.pointers.size === 1) {
+        const p = state.pointers.values().next().value
+        state.lastPointerX = p.x
+        state.lastPointerY = p.y
+      }
+    }
+
+    const onWheel = e => {
+      // Prevent event bubbling from triggering external scroll
+      e.preventDefault()
+      e.stopPropagation()
+      // Normalize deltaY across deltaMode (Chrome uses pixels, Safari uses lines)
+      let delta = e.deltaY
+      if (e.deltaMode === 1) delta *= 16
+      else if (e.deltaMode === 2) delta *= 400
+
+      // Continuous zoom factor: smoother than fixed 1.1/0.9 steps
+      const zoomFactor = Math.pow(1.001, delta)
+
+      const curVb = wrap.__mermaidCurViewBox
+      const rect = getRect()
+      const px = curVb[0] + (e.clientX - rect.left) * (curVb[2] / rect.width)
+      const py = curVb[1] + (e.clientY - rect.top) * (curVb[3] / rect.height)
+      setCurVb(zoomAtPoint(curVb, zoomFactor, px, py))
+    }
+
+    const onDblClick = () => {
+      const init = wrap.__mermaidInitViewBox
+      if (init) setCurVb(init)
+    }
+
+    svg.addEventListener('pointerdown', onPointerDown, { signal: ac.signal })
+    svg.addEventListener('pointermove', onPointerMove, { signal: ac.signal })
+    svg.addEventListener('pointerup', onPointerUpOrCancel, { signal: ac.signal })
+    svg.addEventListener('pointercancel', onPointerUpOrCancel, { signal: ac.signal })
+    svg.addEventListener('wheel', onWheel, { passive: false, signal: ac.signal })
+    svg.addEventListener('dblclick', onDblClick, { signal: ac.signal })
+  }
+
+  const runMermaid = ele => {
+    window.loadMermaid = true
+    const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default'
+    ele.forEach((item, index) => {
+      const mermaidSrc = item.firstElementChild
+      // Clean up event listeners and stale content before re-rendering
+      if (item.__mermaidAbortController) {
+        item.__mermaidAbortController.abort()
+      }
+      const oldSvg = item.querySelector('svg')
+      if (oldSvg) oldSvg.remove()
+      const oldError = item.querySelector('.mermaid-error')
+      if (oldError) oldError.remove()
+      let config = {}
+      try {
+        config = mermaidSrc.dataset.config ? JSON.parse(mermaidSrc.dataset.config) : {}
+      } catch (e) {
+        console.warn('[mermaid] failed to parse dataset.config:', e)
+      }
+      if (!config.theme) {
+        config.theme = theme
+      }
+      const mermaidThemeConfig = `%%{init: ${JSON.stringify(config)}}%%\n`
+      const mermaidID = `mermaid-${index}`
+      const mermaidDefinition = mermaidThemeConfig + mermaidSrc.textContent
+
+      const renderMermaid = svg => {
+        mermaidSrc.insertAdjacentHTML('afterend', svg)
+        const renderedSvg = item.querySelector('svg')
+        const renderedViewBox = renderedSvg && getSvgViewBox(renderedSvg)
+        if (renderedViewBox && renderedViewBox[2] / renderedViewBox[3] > 12) {
+          item.classList.add('mermaid-panorama')
+        }
+        if (true) initMermaidGestures(item)
+        item.__mermaidOriginalSvg = svg
+        if (true) attachMermaidViewerButton(item)
+      }
+
+      const handleError = err => {
+        console.error(`[mermaid] render failed for block #${index}:`, err)
+        const errorEl = document.createElement('div')
+        errorEl.className = 'mermaid-error'
+        errorEl.textContent = `Mermaid render error: ${err.message || err}`
+        mermaidSrc.insertAdjacentElement('afterend', errorEl)
+      }
+
+      try {
+        const renderFn = mermaid.render(mermaidID, mermaidDefinition)
+        // mermaid v9 and v10 compatibility
+        if (typeof renderFn === 'string') {
+          renderMermaid(renderFn)
+        } else {
+          renderFn.then(({ svg }) => renderMermaid(svg)).catch(handleError)
+        }
+      } catch (err) {
+        handleError(err)
+      }
+    })
+  }
+
+  const codeToMermaid = $article => {
+    const codeMermaidEle = $article.querySelectorAll('pre > code.mermaid')
+    if (codeMermaidEle.length === 0) return
+
+    codeMermaidEle.forEach(ele => {
+      const preEle = document.createElement('pre')
+      preEle.className = 'mermaid-src'
+      preEle.hidden = true
+      preEle.textContent = ele.textContent
+      const newEle = document.createElement('div')
+      newEle.className = 'mermaid-wrap'
+      newEle.appendChild(preEle)
+      ele.parentNode.replaceWith(newEle)
+    })
+  }
+
+  const loadMermaid = () => {
+    const $article = document.getElementById('article-container')
+    if (!$article) return
+
+    if (true) codeToMermaid($article)
+    const $mermaid = $article.querySelectorAll('.mermaid-wrap')
+    if ($mermaid.length === 0) return
+
+    const runMermaidFn = () => runMermaid($mermaid)
+    btf.addGlobalFn('themeChange', runMermaidFn, 'mermaid')
+    window.loadMermaid ? runMermaidFn() : btf.getScript('/js/mermaid.min.js?v=12.4.0').then(runMermaidFn)
+  }
+
+  btf.addGlobalFn('encrypt', loadMermaid, 'mermaid')
+  window.pjax ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid)
+})()</script><script data-cfasync="false">(() => {
+  const hasShuoshuoData = false
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo' && hasShuoshuoData
+  const option = {"data-mapping":"title","data-strict":1,"data-reactions-enabled":1,"data-emit-metadata":0,"data-input-position":"top","data-lang":"zh-CN"}
+
+  const getGiscusTheme = theme => theme === 'dark' ? 'dark' : 'light'
+
+  const createScriptElement = config => {
+    const ele = document.createElement('script')
+    Object.entries(config).forEach(([key, value]) => {
+      ele.setAttribute(key, value)
+    })
+    return ele
+  }
+
+  const loadGiscus = (el = document, key) => {
+    const mappingConfig = isShuoshuo
+      ? { 'data-mapping': 'specific', 'data-term': key }
+      : { 'data-mapping': (option && option['data-mapping']) || 'pathname' }
+
+    const giscusConfig = {
+      src: 'https://giscus.app/client.js',
+      'data-repo': 'YuZhangWang/YuZhangWang.github.io',
+      'data-repo-id': 'MDEwOlJlcG9zaXRvcnkzNDY4MTQyNjE=',
+      'data-category-id': 'DIC_kwDOFKv3Nc4CQ6NC',
+      'data-theme': getGiscusTheme(document.documentElement.getAttribute('data-theme')),
+      'data-reactions-enabled': '1',
+      crossorigin: 'anonymous',
+      async: true,
+      ...option,
+      ...mappingConfig
+    }
+
+    const scriptElement = createScriptElement(giscusConfig)
+
+    el.querySelector('#giscus-wrap').appendChild(scriptElement)
+
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyGiscus = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+  }
+
+  const changeGiscusTheme = theme => {
+    const iframe = document.querySelector('#giscus-wrap iframe')
+    if (iframe) {
+      const message = {
+        giscus: {
+          setConfig: {
+            theme: getGiscusTheme(theme)
+          }
+        }
+      }
+      iframe.contentWindow.postMessage(message, 'https://giscus.app')
+    }
+  }
+
+  btf.addGlobalFn('themeChange', changeGiscusTheme, 'giscus')
+
+  if (isShuoshuo) {
+    'Giscus' === 'Giscus'
+      ? window.shuoshuoComment = { loadComment: loadGiscus }
+      : window.loadOtherComment = loadGiscus
+    return
+  }
+
+  if ('Giscus' === 'Giscus' || !true) {
+    if (true) btf.loadComment(document.getElementById('giscus-wrap'), loadGiscus)
+    else loadGiscus()
+  } else {
+    window.loadOtherComment = loadGiscus
+  }
+})()</script></div><script data-cfasync="false" defer src="/js/air-conditioner-cache-cleanup.js?v=20261201"></script><script data-cfasync="false">(() => {
+  const loadRibbon = () => {
+    if (document.getElementById('ribbon')) return
+    const script = document.createElement('script')
+    script.id = 'ribbon'
+    script.src = '/js/canvas-ribbon.min.js?v=20261204-1'
+    script.setAttribute('size', '150')
+    script.setAttribute('alpha', '0.6')
+    script.setAttribute('zIndex', '-1')
+    script.setAttribute('mobile', 'true')
+    script.dataset.click = 'false'
+    script.onload = () => {
+      requestAnimationFrame(() => {
+        const canvas = Array.from(document.body.children)
+          .find(element => element.tagName === 'CANVAS' && !element.id)
+        if (!canvas) return
+        canvas.id = 'ribbon-canvas'
+        document.documentElement.classList.add('ribbon-ready')
+      })
+    }
+    document.body.appendChild(script)
+  }
+  const schedule = () => {
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(loadRibbon, { timeout: 1200 })
+    } else {
+      setTimeout(loadRibbon, 200)
+    }
+  }
+  if (document.readyState === 'complete') schedule()
+  else window.addEventListener('load', schedule, { once: true })
+})()
+</script><script data-cfasync="false" src="/js/pjax.min.js?v=0.2.8" defer="defer"></script><script data-cfasync="false">document.addEventListener('DOMContentLoaded', () => {
+  const pjaxSelectors = ["meta[property=\"og:image\"]","meta[property=\"og:title\"]","meta[property=\"og:url\"]","meta[property=\"og:description\"]","link[rel=\"canonical\"]","head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
+  const root = document.documentElement
+  const transitionClassNames = [
+    'btf-pjax-ready',
+    'btf-pjax-leaving',
+    'btf-pjax-entering',
+    'btf-pjax-entered'
+  ]
+
+  const clearTransition = () => {
+    root.classList.remove(...transitionClassNames.slice(1))
+  }
+
+  const resetTransition = () => {
+    clearTransition()
+    requestAnimationFrame(() => root.classList.add('btf-pjax-ready'))
+  }
+
+  window.pjax = new Pjax({
+    elements: 'a:not([target="_blank"]):not([data-fancybox])',
+    selectors: pjaxSelectors,
+    cacheBust: false,
+    analytics: false,
+    scrollRestoration: false
+  })
+
+  const triggerPjaxFn = (val) => {
+    if (!val) return
+    Object.values(val).forEach(fn => {
+      try {
+        fn()
+      } catch (err) {
+        console.debug('Pjax callback failed:', err)
+      }
+    })
+  }
+
+  document.addEventListener('pjax:send', () => {
+    document.body?.setAttribute('aria-busy', 'true')
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.classList.remove('btf-pjax-entering', 'btf-pjax-entered')
+      root.classList.add('btf-pjax-ready', 'btf-pjax-leaving')
+    }
+
+    // removeEventListener
+    btf.removeGlobalFnEvent('pjaxSendOnce')
+    btf.removeGlobalFnEvent('themeChange')
+
+    // reset readmode
+    const $bodyClassList = document.body.classList
+    if ($bodyClassList.contains('read-mode')) $bodyClassList.remove('read-mode')
+
+    triggerPjaxFn(window.globalFn.pjaxSend)
+  })
+
+  document.addEventListener('pjax:complete', () => {
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.classList.remove('btf-pjax-leaving')
+      root.classList.add('btf-pjax-entering')
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          root.classList.add('btf-pjax-entered')
+          setTimeout(() => {
+            clearTransition()
+            document.body?.removeAttribute('aria-busy')
+          }, 180)
+        })
+      })
+    } else {
+      document.body?.removeAttribute('aria-busy')
+    }
+
+    btf.removeGlobalFnEvent('pjaxCompleteOnce')
+    document.querySelectorAll('script[data-pjax]').forEach(item => {
+      if (!item.parentNode) return
+      const newScript = document.createElement('script')
+      const content = item.text || item.textContent || ''
+      Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+      newScript.appendChild(document.createTextNode(content))
+      item.parentNode.replaceChild(newScript, item)
+    })
+
+    triggerPjaxFn(window.globalFn.pjaxComplete)
+  })
+
+  document.addEventListener('pjax:error', e => {
+    resetTransition()
+    document.body?.removeAttribute('aria-busy')
+    const responseURL = e.request && e.request.responseURL
+    if (e.request && e.request.status === 404) {
+      true
+        ? pjax.loadUrl('/404.html')
+        : responseURL && (window.location.href = responseURL)
+    } else if (responseURL) {
+      window.location.href = responseURL
+    }
+  })
+
+  requestAnimationFrame(() => root.classList.add('btf-pjax-ready'))
+})</script><script data-cfasync="false">(() => {
+  const loadCounter = () => {
+    if (document.getElementById('busuanzi-script')) return
+    const script = document.createElement('script')
+    script.id = 'busuanzi-script'
+    script.async = true
+    script.src = '//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js'
+    document.body.appendChild(script)
+  }
+  const schedule = () => {
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(loadCounter, { timeout: 1800 })
+    } else {
+      setTimeout(loadCounter, 300)
+    }
+  }
+  if (document.readyState === 'complete') schedule()
+  else window.addEventListener('load', schedule, { once: true })
+})()
+</script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script data-cfasync="false" src="/js/search/local-search.js?v=5.7.3"></script></div></div><!-- hexo injector body_end start --><script data-cfasync="false" data-pjax src="/js/history-calendar.js?v=20261204-3"></script><!-- hexo injector body_end end --><script data-cfasync="false" data-butterfly-live2d>
+  (() => {
+    const initLive2D = () => {
+      if (window.L2Dwidget && window.L2Dwidget.__codexInitialized) return
+      const start = () => {
+        if (!window.L2Dwidget) return
+        window.L2Dwidget.__codexInitialized = true
+        window.L2Dwidget.init({"model":{"jsonPath":"/live2dw/assets/wanko.model.json"},"display":{"position":"left","width":150,"height":300},"mobile":{"show":false},"log":false,"pluginJsPath":"lib/","pluginModelPath":"assets/","pluginRootPath":"live2dw/","tagMode":false})
+      }
+      if (window.L2Dwidget) {
+        start()
+        return
+      }
+      const script = document.createElement('script')
+      script.src = "/live2dw/lib/L2Dwidget.min.js"
+      script.onload = start
+      document.body.appendChild(script)
+    }
+    const schedule = () => {
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(initLive2D, { timeout: 1500 })
+      } else {
+        setTimeout(initLive2D, 300)
+      }
+    }
+    if (document.readyState === 'complete') schedule()
+    else window.addEventListener('load', schedule, { once: true })
+  })()
+  </script></body></html>
