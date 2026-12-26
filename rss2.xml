@@ -270,18 +270,18 @@
       <pubDate>Fri, 04 Dec 2026 05:49:49 GMT</pubDate>
     </item>
     <item>
-      <title>高等数学 I：从极限到积分的统一结构</title>
-      <link>https://yuzhang.wang/331-college-calculus-1-course/</link>
+      <title>中国近现代史：主权、革命与现代国家形成</title>
+      <link>https://yuzhang.wang/333-modern-chinese-history-course/</link>
       <description>
         <![CDATA[<blockquote>
-<p>微积分的主线不是一张公式表，而是两个相互逆运算的问题：怎样描述一点附近的变化，怎样把无数局部贡献累积成整体。本文从极限出发，把可导、积分、基本定理、误差和级数放在同一条逻辑链上。</p>
+<p>近现代史不是年份和条约的串联，而是国家主权、财政能力、社会动员和制度合法性同时变化的过程。文章每提出一个因果判断，都应区分条约文本、执行材料与后人解释。</p>
 </blockquote>
-<h2]]>
+<h2 id="怎样理解“半殖民地半封建社会”"><a]]>
       </description>
       <author>YuZhangWang</author>
       <category domain="https://yuzhang.wang/categories/%E5%AD%A6%E6%9C%AF%E7%A0%94%E7%A9%B6/">学术研究</category>
-      <category domain="https://yuzhang.wang/tags/%E9%AB%98%E7%AD%89%E6%95%B0%E5%AD%A6/">高等数学</category>
-      <category domain="https://yuzhang.wang/tags/%E5%BE%AE%E7%A7%AF%E5%88%86/">微积分</category>
+      <category domain="https://yuzhang.wang/tags/%E4%B8%AD%E5%9B%BD%E8%BF%91%E7%8E%B0%E4%BB%A3%E5%8F%B2/">中国近现代史</category>
+      <category domain="https://yuzhang.wang/tags/%E5%8E%86%E5%8F%B2%E5%AD%A6/">历史学</category>
       <pubDate>Thu, 03 Dec 2026 16:02:10 GMT</pubDate>
     </item>
   </channel>
